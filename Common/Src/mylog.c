@@ -2,7 +2,15 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-/* 同步输出到各核 printf 已重定向的通道；仅在非中断上下文调用。 */
+/**
+ * @brief   按级别输出一条日志行，行格式：\033[0m<色>[<级别>][<模块>] <正文>\033[0m\r\n，
+ *          正文按 printf 风格格式化，最终经 __io_putchar 从 USART3 输出
+ * @param   level   日志级别，取 LOG_LEVEL_ERROR/WARN/INFO/DEBUG；
+ *                  高于编译期 LOG_LEVEL 或低于 LOG_LEVEL_ERROR 时直接返回，不输出
+ * @param   module  模块名，显示在行首 "[<模块>]" 内
+ * @param   format  printf 风格格式串，后接对应的可变参数
+ * @note    仅限非中断上下文调用：内部使用 printf/vprintf，不可重入
+ */
 void log_write(int level, const char *module, const char *format, ...)
 {
     const char *color;
