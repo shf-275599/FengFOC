@@ -1,0 +1,45 @@
+# AGENTS.md
+
+面向 OpenCode 会话的本仓库关键约定。与 H743 参考工程（`STM32H743IIT6_V/Multi-Protocol-Motion-Control-Master/BaseProject`）同构，细节差异以本文为准。
+
+## 工程形态：STM32G474RET6 裸机 + Makefile
+
+- CubeMX 配置源 `BaseProject.ioc`（LQFP64 / Makefile 工具链 / FW G4 V1.6.3）。**裸机**：无 FreeRTOS、无 RTOS 线程，`main()` 大循环 + `HAL_Delay`。时钟 HSE 8MHz → PLL(M2/N85/P2) = SYSCLK 170MHz，APB1/APB2 = HCLK = 170MHz。
+- 构建环境是 Windows：会话运行在 WSL（路径 `/mnt/f/...`）时，构建、烧录、读串口一律经 `powershell.exe` 执行，PowerShell 内用 `F:\...` 盘符路径，工作区内文件操作用相对路径。工具链（`arm-none-eabi-gcc`、`make`、`openocd`、`STM32_Programmer_CLI`）路径见 `windows-embedded-dev-loop` skill 的 `tool-paths.ini`。
+- 无测试、无 CI。验证方式 = 构建 + 烧录 + 串口日志。
+
+## 常用命令（仓库根目录，Windows PowerShell）
+
+- 一键构建 + 烧录：`.\make-flash-all.ps1 [-Jobs N]`（自动探测通道：DAP-Link 在线则烧写 → 校验 → 自动复位运行；无探针回退 USB DFU，需先让芯片进 bootloader、烧完手动复位）
+- 清理：`.\clean.ps1`；只构建：`make`（产物 `build/BaseProject.elf/.hex/.bin`）
+- `.vscode/tasks.json` 三个任务：构建（`make -j 16`）、构建+烧录、清理
+
+## 烧录通道：DAP-Link（OpenOCD SWD）优先，USB DFU 回退
+
+- **DAP-Link**：`-f interface/cmsis-dap.cfg -f target/stm32g4x.cfg -c "gdb_port disabled" -c "program <hex> verify reset exit"`，成功判据 `** Verified OK **` 与 `** Resetting Target **`。两个坑照搬 H7 实测：① 必须加 `gdb_port disabled`——本机 3333 端口落在 Hyper-V/WinNAT 保留段，GDB server bind 必败且报 `No error`；② `-c` 参数按 TCL 解析，路径反斜杠须先换正斜杠。脚本已内置这两点。
+- **USB DFU 回退**：芯片未进 bootloader 时脚本会明确报错提示按 BOOT0；DFU 下 `-rst` 报错属预期，烧录看 `File download complete` + `Download verified successfully`。
+- 探测只跑一次：探针晚接上会先误报"not reachable"回退 DFU——接线后直接重跑脚本即可（OpenOCD 单独跑 `init; targets; shutdown` 可看探测真实原因）。
+
+## 串口与日志（本项目唯一验证通道）
+
+- **USART3**（PB10=TX, PB11=RX，115200-8-N-1，TTL 模块共地）。**不是** H7 工程的 USART1/PA9/PA10——从 H7 工程过来时勿照搬串口号与引脚。USB 转 TTL 本次枚举为 **COM27**（COM 号会漂移，以 .NET `GetPortNames()` 枚举为准；COM18 是 H7 板的 CH340，COM9 是另一台乱码设备，勿混淆）。
+- **printf 链路**：`printf` → `syscalls.c` 的 `_write` → `__io_putchar`（实现在 `Core/Src/usart.c` USER CODE 0，TC 轮询 + 写 TDR）。参考博客（cnblogs.com/hai-feng-dev/p/18774946）的单串口方案是 AC5/AC6 的 `fputc` 写法，**GCC/newlib 下不适用**，对应落点就是 `__io_putchar`（CubeMX 已内置该链路）。
+- **日志**统一用 `Common/mylog`（`LOG_ERROR/WARN/INFO/DEBUG` 四级彩色，编译期 `LOG_LEVEL` 缺省 INFO）。中断上下文禁止调用 mylog（内部用 printf/vprintf，非重入）。
+- 运行期现象：复位后先出 `[I][APP] G474 BaseProject boot OK, SYSCLK=170MHz`（main.c USER CODE 2），随后每秒一条 `[I][SYSTEM] running, tick=N`（main 大循环），日志行首的 ANSI 颜色转义属正常输出。
+
+## CubeMX
+
+- 涉及 CubeMX 管辖配置（引脚、时钟、外设）的修改必须按顺序：改 `.ioc` → CubeMX 代码生成 → 再改 USER CODE 区。CLI 静默生成命令见 H7 工程 AGENTS.md（`D:\STM32CubeMX\STM32CubeMX` 下 `java -jar STM32CubeMX.exe -q <脚本>`）。
+- **重新生成会重建 Makefile 并丢弃手工修改，生成后必须回补**：`C_SOURCES` 中的 `Common/Src/mylog.c`、`C_INCLUDES` 中的 `-ICommon/Inc`。（本工程比 H7 少一项坑：`STM32G474xx_FLASH.ld` 无手工修改，不用回补。）
+- `Core/` 下生成文件只改 `/* USER CODE BEGIN x */ ... /* USER CODE END x */` 区内，重生成会保留。
+
+## 高频陷阱
+
+1. `.ps1` 脚本必须 UTF-8 with BOM：无 BOM 时 PowerShell 5.1 按 ANSI 误读中文报语法错误（H7 实测，两工程同一台机器）。
+2. 串口日志捕获启动行：先保持 COM 口打开，再经 OpenOCD 触发复位（`-c "init; reset run; shutdown"`），tick 从 1 重计即复位成功。
+3. 串口无输出时先确认：板子是否在跑（tick 心跳）、接线（模块 RXD→PB10、共地）、COM 口是否枚举变化。
+
+## 代码修改约定
+
+- 新增源文件/头文件目录须同步加入根 `Makefile` 的 `C_SOURCES`/`C_INCLUDES`（手动维护，CubeMX 重生成后先回补 mylog 再加新条目）。
+- 提交信息：Conventional Commits + 中文描述，如 `feat(usart): ...`、`fix(build): ...`；禁止 AI 签名。分支 `main`。
