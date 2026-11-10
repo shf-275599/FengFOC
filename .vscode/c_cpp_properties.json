@@ -1,0 +1,41 @@
+{
+    "configurations": [
+        {
+            "name": "STM32G474",
+            "compilerPath": "D:\\arm-none-eabi-gcc\\15.2.1-1.1.1\\.content\\bin\\arm-none-eabi-gcc.exe",
+            "compilerArgs": [
+                "-mcpu=cortex-m4",
+                "-mthumb",
+                "-mfpu=fpv4-sp-d16",
+                "-mfloat-abi=hard"
+            ],
+            "defines": [
+                "USE_HAL_DRIVER",
+                "STM32G474xx"
+            ],
+            "includePath": [
+                "${workspaceFolder}/Core/Inc",
+                "${workspaceFolder}/Common/Inc",
+                "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                "${workspaceFolder}/Drivers/CMSIS/Include"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm",
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/Common/Src",
+                    "${workspaceFolder}/Core/Inc",
+                    "${workspaceFolder}/Core/Src",
+                    "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc",
+                    "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Src",
+                    "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                    "${workspaceFolder}/Drivers/CMSIS/Include"
+                ]
+            }
+        }
+    ],
+    "version": 4
+}
