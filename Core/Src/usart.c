@@ -23,11 +23,12 @@
 /* USER CODE BEGIN 0 */
 #include <stdio.h>
 
-/* 单串口 printf 重定向（GCC/newlib）：printf 最终经 syscalls.c 的 _write 逐字节调用
- * __io_putchar（CubeMX 已内置该链路）。参考 cnblogs.com/hai-feng-dev/p/18774946
- * 的单串口方案（AC 编译器下重定义 fputc，轮询 ISR TC 标志后写 TDR），GCC 下对应
- * 落点为 __io_putchar，发送循环保持一致：TC 即 USART_ISR_TC(0x40)。
- */
+/**
+  * @brief  printf 的底层逐字节输出：轮询 USART3 发送完成标志（TC）后写入发送寄存器
+  *         （GCC/newlib 下 printf 经 syscalls.c 的 _write 逐字节调用本函数）
+  * @param  ch  待发送的字符
+  * @retval 原样返回发送的字符
+  */
 int __io_putchar(int ch)
 {
   while ((USART3->ISR & USART_ISR_TC) == 0U)
