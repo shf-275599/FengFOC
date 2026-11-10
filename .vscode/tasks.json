@@ -20,9 +20,9 @@
             "detail": "增量构建，产物在 build/BaseProject.elf/.hex/.bin"
         },
         {
-            "label": "构建 + 烧录（自动探测 DAP-Link / USB DFU）",
+            "label": "构建 + 烧录（DAP-Link）",
             "type": "shell",
-            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File make-flash-all.ps1 -Jobs 16",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File make-flash.ps1 -Jobs 16",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -31,7 +31,7 @@
                 "clear": true,
                 "reveal": "always"
             },
-            "detail": "DAP-Link 在线则烧完自动复位运行；无探针回退 USB DFU，需先让芯片进入系统 bootloader（按 BOOT0 进 bootloader 的方式见板卡手册），烧完按 RST 运行固件"
+            "detail": "构建后经 OpenOCD SWD 烧写校验并自动复位运行；成功判据 = Programming/Verified OK + Resetting Target"
         },
         {
             "label": "清理构建目录",

@@ -10,15 +10,13 @@
 
 ## 常用命令（仓库根目录，Windows PowerShell）
 
-- 一键构建 + 烧录：`.\make-flash-all.ps1 [-Jobs N]`（自动探测通道：DAP-Link 在线则烧写 → 校验 → 自动复位运行；无探针回退 USB DFU，需先让芯片进 bootloader、烧完手动复位）
-- 清理：`.\clean.ps1`；只构建：`make`（产物 `build/BaseProject.elf/.hex/.bin`）
+- 一键构建 + 烧录：`.\make-flash.ps1 [-Jobs N]`（仅 DAP-Link：构建 → OpenOCD 烧写 → 校验 → 自动复位运行）
+- 只构建：`.\make.ps1 [-Jobs N]`；清理：`.\clean.ps1`；直接 `make` 亦可（产物 `build/BaseProject.elf/.hex/.bin`）
 - `.vscode/tasks.json` 三个任务：构建（`make -j 16`）、构建+烧录、清理
 
-## 烧录通道：DAP-Link（OpenOCD SWD）优先，USB DFU 回退
+## 烧录通道：仅 DAP-Link（OpenOCD SWD）
 
-- **DAP-Link**：`-f interface/cmsis-dap.cfg -f target/stm32g4x.cfg -c "gdb_port disabled" -c "program <hex> verify reset exit"`，成功判据 `** Verified OK **` 与 `** Resetting Target **`。两个坑照搬 H7 实测：① 必须加 `gdb_port disabled`——本机 3333 端口落在 Hyper-V/WinNAT 保留段，GDB server bind 必败且报 `No error`；② `-c` 参数按 TCL 解析，路径反斜杠须先换正斜杠。脚本已内置这两点。
-- **USB DFU 回退**：芯片未进 bootloader 时脚本会明确报错提示按 BOOT0；DFU 下 `-rst` 报错属预期，烧录看 `File download complete` + `Download verified successfully`。
-- 探测只跑一次：探针晚接上会先误报"not reachable"回退 DFU——接线后直接重跑脚本即可（OpenOCD 单独跑 `init; targets; shutdown` 可看探测真实原因）。
+- **DAP-Link**：`-f interface/cmsis-dap.cfg -f target/stm32g4x.cfg -c "gdb_port disabled" -c "program <hex> verify reset exit"`，成功判据 `** Verified OK **` 与 `** Resetting Target **`。两个坑照搬 H7 实测：① 必须加 `gdb_port disabled`——本机 3333 端口落在 Hyper-V/WinNAT 保留段，GDB server bind 必败且报 `No error`；② `-c` 参数按 TCL 解析，路径反斜杠须先换正斜杠。脚本已内置这两点。本工程未配置 USB DFU 回退（H7 工程有，勿照搬）。
 
 ## 串口与日志（本项目唯一验证通道）
 
