@@ -12,7 +12,7 @@
 
 - 一键构建 + 烧录：`.\make-flash.ps1 [-Jobs N]`（仅 DAP-Link：构建 → OpenOCD 烧写 → 校验 → 自动复位运行）
 - 只构建：`.\make.ps1 [-Jobs N]`；清理：`.\clean.ps1`；直接 `make` 亦可（产物 `build/BaseProject.elf/.hex/.bin`）
-- `.vscode/tasks.json` 三个任务：构建（`make -j 16`）、构建+烧录、清理
+- 在线调试：`.vscode/launch.json`（cortex-debug + OpenOCD，DAP-Link；本机端口坑已内置规避，见"高频陷阱"）
 
 ## 烧录通道：仅 DAP-Link（OpenOCD SWD）
 
@@ -36,6 +36,7 @@
 1. `.ps1` 脚本必须 UTF-8 with BOM：无 BOM 时 PowerShell 5.1 按 ANSI 误读中文报语法错误（H7 实测，两工程同一台机器）。
 2. 串口日志捕获启动行：先保持 COM 口打开，再经 OpenOCD 触发复位（`-c "init; reset run; shutdown"`），tick 从 1 重计即复位成功。
 3. 串口无输出时先确认：板子是否在跑（tick 心跳）、接线（模块 RXD→PB10、共地）、COM 口是否枚举变化。
+4. **调试（OpenOCD gdb server）端口双坑**（2026-11-10 实测）：本机 Hyper-V 保留段不止一段——`gdb_port` 默认 3333（保留段 3241-3440）和 `tcl_port` 默认 6666（保留段 6659-6758）双中招；**tcl bind 失败 OpenOCD 整进程退出（报 `No error`）**，gdb 报 `could not connect (error 138)`。launch.json 已内置规避：`gdb_port 3344` + `tcl_port disabled` + `telnet_port disabled` + `bindto 127.0.0.1`（强制 IPv4，gdb 连接用 `127.0.0.1` 不用 `localhost`）。命令行等价形态与 gdb 实测方法见 `makefile-project-init` skill 的"OpenOCD 调试实测坑"节。
 
 ## 代码修改约定
 
