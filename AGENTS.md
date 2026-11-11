@@ -4,7 +4,9 @@
 
 ## 工程形态：STM32G474RET6 裸机 + Makefile
 
-- CubeMX 配置源 `BaseProject.ioc`（LQFP64 / Makefile 工具链 / FW G4 V1.6.3）。**裸机**：无 FreeRTOS、无 RTOS 线程，`main()` 大循环 + `HAL_Delay`。时钟 HSE 8MHz → PLL(M2/N85/P2) = SYSCLK 170MHz，APB1/APB2 = HCLK = 170MHz。
+- CubeMX 配置源 `BaseProject.ioc`（LQFP64 / Makefile 工具链 / FW G4 V1.6.3）。**裸机**：无 FreeRTOS、无 RTOS 线程，`main()` 大循环 + `HAL_Delay`。时钟 HSE 8MHz → PLL(M2/N85/P2) = SYSCLK 170MHz，APB1/APB2 = HCLK = 170MHz。使能外设仅 USART3 + TIM1。
+- 代码分层（新文件均须登记根 `Makefile`）：`Core/` CubeMX 生成外设 init；`APP/TIM/app_timer.c` 应用层定时器回调；`FOC/` Clark/Park 数学变换；`Common/` mylog 日志；`BSP/` 目前为空目录（预留，未登记 Makefile、git 不跟踪）。
+- TIM1 更新中断已使能（PSC=0、ARR=1699 → 170MHz/1700 = **100kHz**），`HAL_TIM_PeriodElapsedCallback` 实现在 `APP/TIM/app_timer.c`，当前做 FOC 原型验证：模拟三相电流 → Clark/Park → `printf` 直出 d、q、alpha、beta、Ia、Ib、Ic 七列 CSV 波形。
 - 构建环境是 Windows：会话运行在 WSL（路径 `/mnt/f/...`）时，构建、烧录、读串口一律经 `powershell.exe` 执行，PowerShell 内用 `F:\...` 盘符路径，工作区内文件操作用相对路径。工具链（`arm-none-eabi-gcc`、`make`、`openocd`、`STM32_Programmer_CLI`）路径见 `windows-embedded-dev-loop` skill 的 `tool-paths.ini`。
 - 无测试、无 CI。验证方式 = 构建 + 烧录 + 串口日志。
 
@@ -22,13 +24,13 @@
 
 - **USART3**（PB10=TX, PB11=RX，115200-8-N-1，TTL 模块共地）。**不是** H7 工程的 USART1/PA9/PA10——从 H7 工程过来时勿照搬串口号与引脚。USB 转 TTL 本次枚举为 **COM27**（COM 号会漂移，以 .NET `GetPortNames()` 枚举为准；COM18 是 H7 板的 CH340，COM9 是另一台乱码设备，勿混淆）。
 - **printf 链路**：`printf` → `syscalls.c` 的 `_write` → `__io_putchar`（实现在 `Core/Src/usart.c` USER CODE 0，TC 轮询 + 写 TDR）。参考博客（cnblogs.com/hai-feng-dev/p/18774946）的单串口方案是 AC5/AC6 的 `fputc` 写法，**GCC/newlib 下不适用**，对应落点就是 `__io_putchar`（CubeMX 已内置该链路）。
-- **日志**统一用 `Common/mylog`（`LOG_ERROR/WARN/INFO/DEBUG` 四级彩色，编译期 `LOG_LEVEL` 缺省 INFO）。中断上下文禁止调用 mylog（内部用 printf/vprintf，非重入）。
-- 运行期现象：复位后先出 `[I][APP] G474 BaseProject boot OK, SYSCLK=170MHz`（main.c USER CODE 2），随后每秒一条 `[I][SYSTEM] running, tick=N`（main 大循环），日志行首的 ANSI 颜色转义属正常输出。
+- **日志**统一用 `Common/mylog`（`LOG_ERROR/WARN/INFO/DEBUG` 四级彩色，编译期 `LOG_LEVEL` 缺省 INFO）。中断上下文禁止调用 mylog（内部用 printf/vprintf，非重入）——当前 `app_timer.c` 的 TIM1 中断回调因此用裸 `printf` 输出。注意 printf 链路是 TC 轮询阻塞式且非重入，100kHz 中断高频输出与主循环 mylog 并发时存在行交错风险，改动输出链路时须评估。
+- 运行期现象：复位后先出 `[I][APP] G474 BaseProject boot OK, SYSCLK=170MHz`（main.c USER CODE 2），随后每秒一条 `[I][SYSTEM] running, tick=N`（main 大循环），叠加 TIM1 中断输出的 CSV 波形流；日志行首的 ANSI 颜色转义属正常输出。
 
 ## CubeMX
 
 - 涉及 CubeMX 管辖配置（引脚、时钟、外设）的修改必须按顺序：改 `.ioc` → CubeMX 代码生成 → 再改 USER CODE 区。CLI 静默生成命令见 H7 工程 AGENTS.md（`D:\STM32CubeMX\STM32CubeMX` 下 `java -jar STM32CubeMX.exe -q <脚本>`）。
-- **重新生成会重建 Makefile 并丢弃手工修改，生成后必须回补**：`C_SOURCES` 中的 `Common/Src/mylog.c`、`C_INCLUDES` 中的 `-ICommon/Inc`。（本工程比 H7 少一项坑：`STM32G474xx_FLASH.ld` 无手工修改，不用回补。）
+- **重新生成会重建 Makefile 并丢弃手工修改，生成后必须回补** `C_SOURCES` 与 `C_INCLUDES`（当前各 3 条）：`APP/TIM/app_timer.c`、`FOC/foc.c`、`Common/Src/mylog.c`；`-IAPP/TIM`、`-IFOC`、`-ICommon/Inc`。（本工程比 H7 少一项坑：`STM32G474xx_FLASH.ld` 无手工修改，不用回补。）另：重生成会翻转生成文件行尾（实测 `startup_stm32g474xx.s` LF→CRLF），git diff 显示全文件重写属正常，内容未必有变。
 - `Core/` 下生成文件只改 `/* USER CODE BEGIN x */ ... /* USER CODE END x */` 区内，重生成会保留。
 
 ## 高频陷阱
@@ -40,5 +42,5 @@
 
 ## 代码修改约定
 
-- 新增源文件/头文件目录须同步加入根 `Makefile` 的 `C_SOURCES`/`C_INCLUDES`（手动维护，CubeMX 重生成后先回补 mylog 再加新条目）。
+- 新增源文件/头文件目录须同步加入根 `Makefile` 的 `C_SOURCES`/`C_INCLUDES`（手动维护，CubeMX 重生成后先回补既有条目（清单见 CubeMX 节）再加新条目）。
 - 提交信息：Conventional Commits + 中文描述，如 `feat(usart): ...`、`fix(build): ...`；禁止 AI 签名。分支 `main`。

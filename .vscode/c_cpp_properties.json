@@ -14,6 +14,8 @@
                 "STM32G474xx"
             ],
             "includePath": [
+                "${workspaceFolder}/APP/TIM",
+                "${workspaceFolder}/FOC",
                 "${workspaceFolder}/Core/Inc",
                 "${workspaceFolder}/Common/Inc",
                 "${workspaceFolder}/Drivers/STM32G4xx_HAL_Driver/Inc",
