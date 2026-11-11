@@ -37,6 +37,11 @@ int __io_putchar(int ch)
   USART3->TDR = (uint8_t)ch;
   return ch;
 }
+
+/* 强制链接 newlib-nano 的浮点格式化实现（等价链接选项 -u _printf_float），
+   放 USER CODE 区，CubeMX 重生成不会丢失 */
+extern const int _printf_float;
+const int *const _printf_float_ref __attribute__((used, retain)) = &_printf_float;
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart3;
