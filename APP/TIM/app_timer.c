@@ -13,7 +13,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if (htim->Instance == TIM1)
     {
-        FOC_SPWM(d, q, theta);
+        FOC_BipolarSPWM(d, q, theta);
         theta += 0.01f;
         if (theta > 2.0f * p)
         {

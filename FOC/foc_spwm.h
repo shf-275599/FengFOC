@@ -14,6 +14,6 @@
 #define B_L_SET_PWM(x) (x)
 #define C_L_SET_PWM(x) (x)
 
-void FOC_SPWM(float d, float q, float theta);
+void FOC_BipolarSPWM(float d, float q, float theta);
 
 #endif

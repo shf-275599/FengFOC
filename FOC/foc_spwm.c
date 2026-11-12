@@ -2,7 +2,13 @@
 #include "foc_math.h"
 #include <stdio.h>
 
-void FOC_SPWM(float d, float q, float theta)
+/**
+ * @brief 双极性SPWM输出
+ * @param d 输入的 d 轴电压命令，单位 V，范围 -6.0~+6.0（SPWM_POWER/2，超过会被限幅削顶）
+ * @param q 输入的 q 轴电压命令，单位 V，范围同d
+ * @param theta 输入的电角度，单位 rad，一个电周期 2π
+ */
+void FOC_BipolarSPWM(float d, float q, float theta)
 {
     float alpha = 0.0f, beta = 0.0f;
     float Ua = 0.0f, Ub = 0.0f, Uc = 0.0f;
