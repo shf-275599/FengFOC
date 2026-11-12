@@ -1,4 +1,4 @@
-#include "foc.h"
+#include "foc_math.h"
 #include <math.h>
 
 #define AMP_CLARK 1 // 等幅值克拉克变换

@@ -1,5 +1,5 @@
-#ifndef __FOC_H__
-#define __FOC_H__
+#ifndef __FOC_MATH_H__
+#define __FOC_MATH_H__
 
 #include "main.h"
 
