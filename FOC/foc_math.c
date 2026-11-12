@@ -1,8 +1,6 @@
 #include "foc_math.h"
 #include <math.h>
 
-#define AMP_CLARK 1 // 等幅值克拉克变换
-
 /**
  * @brief 克拉克变换
  * @param alpha 输出的alpha轴分量
@@ -13,17 +11,17 @@
  */
 void FOC_Clark(float *alpha, float *beta, float Ia, float Ib, float Ic)
 {
-#if AMP_CLARK
+#if 1 // 等幅值克拉克变换
     *alpha = Ia;
-    *beta = (Ib - Ic) / sqrtf(3.0f);
+    *beta = (Ib - Ic) / FOC_SQRT3;
 #else
-    *alpha = (3.0f / 2.0f) * Ia;
-    *beta = (3.0f / 2.0f) * ((Ib - Ic) / sqrtf(3.0f));
+    *alpha = 1.5f * Ia;
+    *beta = 1.5f * ((Ib - Ic) / FOC_SQRT3);
 #endif
 }
 
 /**
- * @brief 反克拉克变换
+ * @brief 克拉克逆变换
  * @param a 输出的a相电流
  * @param b 输出的b相电流
  * @param c 输出的c相电流
@@ -33,8 +31,8 @@ void FOC_Clark(float *alpha, float *beta, float Ia, float Ib, float Ic)
 void FOC_InverseClark(float *a, float *b, float *c, float alpha, float beta)
 {
     *a = alpha;
-    *b = -(1.0f / 2.0f) * alpha + (sqrtf(3.0f) / 2.0f) * beta;
-    *c = -(1.0f / 2.0f) * alpha - (sqrtf(3.0f) / 2.0f) * beta;
+    *b = -0.5f * alpha + (FOC_SQRT3 / 2.0f) * beta;
+    *c = -0.5f * alpha - (FOC_SQRT3 / 2.0f) * beta;
 }
 
 /**
@@ -52,7 +50,7 @@ void FOC_Park(float *d, float *q, float alpha, float beta, float theta)
 }
 
 /**
- * @brief 反帕克变换
+ * @brief 帕克逆变换
  * @param alpha 输出的alpha轴分量
  * @param beta 输出的beta轴分量
  * @param d 输入的d轴分量
