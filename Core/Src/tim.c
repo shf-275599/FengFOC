@@ -43,9 +43,9 @@ void MX_TIM1_Init(void)
 
   /* USER CODE END TIM1_Init 1 */
   htim1.Instance = TIM1;
-  htim1.Init.Prescaler = 0;
+  htim1.Init.Prescaler = 85-1;
   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim1.Init.Period = 1699;
+  htim1.Init.Period = 99;
   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim1.Init.RepetitionCounter = 0;
   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
@@ -91,7 +91,7 @@ void MX_TIM1_Init(void)
   sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
   sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
   sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
-  sBreakDeadTimeConfig.DeadTime = 0;
+  sBreakDeadTimeConfig.DeadTime = 85;
   sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
   sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
   sBreakDeadTimeConfig.BreakFilter = 0;
@@ -106,7 +106,13 @@ void MX_TIM1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM1_Init 2 */
-  HAL_TIM_Base_Start_IT(&htim1);  // 启动定时器 1 中断
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);  // 启动 PWM 互补通道 1N
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);  // 启动 PWM 互补通道 2N
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);  // 启动 PWM 互补通道 3N
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);     // 启动 PWM 通道 1
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);     // 启动 PWM 通道 2
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);     // 启动 PWM 通道 3
+  HAL_TIM_Base_Start_IT(&htim1);                // 启动定时器 1 中断
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
 
