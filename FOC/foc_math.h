@@ -10,12 +10,13 @@
 #define FOC_SQRT3 1.7320508075688772f     // √3
 #define FOC_SQRT3_2 0.8660254037844386f   // √3/2
 #define FOC_2_SQRT2 2.8284271247461903f   // 2√2
-#define FOC_INV_ln20 0.3338082006953340f  // ln(20)
+#define FOC_INV_ln20 0.3338082006953340f  // 1/ln(20)
 #define FOC_N_INF 0xFF800000              // -∞
 
 void FOC_Clark(float *alpha, float *beta, float ia, float ib, float ic);
 void FOC_InverseClark(float *a, float *b, float *c, float alpha, float beta);
-void FOC_Park(float *d, float *q, float alpha, float beta, float theta);
-void FOC_InversePark(float *alpha, float *beta, float d, float q, float theta);
+void FOC_Park(float *d, float *q, float alpha, float beta, float sine, float cosine);
+void FOC_InversePark(float *alpha, float *beta, float d, float q, float sine, float cosine);
+void FOC_SinCos(float theta, float *sine, float *cosine);
 
 #endif

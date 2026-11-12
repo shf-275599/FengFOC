@@ -1,5 +1,6 @@
 #include "foc_spwm.h"
 #include "foc_math.h"
+#include <math.h>
 #include <stdio.h>
 
 /**
@@ -10,12 +11,15 @@
  */
 void FOC_BipolarSPWM(float d, float q, float theta)
 {
-    float alpha = 0.0f, beta = 0.0f;
-    float Ua = 0.0f, Ub = 0.0f, Uc = 0.0f;
-    float half_power = SPWM_POWER / 2.0f;   // 电压中心化
+    float sine, cosine;
+    float alpha, beta;
+    float Ua, Ub, Uc;
+    float half_power = SPWM_POWER / 2.0f; // 电压中心化
 
+    /* 计算正弦和余弦值（只需要计算一次），用于 Park 变换 */
+    FOC_SinCos(theta, &sine, &cosine);
     /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    FOC_InversePark(&alpha, &beta, d, q, theta);
+    FOC_InversePark(&alpha, &beta, d, q, sine, cosine);
     /* 克拉克逆变换，将 alpha-beta 坐标系转换为三相电压坐标系 */
     FOC_InverseClark(&Ua, &Ub, &Uc, alpha, beta);
 
