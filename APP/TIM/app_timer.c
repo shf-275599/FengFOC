@@ -1,8 +1,8 @@
 #include "app_timer.h"
 #include "foc_math.h"
 
-uint8_t theta_get_flag = 0;
-float theta = 0.0f;
+extern uint8_t theta_get_flag;
+extern float theta;
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {

@@ -5,7 +5,7 @@
 #include "tim.h"
 
 #define SPWM_POWER 12.0f
-#define SPWM_ARR 100U
+#define SPWM_ARR (htim1.Instance->ARR + 1)
 
 #define A_H_SET_PWM(x) (htim1.Instance->CCR1 = x)
 #define B_H_SET_PWM(x) (htim1.Instance->CCR2 = x)

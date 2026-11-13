@@ -2,8 +2,8 @@
 #include "foc_spwm.h"
 
 static float d = 0.0f, q = 3.0f;
-extern float theta;
-extern uint8_t theta_get_flag;
+float theta = 0.0f;
+uint8_t theta_get_flag;
 
 void FOC_Main_Loop(void)
 {

@@ -1,8 +1,6 @@
 #ifndef __FOC_MATH_H__
 #define __FOC_MATH_H__
 
-#include "main.h"
-
 #define FOC_PI 3.141592653589793f         // π
 #define FOC_PI_2 1.570796326794896f       // π/2
 #define FOC_2PI 6.283185307179586f        // 2π

@@ -45,5 +45,5 @@ void FOC_BipolarSPWM(float d, float q, float theta)
     B_H_SET_PWM(ccr_b);
     C_H_SET_PWM(ccr_c);
 
-    printf("%f, %ld, %ld, %ld, %f, %f, %f, %f, %f\r\n", theta + 10.0f, ccr_a, ccr_b, ccr_c, alpha, beta, Ua, Ub, Uc);
+    // printf("%f, %ld, %ld, %ld, %f, %f, %f, %f, %f\r\n", theta + 10.0f, ccr_a, ccr_b, ccr_c, alpha, beta, Ua, Ub, Uc);
 }
