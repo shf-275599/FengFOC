@@ -1,68 +1,34 @@
 #include "foc_math.h"
 #include <math.h>
 
-/**
- * @brief 克拉克变换
- * @param alpha 输出的 alpha 轴分量
- * @param beta 输出的 beta 轴分量
- * @param Ia 输入的 a 相电流
- * @param Ib 输入的 b 相电流
- * @param Ic 输入的 c 相电流
- */
-void FOC_Clark(float *alpha, float *beta, float Ia, float Ib, float Ic)
+void FOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta)
 {
 #if 1 // 等幅值克拉克变换
-    *alpha = Ia;
-    *beta = (Ib - Ic) / FOC_SQRT3;
+    *alpha = u_a;
+    *beta = (u_b - u_c) / FOC_SQRT3;
 #else
-    *alpha = 1.5f * Ia;
-    *beta = 1.5f * ((Ib - Ic) / FOC_SQRT3);
+    *alpha = 1.5f * u_a;
+    *beta = 1.5f * ((u_b - u_c) / FOC_SQRT3);
 #endif
 }
 
-/**
- * @brief 克拉克逆变换
- * @param a 输出的 a 相电流
- * @param b 输出的 b 相相电流
- * @param c 输出的 c 相相电流
- * @param alpha 输入的 alpha 轴分量
- * @param beta 输入的 beta 轴分量
- */
-void FOC_InverseClark(float *a, float *b, float *c, float alpha, float beta)
+void FOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c)
 {
-    *a = alpha;
-    *b = -0.5f * alpha + (FOC_SQRT3 / 2.0f) * beta;
-    *c = -0.5f * alpha - (FOC_SQRT3 / 2.0f) * beta;
+    *u_a = alpha;
+    *u_b = -0.5f * alpha + (FOC_SQRT3 / 2.0f) * beta;
+    *u_c = -0.5f * alpha - (FOC_SQRT3 / 2.0f) * beta;
 }
 
-/**
- * @brief 帕克变换
- * @param d 输出的 d 轴分量
- * @param q 输出的 q 轴分量
- * @param alpha 输入的 alpha 轴分量
- * @param beta 输入的 beta 轴分量
- * @param sine 输入的正弦值
- * @param cosine 输入的余弦值
- */
-void FOC_Park(float *d, float *q, float alpha, float beta, float sine, float cosine)
+void FOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q)
 {
-    *d = alpha * cosine + beta * sine;
-    *q = -alpha * sine + beta * cosine;
+    *u_d = u_alpha * cosine + u_beta * sine;
+    *u_q = -u_alpha * sine + u_beta * cosine;
 }
 
-/**
- * @brief 帕克逆变换
- * @param alpha 输出的 alpha 轴分量
- * @param beta 输出的 beta 轴分量
- * @param d 输入的 d 轴分量
- * @param q 输入的 q 轴分量
- * @param sine 输入的正弦值
- * @param cosine 输入的余弦值
- */
-void FOC_InversePark(float *alpha, float *beta, float d, float q, float sine, float cosine)
+void FOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta)
 {
-    *alpha = d * cosine - q * sine;
-    *beta = d * sine + q * cosine;
+    *u_alpha = u_d * cosine - u_q * sine;
+    *u_beta = u_d * sine + u_q * cosine;
 }
 
 /**

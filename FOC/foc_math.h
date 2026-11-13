@@ -11,10 +11,10 @@
 #define FOC_INV_ln20 0.3338082006953340f  // 1/ln(20)
 #define FOC_N_INF 0xFF800000              // -∞
 
-void FOC_Clark(float *alpha, float *beta, float ia, float ib, float ic);
-void FOC_InverseClark(float *a, float *b, float *c, float alpha, float beta);
-void FOC_Park(float *d, float *q, float alpha, float beta, float sine, float cosine);
-void FOC_InversePark(float *alpha, float *beta, float d, float q, float sine, float cosine);
+void FOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta);
+void FOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c);
+void FOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q);
+void FOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta);
 void FOC_SinCos(float theta, float *sine, float *cosine);
 
 #endif
