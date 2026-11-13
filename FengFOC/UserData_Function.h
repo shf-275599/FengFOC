@@ -1,9 +1,9 @@
-#ifndef __FOC_USER_FUNCTION_H__
-#define __FOC_USER_FUNCTION_H__
+#ifndef __USERDATA_FUNCTION_H__
+#define __USERDATA_FUNCTION_H__
 
 #include "UserData_Config.h"
 
-#include "Feng_foc.h"
+#include "FengFOC.h"
 #include "main.h"
 #include "tim.h"
 #include "usart.h"

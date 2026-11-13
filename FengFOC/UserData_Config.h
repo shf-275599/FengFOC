@@ -1,5 +1,5 @@
-#ifndef __FOC_USER_CONFIG_H__
-#define __FOC_USER_CONFIG_H__
+#ifndef __USERDATA_CONFIG_H__
+#define __USERDATA_CONFIG_H__
 
 
 

@@ -1,4 +1,4 @@
-#ifndef __FOC_VF_H__
-#define __FOC_VF_H__
+#ifndef __FENGFOC_VF_H__
+#define __FENGFOC_VF_H__
 
 #endif

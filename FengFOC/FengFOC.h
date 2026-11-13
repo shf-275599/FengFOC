@@ -1,5 +1,5 @@
-#ifndef __FOC_H__
-#define __FOC_H__
+#ifndef __FENGFOC_H__
+#define __FENGFOC_H__
 
 #include "main.h"
 
@@ -58,13 +58,13 @@ typedef struct
 {
     MOTOR_FOC_Typedef_t foc;   // 【有参数设计】foc控制的参数
     MOTOR_QUANTIZE_Typedef_t motor; // 【有参数设计】motor电机参数量化
-    Feng_PRINT_Typedef_t print;
+    FengFOC_PRINT_Typedef_t print;
 } FengFOC_SYSTEM_Typedef_t;
 
 extern FengFOC_SYSTEM_Typedef_t Feng;
 
-void FOC_HighPriority_Loop(void);
-void FOC_LowPriority_Loop(void);
-void FOC_Main_Loop(void);
+void FengFOC_HighPriority_Loop(void);
+void FengFOC_LowPriority_Loop(void);
+void FengFOC_Main_Loop(void);
 
 #endif

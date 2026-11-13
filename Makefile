@@ -37,7 +37,7 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 APP/TIM/app_timer.c \
-FengFOC/Feng_foc.c \
+FengFOC/FengFOC.c \
 FengFOC/Feng_math.c \
 FengFOC/Feng_print.c \
 FengFOC/Feng_spwm.c \

@@ -25,7 +25,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "mylog.h"
-#include "Feng_foc.h"
+#include "FengFOC.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -102,7 +102,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    FOC_Main_Loop();
+    FengFOC_Main_Loop();
   }
   /* USER CODE END 3 */
 }

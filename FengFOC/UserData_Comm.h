@@ -1,7 +1,7 @@
-#ifndef __USER_DATA_COMM_H__
-#define __USER_DATA_COMM_H__
+#ifndef __USERDATA_COMM_H__
+#define __USERDATA_COMM_H__
 
-#include "Feng_foc.h"
+#include "FengFOC.h"
 
 static inline void User_Usart_Tx(void)
 {

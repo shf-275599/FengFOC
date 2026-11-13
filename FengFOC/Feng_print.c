@@ -3,7 +3,7 @@
 #include "UserData_Function.h"
 
 /* VOFA+ JustFloat 帧尾 */
-void FOC_Print_Init(Feng_PRINT_Typedef_t *print)
+void FengFOC_Print_Init(FengFOC_PRINT_Typedef_t *print)
 {
     print->tail[0] = 0x00;
     print->tail[1] = 0x00;
@@ -16,7 +16,7 @@ void FOC_Print_Init(Feng_PRINT_Typedef_t *print)
  * @note   每 1ms 发送一帧（48 字节 @2Mbps 阻塞约 240us）；
  *         阻塞期间 TIM1 中断照常累加 theta 并置标志位，FOC 计算仅延迟不丢角度
  */
-void FOC_Print_Loop(Feng_PRINT_Typedef_t *print)
+void FengFOC_Print_Loop(FengFOC_PRINT_Typedef_t *print)
 {
     /* 1ms 节流：阻塞发送下必须限频，避免主循环被串口占满 */
     static uint32_t last_tick = 0U;
@@ -28,5 +28,5 @@ void FOC_Print_Loop(Feng_PRINT_Typedef_t *print)
     last_tick = now;
 
     User_Usart_Tx();
-    User_CommInterfaceSet((uint8_t *)print, sizeof(Feng_PRINT_Typedef_t));
+    User_CommInterfaceSet((uint8_t *)print, sizeof(FengFOC_PRINT_Typedef_t));
 }
