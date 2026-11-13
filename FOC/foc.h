@@ -8,33 +8,61 @@
 
 #define MOTOR_POWER 12.0f
 
-/**
- * @brief SPWM 数据结构体定义
- * @struct {FOC_SPWM_Typedef_t}
- */
 typedef struct
 {
-    float theta;      // 电角度，单位 rad
-    float u_d;        // d 轴电压，单位 V
-    float u_q;        // q 轴电压，单位 V
-    float u_alpha;    // α 轴电压，单位 V，反 Park 输出
-    float u_beta;     // β 轴电压，单位 V
-    float u_a;        // A 相电压，单位 V， 反 Clarke 输出
-    float u_b;        // B 相电压，单位 V
-    float u_c;        // C 相电压，单位 V
-    float duty_a;     // A 相 PWM 占空比，0.0~1.0，SPWM 输出
-    float duty_b;     // B 相 PWM 占空比，0.0~1.0
-    float duty_c;     // C 相 PWM 占空比，0.0~1.0
-    uint32_t pwm_arr; // 实际 PWM ARR 值，满占空比
-} FOC_SPWM_Typedef_t;
+    uint8_t Poles;
+    float VBUS;
+
+    int8_t Motor_Dir;
+    int8_t Encoder_Dir;
+    int8_t PWM_Dir;
+    uint32_t Duty;
+
+    int8_t Current_Dir0;
+    int8_t Current_Dir1;
+    uint8_t Current_Num;
+    uint32_t ADC_Precision;
+    float Amplifier;
+    float MCU_Voltage;
+    float Sampling_Rs;
+} FOC_MOTOR_Typedef_t;
 
 typedef struct
 {
-    FOC_SPWM_Typedef_t spwm;
+    float Target_Speed;
+    float Target_Pos;
+    float Target_Id;
+    float Target_Iq;
+
+    float Target_Vf_Uq;
+    float Target_Vq_Id;
+
+    float Speed;
+    float Ud;
+    float Uq;
+
+    float Ualpha;
+    float Ubeta;
+
+    float Du; // a
+    float Dv; // b
+    float Dw; // c
+
+    float sine;
+    float cosine;
+
+    float Real_Vbus;
+    float Real_Temp;
+} FOC_PARAM_Typedef_t;
+
+typedef struct
+{
+    FOC_PARAM_Typedef_t foc;   // 【有参数设计】foc控制的参数
+    FOC_MOTOR_Typedef_t motor; // 【有参数设计】motor电机参数量化
     FOC_PRINT_Typedef_t print;
 } FOC_SYSTEM_Typedef_t;
 
-extern FOC_SYSTEM_Typedef_t foc;
+extern FOC_SYSTEM_Typedef_t foc_sys;
 
 void FOC_HighPriority_Loop(void);
 void FOC_LowPriority_Loop(void);

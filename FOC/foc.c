@@ -3,33 +3,34 @@
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
-FOC_SYSTEM_Typedef_t foc;
+FOC_SYSTEM_Typedef_t foc_sys;
 uint8_t theta_get_flag;
+float theta;
 
 static void FOC_PWM_MOTOR(FOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)
 {
     FOC_BipolarSPWM(u_alpha, u_beta,
-                    &foc->spwm.u_a, &foc->spwm.u_b, &foc->spwm.u_c);
+                    &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
 
     /* 反归一化：占空比 → CCR 计数值（量纲：计数） */
-    foc->spwm.duty_a = (uint32_t)(foc->spwm.u_a * foc->spwm.pwm_arr);
-    foc->spwm.duty_b = (uint32_t)(foc->spwm.u_b * foc->spwm.pwm_arr);
-    foc->spwm.duty_c = (uint32_t)(foc->spwm.u_c * foc->spwm.pwm_arr);
+    foc->foc.Du = (uint32_t)(foc->foc.Du * foc->motor.Duty);
+    foc->foc.Dv = (uint32_t)(foc->foc.Dv * foc->motor.Duty);
+    foc->foc.Dw = (uint32_t)(foc->foc.Dw * foc->motor.Duty);
 
-    User_PwmDuty_Set(foc->spwm.duty_a, foc->spwm.duty_b, foc->spwm.duty_c);
+    User_PwmDuty_Set(foc->foc.Du, foc->foc.Dv, foc->foc.Dw);
 }
 
 static void FOC_Calculate_HighPriority_Loop(void)
 {
     float sine, cosine;
     /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
-    FOC_SinCos(foc.spwm.theta, &sine, &cosine);
+    FOC_SinCos(theta, &sine, &cosine);
     /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    FOC_InversePark(foc.spwm.u_d, foc.spwm.u_q, sine, cosine,
-                    &foc.spwm.u_alpha, &foc.spwm.u_beta);
+    FOC_InversePark(foc_sys.foc.Ud, foc_sys.foc.Uq, sine, cosine,
+                    &foc_sys.foc.Ualpha, &foc_sys.foc.Ubeta);
 
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-    FOC_PWM_MOTOR(&foc, foc.spwm.u_alpha / MOTOR_POWER, foc.spwm.u_beta / MOTOR_POWER);
+    FOC_PWM_MOTOR(&foc_sys, foc_sys.foc.Ualpha / MOTOR_POWER, foc_sys.foc.Ubeta / MOTOR_POWER);
 }
 
 static void FOC_Calculate_LowPriority_Loop(void)
@@ -52,15 +53,15 @@ void FOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        FOC_Print_Init(&foc.print);
-        User_Motor_Init(&foc);
-        foc.spwm.u_q = 3.0f; // 测试
+        FOC_Print_Init(&foc_sys.print);
+        User_Motor_Init(&foc_sys);
+        foc_sys.foc.Uq = 3.0f; // 测试
         count ^= 1;
     }
 
     if (theta_get_flag)
     {
         theta_get_flag = 0;
-        FOC_Print_Loop(&foc.print);
+        FOC_Print_Loop(&foc_sys.print);
     }
 }

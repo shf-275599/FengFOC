@@ -5,17 +5,14 @@
 
 static inline void User_Usart_Tx(void)
 {
-    foc.print.fdata[0] = foc.spwm.theta;
-    foc.print.fdata[1] = foc.spwm.u_d;
-    foc.print.fdata[2] = foc.spwm.u_q;
-    foc.print.fdata[3] = foc.spwm.u_alpha;
-    foc.print.fdata[4] = foc.spwm.u_beta;
-    foc.print.fdata[5] = foc.spwm.u_a;
-    foc.print.fdata[6] = foc.spwm.u_b;
-    foc.print.fdata[7] = foc.spwm.u_c;
-    foc.print.fdata[8] = foc.spwm.duty_a;
-    foc.print.fdata[9] = foc.spwm.duty_b;
-    foc.print.fdata[10] = foc.spwm.duty_c;
+    foc_sys.print.fdata[0] = foc_sys.foc.Speed;
+    foc_sys.print.fdata[1] = foc_sys.foc.Ud;
+    foc_sys.print.fdata[2] = foc_sys.foc.Uq;
+    foc_sys.print.fdata[3] = foc_sys.foc.Ualpha;
+    foc_sys.print.fdata[4] = foc_sys.foc.Ubeta;
+    foc_sys.print.fdata[5] = foc_sys.foc.Du;
+    foc_sys.print.fdata[6] = foc_sys.foc.Dv;
+    foc_sys.print.fdata[7] = foc_sys.foc.Dw;
 }
 
 #endif
