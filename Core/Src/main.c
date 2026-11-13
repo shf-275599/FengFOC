@@ -25,6 +25,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "mylog.h"
+#include "foc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,9 +102,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_Delay(1000U);
-    heartbeatCount++;
-    LOG_INFO("SYSTEM", "running, tick=%u", heartbeatCount);
+    FOC_Main_Loop();
   }
   /* USER CODE END 3 */
 }
