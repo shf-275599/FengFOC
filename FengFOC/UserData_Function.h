@@ -29,7 +29,21 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Real_Vbus = 0.0f;
     user->foc.Real_Temp = 0.0f;
 
-    user->motor.Duty = 100 - 1;
+    /* motor 电机与硬件量化参数（对标参考工程 UserData_Motor.h 填法） */
+    user->motor.Poles = 7;            // (uint8_t)极对数，2208/4006 云台电机
+    user->motor.VBUS = 12.0f;         // (float)母线电压，与供电一致
+    user->motor.Motor_Dir = 1;        // (int8_t)电机方向，1 正向 -1 反向
+    user->motor.Encoder_Dir = 1;      // (int8_t)编码器方向，接编码器后校准
+    user->motor.PWM_Dir = 1;          // (int8_t)PWM 电平极性，直接写 CCR 已验证输出正常
+    user->motor.PWM_ARR = 100 - 1;    // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
+
+    user->motor.Current_Dir0 = -1;    // (int8_t)相电流采样方向，接电流环后校准
+    user->motor.Current_Dir1 = -1;    // (int8_t)相电流采样方向，接电流环后校准
+    user->motor.Current_Num = 0;      // (uint8_t)采样通道，0->AB 相 1->AC 相 2->BC 相
+    user->motor.ADC_Precision = 4096; // (uint32_t)12 位 ADC 满量程
+    user->motor.Amplifier = 50.0f;    // (float)电流采样运放增益
+    user->motor.MCU_Voltage = 3.3f;   // (float)ADC 电压基准
+    user->motor.Sampling_Rs = 0.020f; // (float)采样电阻，V1.0 旧板 20mΩ（参考工程：V1.3 及以下 20mΩ）
 }
 
 static inline void User_PwmDuty_Set(uint32_t duty_a,

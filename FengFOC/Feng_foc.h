@@ -6,8 +6,6 @@
 #include "Feng_spwm.h"
 #include "Feng_print.h"
 
-#define MOTOR_POWER 12.0f
-
 typedef struct
 {
     uint8_t Poles;
