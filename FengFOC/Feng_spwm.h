@@ -1,7 +1,7 @@
 #ifndef __FOC_SPWM_H__
 #define __FOC_SPWM_H__
 
-#include "foc_config.h"
+#include "Feng_config.h"
 
 void FOC_BipolarSPWM(float u_alpha, float u_beta,
                      float *u_a, float *u_b, float *u_c);

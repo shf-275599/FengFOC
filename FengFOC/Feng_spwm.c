@@ -1,4 +1,4 @@
-#include "foc_spwm.h"
+#include "Feng_spwm.h"
 
 void FOC_BipolarSPWM(float u_alpha, float u_beta,
                      float *u_a, float *u_b, float *u_c)
@@ -6,7 +6,7 @@ void FOC_BipolarSPWM(float u_alpha, float u_beta,
     /* 克拉克逆变换，将 alpha-beta 坐标系转换为三相电压坐标系 */
     FOC_InverseClark(u_alpha, u_beta, u_a, u_b, u_c);
 
-    /* 中心化：−0.5+0.5 → 0~1（无量纲） */
+    /* 中心化：−0.5~+0.5 → 0~1（无量纲） */
     *u_a += 0.5f;
     *u_b += 0.5f;
     *u_c += 0.5f;

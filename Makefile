@@ -37,11 +37,11 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 APP/TIM/app_timer.c \
-FOC/foc.c \
-FOC/foc_math.c \
-FOC/foc_print.c \
-FOC/foc_spwm.c \
-FOC/foc_vf.c \
+FengFOC/Feng_foc.c \
+FengFOC/Feng_math.c \
+FengFOC/Feng_print.c \
+FengFOC/Feng_spwm.c \
+FengFOC/Feng_vf.c \
 Common/Src/mylog.c \
 Core/Src/main.c \
 Core/Src/gpio.c \
@@ -130,7 +130,7 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -IAPP/TIM \
--IFOC \
+-IFengFOC \
 -ICommon/Inc \
 -ICore/Inc \
 -IDrivers/STM32G4xx_HAL_Driver/Inc \

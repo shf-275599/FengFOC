@@ -3,6 +3,7 @@
 
 #include "UserData_Config.h"
 
+#include "Feng_foc.h"
 #include "main.h"
 #include "tim.h"
 #include "usart.h"

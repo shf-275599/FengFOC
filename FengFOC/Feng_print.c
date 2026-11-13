@@ -1,4 +1,4 @@
-#include "foc_print.h"
+#include "Feng_print.h"
 #include "UserData_Comm.h"
 #include "UserData_Function.h"
 
@@ -13,20 +13,20 @@ void FOC_Print_Init(FOC_PRINT_Typedef_t *print)
 
 /**
  * @brief  JustFloat 帧发送，主循环轮询调用
- * @note   每 1ms 发送一帧（40 字节 @2Mbps 阻塞约 200us）；
+ * @note   每 1ms 发送一帧（48 字节 @2Mbps 阻塞约 240us）；
  *         阻塞期间 TIM1 中断照常累加 theta 并置标志位，FOC 计算仅延迟不丢角度
  */
 void FOC_Print_Loop(FOC_PRINT_Typedef_t *print)
 {
-    /* 可选 1ms 节流 */
-    // static uint32_t last_tick = 0U;
-    // uint32_t now = HAL_GetTick();
-    // if (now == last_tick)
-    // {
-    //     return;
-    // }
-    // last_tick = now;
-    
+    /* 1ms 节流：阻塞发送下必须限频，避免主循环被串口占满 */
+    static uint32_t last_tick = 0U;
+    uint32_t now = HAL_GetTick();
+    if (now == last_tick)
+    {
+        return;
+    }
+    last_tick = now;
+
     User_Usart_Tx();
     User_CommInterfaceSet((uint8_t *)print, sizeof(FOC_PRINT_Typedef_t));
 }

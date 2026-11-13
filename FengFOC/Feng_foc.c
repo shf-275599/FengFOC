@@ -1,10 +1,10 @@
-#include "foc.h"
+#include "Feng_foc.h"
 
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
 FOC_SYSTEM_Typedef_t foc_sys;
-uint8_t theta_get_flag;
+volatile uint8_t theta_get_flag;
 float theta;
 
 static void FOC_PWM_MOTOR(FOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)

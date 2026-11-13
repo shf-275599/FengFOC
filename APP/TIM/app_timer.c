@@ -1,7 +1,7 @@
 #include "app_timer.h"
-#include "foc.h"
+#include "Feng_foc.h"
 
-extern uint8_t theta_get_flag;
+extern volatile uint8_t theta_get_flag;
 extern float theta;
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
@@ -10,9 +10,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     {
         theta_get_flag = 1;
         theta += 0.01f;
-        if (theta > 2.0f * 3.1415926f)
+        if (theta > FOC_2PI)
         {
-            theta -= 2.0f * 3.1415926f;
+            theta -= FOC_2PI;
         }
         FOC_HighPriority_Loop();
     }
