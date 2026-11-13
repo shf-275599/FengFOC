@@ -13,9 +13,9 @@ typedef struct
 {
     float fdata[CH_COUNT]; // 各通道数值
     uint8_t tail[4];       // 帧尾 {0x00,0x00,0x80,0x7f}（+NaN 位模式）
-} FOC_PRINT_Typedef_t;
+} Feng_PRINT_Typedef_t;
 
-void FOC_Print_Init(FOC_PRINT_Typedef_t *print);
-void FOC_Print_Loop(FOC_PRINT_Typedef_t *print);
+void FOC_Print_Init(Feng_PRINT_Typedef_t *print);
+void FOC_Print_Loop(Feng_PRINT_Typedef_t *print);
 
 #endif

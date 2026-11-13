@@ -5,14 +5,14 @@
 
 static inline void User_Usart_Tx(void)
 {
-    foc_sys.print.fdata[0] = foc_sys.foc.Speed;
-    foc_sys.print.fdata[1] = foc_sys.foc.Ud;
-    foc_sys.print.fdata[2] = foc_sys.foc.Uq;
-    foc_sys.print.fdata[3] = foc_sys.foc.Ualpha;
-    foc_sys.print.fdata[4] = foc_sys.foc.Ubeta;
-    foc_sys.print.fdata[5] = foc_sys.foc.Du;
-    foc_sys.print.fdata[6] = foc_sys.foc.Dv;
-    foc_sys.print.fdata[7] = foc_sys.foc.Dw;
+    Feng.print.fdata[0] = Feng.foc.Speed;
+    Feng.print.fdata[1] = Feng.foc.Ud;
+    Feng.print.fdata[2] = Feng.foc.Uq;
+    Feng.print.fdata[3] = Feng.foc.Ualpha;
+    Feng.print.fdata[4] = Feng.foc.Ubeta;
+    Feng.print.fdata[5] = Feng.foc.Du;
+    Feng.print.fdata[6] = Feng.foc.Dv;
+    Feng.print.fdata[7] = Feng.foc.Dw;
 }
 
 #endif

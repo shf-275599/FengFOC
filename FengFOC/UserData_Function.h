@@ -8,13 +8,12 @@
 #include "tim.h"
 #include "usart.h"
 
-static inline void User_Motor_Init(FOC_SYSTEM_Typedef_t *user)
+static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_Speed = 0.0f;
     user->foc.Target_Pos = 0.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
-    user->foc.Target_Vf_Uq = 0.0f;
     user->foc.Target_Vf_Uq = 0.0f;
     user->foc.Target_Vq_Id = 0.0f;
     user->foc.Speed = 0.0f;
