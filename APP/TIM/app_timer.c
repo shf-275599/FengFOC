@@ -5,9 +5,8 @@
 #include "foc_math.h"
 #include "foc_spwm.h"
 
-#define p 3.1415926f
+static float d = 0.0f, q = 3.0f, theta = 0.0f;
 
-float d = 0.0f, q = 3.0f, theta = 0.0f;
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
@@ -15,9 +14,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     {
         FOC_BipolarSPWM(d, q, theta);
         theta += 0.01f;
-        if (theta > 2.0f * p)
+        if (theta > 2.0f * FOC_PI)
         {
-            theta -= 2.0f * p;
+            theta -= 2.0f * FOC_PI;
         }
     }
 }

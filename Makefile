@@ -37,8 +37,10 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 APP/TIM/app_timer.c \
+FOC/foc.c \
 FOC/foc_math.c \
 FOC/foc_spwm.c \
+FOC/foc_vf.c \
 Common/Src/mylog.c \
 Core/Src/main.c \
 Core/Src/gpio.c \
