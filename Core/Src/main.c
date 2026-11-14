@@ -93,6 +93,7 @@ int main(void)
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
+  FengFOC_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */

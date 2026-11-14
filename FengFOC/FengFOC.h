@@ -34,7 +34,7 @@ typedef struct
     float Target_Iq;    // 期望的 Q 轴电流，单位 A
 
     float Target_Vf_Uq; // V/F 开环设置的 Uq 电压，单位 V
-    float Target_Vq_Id; // 预留目标值
+    float Target_IF_Iq; // V/F 开环设置的 Iq 电流，单位 A
 
     float Speed; // 实际机械角速度
     float Ud;    // D 轴电压，单位 V
@@ -65,6 +65,7 @@ extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体，对标参考工
 
 void FengFOC_HighPriority_Loop(void);
 void FengFOC_LowPriority_Loop(void);
+void FengFOC_Init(void);
 void FengFOC_Main_Loop(void);
 
 #endif

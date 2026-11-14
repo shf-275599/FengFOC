@@ -69,20 +69,20 @@ void FengFOC_LowPriority_Loop(void)
 }
 
 /**
+ * @brief 初始化 FOC 系统
+ */
+void FengFOC_Init(void)
+{
+    FengFOC_Print_Init(&Feng.print);
+    User_Motor_Init(&Feng);
+    Feng.foc.Uq = 3.0f; // 测试
+}
+
+/**
  * @brief FOC 主循环，轮询调用：上电首圈初始化，之后按标志位触发打印
  */
 void FengFOC_Main_Loop(void)
 {
-    /* 上电初始化的参数 */
-    static uint8_t count = 0;
-    if (count == 0)
-    {
-        FengFOC_Print_Init(&Feng.print);
-        User_Motor_Init(&Feng);
-        Feng.foc.Uq = 3.0f; // 测试
-        count ^= 1;
-    }
-
     /* 定时器中断置位后触发打印，主循环只消费标志位 */
     if (theta_get_flag)
     {
