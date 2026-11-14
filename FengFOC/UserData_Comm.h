@@ -8,9 +8,9 @@
  */
 static inline void User_Usart_Tx(void)
 {
-    Feng.print.fdata[0] = Feng.foc.Speed;             // [0] 机械角速度
-    Feng.print.fdata[1] = Feng.foc.Ud;                // [1] D 轴电压
-    Feng.print.fdata[2] = Feng.foc.Uq;                // [2] Q 轴电压
+    Feng.print.fdata[0] = Feng.foc.Speed_in;             // [0] 输入机械角速度
+    Feng.print.fdata[1] = Feng.foc.Ud_in;                // [1] 输入 D 轴电压
+    Feng.print.fdata[2] = Feng.foc.Uq_in;                // [2] 输入 Q 轴电压
     Feng.print.fdata[3] = Feng.foc.Ualpha;            // [3] α 轴电压
     Feng.print.fdata[4] = Feng.foc.Ubeta;             // [4] β 轴电压
     Feng.print.fdata[5] = Feng.foc.Du;                // [5] A 相占空比

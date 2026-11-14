@@ -8,6 +8,35 @@
 
 typedef struct
 {
+    float Target_Speed; // 期望的机械角速度
+    float Target_Pos;   // 期望的机械角度
+    float Target_Id;    // 期望的 D 轴电流，单位 A
+    float Target_Iq;    // 期望的 Q 轴电流，单位 A
+
+    float Target_Vf_Uq; // V/F 开环设置的 Uq 电压，单位 V
+    float Target_IF_Iq; // V/F 开环设置的 Iq 电流，单位 A
+
+    float Speed_in; // 输入机械角速度，开环时为虚拟给定值
+    float Ud_in;    // 输入 D 轴电压（送入逆 Park 的指令），单位 V
+    float Uq_in;    // 输入 Q 轴电压（送入逆 Park 的指令），单位 V
+
+    // ================= 修改线(上面可修改，下面为自动计算量) =================
+    float Ualpha; // α 轴电压，单位 V，反 Park 输出
+    float Ubeta;  // β 轴电压，单位 V
+
+    float Du; // A 相占空比，0.0~1.0
+    float Dv; // B 相占空比，0.0~1.0
+    float Dw; // C 相占空比，0.0~1.0
+
+    float sine;   // 当前电角度的正弦值
+    float cosine; // 当前电角度的余弦值
+
+    float Real_Vbus; // 实时母线电压，单位 V
+    float Real_Temp; // 驱动器实时温度，单位 ℃
+} MOTOR_FOC_Typedef_t;
+
+typedef struct
+{
     uint8_t Poles; // 电机的极对数
     float VBUS;    // 标定的母线电压，单位 V
 
@@ -25,34 +54,6 @@ typedef struct
     float MCU_Voltage; // ADC 电压基准，单位 V
     float Sampling_Rs; // 电流采样电阻阻值，单位 Ω
 } MOTOR_QUANTIZE_Typedef_t;
-
-typedef struct
-{
-    float Target_Speed; // 期望的机械角速度
-    float Target_Pos;   // 期望的机械角度
-    float Target_Id;    // 期望的 D 轴电流，单位 A
-    float Target_Iq;    // 期望的 Q 轴电流，单位 A
-
-    float Target_Vf_Uq; // V/F 开环设置的 Uq 电压，单位 V
-    float Target_IF_Iq; // V/F 开环设置的 Iq 电流，单位 A
-
-    float Speed; // 实际机械角速度
-    float Ud;    // D 轴电压，单位 V
-    float Uq;    // Q 轴电压，单位 V
-
-    float Ualpha; // α 轴电压，单位 V，反 Park 输出
-    float Ubeta;  // β 轴电压，单位 V
-
-    float Du; // A 相占空比，0.0~1.0
-    float Dv; // B 相占空比，0.0~1.0
-    float Dw; // C 相占空比，0.0~1.0
-
-    float sine;   // 当前电角度的正弦值
-    float cosine; // 当前电角度的余弦值
-
-    float Real_Vbus; // 实时母线电压，单位 V
-    float Real_Temp; // 驱动器实时温度，单位 ℃
-} MOTOR_FOC_Typedef_t;
 
 typedef struct
 {

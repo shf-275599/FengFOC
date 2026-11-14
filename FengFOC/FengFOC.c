@@ -9,13 +9,13 @@ float theta;                     // 测试用开环角度，后续接入编码�
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    feng->foc.Uq = feng->foc.Target_Vf_Uq * (1.0f / 3.0f) +
-                   feng->foc.Target_Speed * (2.0f / 3.0f) *
-                       feng->motor.Poles / (float)200.0f;
+    feng->foc.Uq_in = feng->foc.Target_Vf_Uq * (1.0f / 3.0f) +
+                      feng->foc.Target_Vf_Uq * (2.0f / 3.0f) *
+                          feng->foc.Target_Speed * feng->motor.Poles / 200.0f;
 
     /* 虚拟角度积分：电角速度 = 机械角速度 × 极对数，除 20000 是高频环周期 */
-    feng->foc.Speed = feng->foc.Target_Speed; // 无斜坡，直接跟随，打印观察用
-    theta += feng->foc.Speed * (float)feng->motor.Poles * (1.0f / 20000.0f);
+    feng->foc.Speed_in = feng->foc.Target_Speed; // 无斜坡，直接跟随，打印观察用
+    theta += feng->foc.Speed_in * (float)feng->motor.Poles * (1.0f / 20000.0f);
     if (theta > FengFOC_2PI)
     {
         theta -= FengFOC_2PI;
@@ -55,7 +55,7 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
     FengFOC_FastSinCos(theta, &feng->foc.sine, &feng->foc.cosine);
     /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    FengFOC_InversePark(feng->foc.Ud, feng->foc.Uq, feng->foc.sine, feng->foc.cosine,
+    FengFOC_InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                         &feng->foc.Ualpha, &feng->foc.Ubeta);
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
     PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
