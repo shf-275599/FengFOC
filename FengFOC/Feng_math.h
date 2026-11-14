@@ -1,6 +1,9 @@
 #ifndef __FENGFOC_MATH_H__
 #define __FENGFOC_MATH_H__
 
+#include <stdint.h>
+#include <stdio.h>
+
 #define FengFOC_PI 3.141592653589793f         // π
 #define FengFOC_PI_2 1.570796326794896f       // π/2
 #define FengFOC_2PI 6.283185307179586f        // 2π
@@ -15,6 +18,6 @@ void FengFOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta);
 void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c);
 void FengFOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q);
 void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta);
-void FengFOC_SinCos(float theta, float *sine, float *cosine);
+void FengFOC_FastSinCos(float theta, float *sine, float *cosine);
 
 #endif

@@ -72,7 +72,7 @@ void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *
  * @param cosine 输出的余弦值
  * @note 同一角度每帧只调用一次，帕克/帕克逆变换等复用其结果，避免重复计算
  */
-void FengFOC_SinCos(float theta, float *sine, float *cosine)
+void FengFOC_FastSinCos(float theta, float *sine, float *cosine)
 {
     *sine = sinf(theta);
     *cosine = cosf(theta);

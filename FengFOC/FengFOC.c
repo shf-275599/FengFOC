@@ -32,23 +32,26 @@ static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, floa
 /**
  * @brief 高优先级计算环，定时器中断里调用（20kHz）
  */
-static void FengFOC_Calculate_HighPriority_Loop(void)
+static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    float sine, cosine;
-    /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
-    FengFOC_SinCos(theta, &sine, &cosine);
-    /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    FengFOC_InversePark(Feng.foc.Ud, Feng.foc.Uq, sine, cosine,
-                        &Feng.foc.Ualpha, &Feng.foc.Ubeta);
+    /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq，后续接入编码器角度读取后移除 */
+    FengFOC_VF_Loop(&feng->foc.Uq, &feng->foc.Target_Vf_Uq,
+                    &feng->foc.Target_Speed, &feng->motor.Poles, &theta);
 
+    /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
+    FengFOC_FastSinCos(theta, &feng->foc.sine, &feng->foc.cosine);
+    /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
+    FengFOC_InversePark(feng->foc.Ud, feng->foc.Uq, feng->foc.sine, feng->foc.cosine,
+                        &feng->foc.Ualpha, &feng->foc.Ubeta);
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-    FengFOC_PWM_MOTOR(&Feng, Feng.foc.Ualpha / Feng.motor.VBUS, Feng.foc.Ubeta / Feng.motor.VBUS);
+    FengFOC_PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
+                      feng->foc.Ubeta / feng->motor.VBUS);
 }
 
 /**
  * @brief 低优先级计算环，主循环调用（预留）
  */
-static void FengFOC_Calculate_LowPriority_Loop(void)
+static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 }
 
@@ -57,7 +60,7 @@ static void FengFOC_Calculate_LowPriority_Loop(void)
  */
 void FengFOC_HighPriority_Loop(void)
 {
-    FengFOC_Calculate_HighPriority_Loop();
+    FengFOC_Calculate_HighPriority_Loop(&Feng);
 }
 
 /**
@@ -65,7 +68,7 @@ void FengFOC_HighPriority_Loop(void)
  */
 void FengFOC_LowPriority_Loop(void)
 {
-    FengFOC_Calculate_LowPriority_Loop();
+    FengFOC_Calculate_LowPriority_Loop(&Feng);
 }
 
 /**
@@ -75,7 +78,8 @@ void FengFOC_Init(void)
 {
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
-    Feng.foc.Uq = 3.0f; // 测试
+    Feng.foc.Target_Speed = 10.0f; // 测试
+    Feng.foc.Target_Vf_Uq = 6.0f; // 测试
 }
 
 /**
