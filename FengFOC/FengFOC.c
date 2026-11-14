@@ -18,8 +18,8 @@ static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, floa
     uint32_t duty_a, duty_b, duty_c;
 
     /* SPWM 调制：αβ 电压 → 三相占空比（0~1） */
-    FengFOC_BipolarSPWM(u_alpha, u_beta,
-                        &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
+    FengFOC_SPWM(u_alpha, u_beta,
+                 &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
 
     /* 反归一化：占空比 → CCR 计数值（量纲：计数） */
     duty_a = (uint32_t)(foc->foc.Du * foc->motor.PWM_ARR);

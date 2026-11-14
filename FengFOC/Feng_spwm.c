@@ -49,7 +49,7 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
 #endif
 #endif
 
-    /* 中心化：−0.5~+0.5 → 0~1（无量纲） */
+    /* 中心化（占空比没有负数）：−0.5~+0.5 → 0~1（无量纲） */
     *u_a += 0.5f;
     *u_b += 0.5f;
     *u_c += 0.5f;
