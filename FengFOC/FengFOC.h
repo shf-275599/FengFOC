@@ -8,6 +8,16 @@
 
 typedef struct
 {
+    float Real_Speed; // 实际机械角速度，单位 rad/s
+    float Real_Pos;   // 实际机械角度，单位 rad
+    float Real_We;    // 实际电角速度，单位 rad/s，= Real_Speed × Poles
+    float Real_Re;    // 实际电角度，单位 rad
+
+    float Real_offset; // 编码器零点偏置角，单位 rad，标定电角度零位用
+} MOTOR_ENCODER_Typedef_t;
+
+typedef struct
+{
     float Target_Speed; // 期望的机械角速度
     float Target_Pos;   // 期望的机械角度
     float Target_Id;    // 期望的 D 轴电流，单位 A
@@ -57,9 +67,10 @@ typedef struct
 
 typedef struct
 {
-    MOTOR_FOC_Typedef_t foc;        // FOC 控制的参数与状态
-    MOTOR_QUANTIZE_Typedef_t motor; // 电机与硬件量化参数
-    FengFOC_PRINT_Typedef_t print;  // JustFloat 打印帧
+    MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数与状态
+    MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
+    MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
+    FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
 } FengFOC_SYSTEM_Typedef_t;
 
 extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体，对标参考工程的 Sguan
