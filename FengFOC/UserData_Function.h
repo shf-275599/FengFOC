@@ -8,6 +8,10 @@
 #include "tim.h"
 #include "usart.h"
 
+/**
+ * @brief 电机上电初始化，填写结构体控制参数与电机硬件参数
+ * @param user 系统结构体指针
+ */
 static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_Speed = 0.0f;
@@ -30,12 +34,12 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Real_Temp = 0.0f;
 
     /* motor 电机与硬件量化参数（对标参考工程 UserData_Motor.h 填法） */
-    user->motor.Poles = 7;            // (uint8_t)极对数，2208/4006 云台电机
-    user->motor.VBUS = 12.0f;         // (float)母线电压，与供电一致
-    user->motor.Motor_Dir = 1;        // (int8_t)电机方向，1 正向 -1 反向
-    user->motor.Encoder_Dir = 1;      // (int8_t)编码器方向，接编码器后校准
-    user->motor.PWM_Dir = 1;          // (int8_t)PWM 电平极性，直接写 CCR 已验证输出正常
-    user->motor.PWM_ARR = 100 - 1;    // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
+    user->motor.Poles = 7;         // (uint8_t)极对数，2208/4006 云台电机
+    user->motor.VBUS = 12.0f;      // (float)母线电压，与供电一致
+    user->motor.Motor_Dir = 1;     // (int8_t)电机方向，1 正向 -1 反向
+    user->motor.Encoder_Dir = 1;   // (int8_t)编码器方向，接编码器后校准
+    user->motor.PWM_Dir = 1;       // (int8_t)PWM 电平极性，直接写 CCR 已验证输出正常
+    user->motor.PWM_ARR = 100 - 1; // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
 
     user->motor.Current_Dir0 = -1;    // (int8_t)相电流采样方向，接电流环后校准
     user->motor.Current_Dir1 = -1;    // (int8_t)相电流采样方向，接电流环后校准
@@ -46,6 +50,12 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.Sampling_Rs = 0.020f; // (float)采样电阻，V1.0 旧板 20mΩ（参考工程：V1.3 及以下 20mΩ）
 }
 
+/**
+ * @brief 设置三相 PWM 的 CCR 计数值
+ * @param duty_a A 相计数值，0~PWM_ARR
+ * @param duty_b B 相计数值，0~PWM_ARR
+ * @param duty_c C 相计数值，0~PWM_ARR
+ */
 static inline void User_PwmDuty_Set(uint32_t duty_a,
                                     uint32_t duty_b,
                                     uint32_t duty_c)
@@ -55,6 +65,11 @@ static inline void User_PwmDuty_Set(uint32_t duty_a,
     htim1.Instance->CCR3 = duty_c;
 }
 
+/**
+ * @brief 通信接口发送数据
+ * @param ch 数据缓冲区指针
+ * @param size 数据长度，单位字节
+ */
 static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
 {
     HAL_UART_Transmit(&huart3, ch, size, 0xFFFFU);

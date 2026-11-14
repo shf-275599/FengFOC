@@ -1,17 +1,33 @@
 #include "Feng_math.h"
 #include <math.h>
 
+/**
+ * @brief 克拉克变换
+ * @param u_a 输入的 a 相电流
+ * @param u_b 输入的 b 相电流
+ * @param u_c 输入的 c 相电流
+ * @param alpha 输出的 alpha 轴分量
+ * @param beta 输出的 beta 轴分量
+ */
 void FengFOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta)
 {
 #if 1 // 等幅值克拉克变换
     *alpha = u_a;
     *beta = (u_b - u_c) / FengFOC_SQRT3;
-#else
+#else // 等功率克拉克变换
     *alpha = 1.5f * u_a;
     *beta = 1.5f * ((u_b - u_c) / FengFOC_SQRT3);
 #endif
 }
 
+/**
+ * @brief 克拉克逆变换
+ * @param alpha 输入的 alpha 轴分量
+ * @param beta 输入的 beta 轴分量
+ * @param u_a 输出的 a 相分量
+ * @param u_b 输出的 b 相分量
+ * @param u_c 输出的 c 相分量
+ */
 void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c)
 {
     *u_a = alpha;
@@ -19,12 +35,30 @@ void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float
     *u_c = -0.5f * alpha - (FengFOC_SQRT3 / 2.0f) * beta;
 }
 
+/**
+ * @brief 帕克变换
+ * @param u_alpha 输入的 alpha 轴分量
+ * @param u_beta 输入的 beta 轴分量
+ * @param sine 输入的正弦值
+ * @param cosine 输入的余弦值
+ * @param u_d 输出的 d 轴分量
+ * @param u_q 输出的 q 轴分量
+ */
 void FengFOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q)
 {
     *u_d = u_alpha * cosine + u_beta * sine;
     *u_q = -u_alpha * sine + u_beta * cosine;
 }
 
+/**
+ * @brief 帕克逆变换
+ * @param u_d 输入的 d 轴分量
+ * @param u_q 输入的 q 轴分量
+ * @param sine 输入的正弦值
+ * @param cosine 输入的余弦值
+ * @param u_alpha 输出的 alpha 轴分量
+ * @param u_beta 输出的 beta 轴分量
+ */
 void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta)
 {
     *u_alpha = u_d * cosine - u_q * sine;

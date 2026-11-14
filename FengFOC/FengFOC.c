@@ -3,16 +3,23 @@
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
-FengFOC_SYSTEM_Typedef_t Feng;
-volatile uint8_t theta_get_flag;
-float theta; // 测试用开环角度，后续接入编码器角度读取后移除
+FengFOC_SYSTEM_Typedef_t Feng;   // 系统全局结构体
+volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
+float theta;                     // 测试用开环角度，后续接入编码器角度读取后移除
 
+/**
+ * @brief 通过 PWM 占空比驱动电机
+ * @param foc 系统结构体指针
+ * @param u_alpha 归一化后的 α 轴电压（已除以母线电压）
+ * @param u_beta 归一化后的 β 轴电压（已除以母线电压）
+ */
 static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)
 {
     uint32_t duty_a, duty_b, duty_c;
 
+    /* SPWM 调制：αβ 电压 → 三相占空比（0~1） */
     FengFOC_BipolarSPWM(u_alpha, u_beta,
-                    &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
+                        &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
 
     /* 反归一化：占空比 → CCR 计数值（量纲：计数） */
     duty_a = (uint32_t)(foc->foc.Du * foc->motor.PWM_ARR);
@@ -22,6 +29,9 @@ static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, floa
     User_PwmDuty_Set(duty_a, duty_b, duty_c);
 }
 
+/**
+ * @brief 高优先级计算环，定时器中断里调用（20kHz）
+ */
 static void FengFOC_Calculate_HighPriority_Loop(void)
 {
     float sine, cosine;
@@ -29,26 +39,38 @@ static void FengFOC_Calculate_HighPriority_Loop(void)
     FengFOC_SinCos(theta, &sine, &cosine);
     /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
     FengFOC_InversePark(Feng.foc.Ud, Feng.foc.Uq, sine, cosine,
-                    &Feng.foc.Ualpha, &Feng.foc.Ubeta);
+                        &Feng.foc.Ualpha, &Feng.foc.Ubeta);
 
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
     FengFOC_PWM_MOTOR(&Feng, Feng.foc.Ualpha / Feng.motor.VBUS, Feng.foc.Ubeta / Feng.motor.VBUS);
 }
 
+/**
+ * @brief 低优先级计算环，主循环调用（预留）
+ */
 static void FengFOC_Calculate_LowPriority_Loop(void)
 {
 }
 
+/**
+ * @brief 高优先级环入口，由定时器中断回调调用
+ */
 void FengFOC_HighPriority_Loop(void)
 {
     FengFOC_Calculate_HighPriority_Loop();
 }
 
+/**
+ * @brief 低优先级环入口，由主循环调用
+ */
 void FengFOC_LowPriority_Loop(void)
 {
     FengFOC_Calculate_LowPriority_Loop();
 }
 
+/**
+ * @brief FOC 主循环，轮询调用：上电首圈初始化，之后按标志位触发打印
+ */
 void FengFOC_Main_Loop(void)
 {
     /* 上电初始化的参数 */
@@ -61,6 +83,7 @@ void FengFOC_Main_Loop(void)
         count ^= 1;
     }
 
+    /* 定时器中断置位后触发打印，主循环只消费标志位 */
     if (theta_get_flag)
     {
         theta_get_flag = 0;
