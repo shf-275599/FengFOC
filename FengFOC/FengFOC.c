@@ -7,13 +7,28 @@ FengFOC_SYSTEM_Typedef_t Feng;   // 系统全局结构体
 volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
 float theta;                     // 测试用开环角度，后续接入编码器角度读取后移除
 
+static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    feng->foc.Uq = feng->foc.Target_Vf_Uq * (1.0f / 3.0f) +
+                   feng->foc.Target_Speed * (2.0f / 3.0f) *
+                       feng->motor.Poles / (float)200.0f;
+
+    /* 虚拟角度积分：电角速度 = 机械角速度 × 极对数，除 20000 是高频环周期 */
+    feng->foc.Speed = feng->foc.Target_Speed; // 无斜坡，直接跟随，打印观察用
+    theta += feng->foc.Speed * (float)feng->motor.Poles * (1.0f / 20000.0f);
+    if (theta > FengFOC_2PI)
+    {
+        theta -= FengFOC_2PI;
+    }
+}
+
 /**
  * @brief 通过 PWM 占空比驱动电机
  * @param foc 系统结构体指针
  * @param u_alpha 归一化后的 α 轴电压（已除以母线电压）
  * @param u_beta 归一化后的 β 轴电压（已除以母线电压）
  */
-static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)
+static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)
 {
     uint32_t duty_a, duty_b, duty_c;
 
@@ -35,8 +50,7 @@ static void FengFOC_PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, floa
 static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq，后续接入编码器角度读取后移除 */
-    FengFOC_VF_Loop(&feng->foc.Uq, &feng->foc.Target_Vf_Uq,
-                    &feng->foc.Target_Speed, &feng->motor.Poles, &theta);
+    Encoder_Virtual_Angle(feng);
 
     /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
     FengFOC_FastSinCos(theta, &feng->foc.sine, &feng->foc.cosine);
@@ -44,8 +58,8 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     FengFOC_InversePark(feng->foc.Ud, feng->foc.Uq, feng->foc.sine, feng->foc.cosine,
                         &feng->foc.Ualpha, &feng->foc.Ubeta);
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-    FengFOC_PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
-                      feng->foc.Ubeta / feng->motor.VBUS);
+    PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
+              feng->foc.Ubeta / feng->motor.VBUS);
 }
 
 /**
@@ -79,7 +93,7 @@ void FengFOC_Init(void)
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
     Feng.foc.Target_Speed = 10.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 6.0f; // 测试
+    Feng.foc.Target_Vf_Uq = 6.0f;  // 测试
 }
 
 /**
