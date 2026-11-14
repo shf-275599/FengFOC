@@ -5,9 +5,9 @@
 #include <stdint.h>
 
 /*
- * JustFloat 通道分配（VOFA+ JustFloat 协议，11 通道 + 4 字节帧尾 = 48 字节/帧）：
+ * JustFloat 通道分配（VOFA+ JustFloat 协议，n 通道 + 4 字节帧尾 = 48 字节/帧）：
  */
-#define CH_COUNT 11U
+#define CH_COUNT FENGFOC_PRINT_CH_COUNT
 
 typedef struct
 {

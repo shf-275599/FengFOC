@@ -4,4 +4,6 @@
 #include "Feng_math.h"
 #include "UserData_Config.h"
 
+#define FENGFOC_PRINT_CH_COUNT USER_TX_CH_COUNT
+
 #endif
