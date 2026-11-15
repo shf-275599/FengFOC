@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 /*
- * JustFloat 通道分配（VOFA+ JustFloat 协议，n 通道 + 4 字节帧尾 = 48 字节/帧）：
+ * JustFloat 通道分配（VOFA+ JustFloat 协议，通道数 CH_COUNT，每帧 CH_COUNT×4+4 字节）：
  */
 #define CH_COUNT FENGFOC_PRINT_CH_COUNT
 
