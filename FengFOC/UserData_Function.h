@@ -14,8 +14,8 @@
  */
 static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
-    user->foc.Target_Speed = 0.0f;
-    user->foc.Target_Pos = 0.0f;
+    user->foc.Target_MSpeed = 0.0f;
+    user->foc.Target_MAngle = 0.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
     user->foc.Target_Vf_Uq = 0.0f;

@@ -17,8 +17,7 @@ void FengFOC_Print_Init(FengFOC_PRINT_Typedef_t *print)
 
 /**
  * @brief  JustFloat 帧发送，主循环轮询调用
- * @note   每 1ms 发送一帧（48 字节 @2Mbps 阻塞约 240us）；
- *         阻塞期间 TIM1 中断照常累加 theta 并置标志位，FOC 计算仅延迟不丢角度
+ * @note   每 1ms 发送一帧（48 字节 @2Mbps 阻塞约 240us）
  */
 void FengFOC_Print_Loop(FengFOC_PRINT_Typedef_t *print)
 {

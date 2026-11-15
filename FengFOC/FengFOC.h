@@ -8,30 +8,30 @@
 
 typedef struct
 {
-    float Real_Speed; // 实际机械角速度，单位 rad/s
-    float Real_Pos;   // 实际机械角度，单位 rad
-    float Real_We;    // 实际电角速度，单位 rad/s，= Real_Speed × Poles
-    float Real_Re;    // 实际电角度，单位 rad
+    float Real_MSpeed; // 实际机械角速度，单位 rad/s
+    float Real_MAngle; // 实际机械角度，单位 rad
+    float Real_ESpeed; // 实际电角速度，单位 rad/s
+    float Real_EAngle; // 实际电角度，单位 rad
 
-    float Real_offset; // 编码器零点偏置角，单位 rad，标定电角度零位用
+    float Real_Offset; // 编码器零点偏置角，单位 rad
 } MOTOR_ENCODER_Typedef_t;
 
 typedef struct
 {
-    float Target_Speed; // 期望的机械角速度
-    float Target_Pos;   // 期望的机械角度
-    float Target_Id;    // 期望的 D 轴电流，单位 A
-    float Target_Iq;    // 期望的 Q 轴电流，单位 A
+    float Target_MSpeed; // 期望的机械角速度
+    float Target_MAngle; // 期望的机械角度
+    float Target_Id;     // 期望的 D 轴电流，单位 A
+    float Target_Iq;     // 期望的 Q 轴电流，单位 A
 
-    float Target_Vf_Uq; // V/F 开环设置的 Uq 电压，单位 V
-    float Target_IF_Iq; // V/F 开环设置的 Iq 电流，单位 A
+    float Target_Vf_Uq; // 期望的固定 Q 轴 Uq 电压，单位 V
+    float Target_IF_Iq; // 期望的固定 Q 轴 Iq 电流，单位 A
 
-    float Speed_in; // 输入机械角速度，开环时为虚拟给定值
-    float Ud_in;    // 输入 D 轴电压（送入逆 Park 的指令），单位 V
-    float Uq_in;    // 输入 Q 轴电压（送入逆 Park 的指令），单位 V
+    float Speed_in; // 速度环输入值
+    float Ud_in;    // 输入 D 轴电压，单位 V
+    float Uq_in;    // 输入 Q 轴电压，单位 V
 
     // ================= 修改线(上面可修改，下面为自动计算量) =================
-    float Ualpha; // α 轴电压，单位 V，反 Park 输出
+    float Ualpha; // α 轴电压，单位 V
     float Ubeta;  // β 轴电压，单位 V
 
     float Du; // A 相占空比，0.0~1.0
@@ -73,7 +73,7 @@ typedef struct
     FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
 } FengFOC_SYSTEM_Typedef_t;
 
-extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体，对标参考工程的 Sguan
+extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
 
 void FengFOC_HighPriority_Loop(void);
 void FengFOC_LowPriority_Loop(void);
