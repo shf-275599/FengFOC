@@ -6,4 +6,6 @@
 
 #define FENGFOC_PRINT_CH_COUNT USER_TX_CH_COUNT
 
+#define PMSM_RUN_T TIM_T // 系统离散运行时间
+
 #endif

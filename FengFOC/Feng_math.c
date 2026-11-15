@@ -77,3 +77,23 @@ void FengFOC_FastSinCos(float theta, float *sine, float *cosine)
     *sine = sinf(theta);
     *cosine = cosf(theta);
 }
+
+float FengFOC_Normalize(float angle)
+{
+    while (1)
+    {
+        if (angle > FengFOC_2PI)
+            angle -= FengFOC_2PI;
+        else if (angle < 0)
+            angle += FengFOC_2PI;
+        else
+            break;
+    }
+    return angle;
+}
+
+void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output)
+{
+    *Output += (Input + Last_in) * (T / 2.0f);
+    *Output = FengFOC_Normalize(*Output);
+}

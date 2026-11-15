@@ -8,17 +8,26 @@ volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的�
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    feng->foc.Uq_in = feng->foc.Target_Vf_Uq * (1.0f / 3.0f) +
-                      feng->foc.Target_Vf_Uq * (2.0f / 3.0f) *
-                          feng->foc.Target_MSpeed * feng->motor.Poles / 200.0f;
+    /* 虚拟速度跟随目标值 */
+    feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed;
 
-    /* 虚拟角度积分：电角速度 = 机械角速度 × 极对数，除 20000 是高频环周期 */
-    feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed; // 无斜坡，速度直接跟随目标值
-    feng->encoder.Real_EAngle += feng->encoder.Real_MSpeed * (float)feng->motor.Poles * (1.0f / 20000.0f);
-    if (feng->encoder.Real_EAngle > FengFOC_2PI)
-    {
-        feng->encoder.Real_EAngle -= FengFOC_2PI;
-    }
+    /* VF 开环控制：U/F=K -> U=Uo+K*F，自行设定目标电压 Uq 和目标机械速度来计算并驱动电机 */
+    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *                                      // 目标电压 Uq
+                      (1.0f * (1.0f / 3.0f) +                                       // 起始电压（补偿低速电阻压降）
+                       ((2.0f / 3.0f) / 200.0f) *                                   // 压频比 K：满压基准电角速度 200 rad/s
+                           (feng->encoder.Real_MSpeed * (float)feng->motor.Poles)); // 真实机械角速度 × 极对数（电角速度）
+
+    /* 梯形积分：机械角速度 -> 机械角度 */
+    static float last_Real_MSpeed = 0.0f;
+    FengFOC_Rad_Integral(feng->encoder.Real_MSpeed,
+                         last_Real_MSpeed,
+                         PMSM_RUN_T,
+                         &feng->encoder.Real_MAngle);
+    last_Real_MSpeed = feng->encoder.Real_MSpeed;
+
+    /* 机械量转电角度量 */
+    feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
+    feng->encoder.Real_EAngle = FengFOC_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
 }
 
 /**
@@ -91,7 +100,7 @@ void FengFOC_Init(void)
 {
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
-    Feng.foc.Target_MSpeed = 10.0f; // 测试
+    Feng.foc.Target_MSpeed = 1.0f; // 测试
     Feng.foc.Target_Vf_Uq = 6.0f;  // 测试
 }
 

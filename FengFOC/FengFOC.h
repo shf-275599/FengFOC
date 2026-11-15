@@ -11,7 +11,7 @@ typedef struct
     float Real_MSpeed; // 实际机械角速度，单位 rad/s
     float Real_MAngle; // 实际机械角度，单位 rad
     float Real_ESpeed; // 实际电角速度，单位 rad/s
-    float Real_EAngle; // 实际电角度，单位 rad
+    float Real_EAngle; // 实际电角度，单位 rad，= 机械角度 × 极对数
 
     float Real_Offset; // 编码器零点偏置角，单位 rad
 } MOTOR_ENCODER_Typedef_t;

@@ -19,5 +19,8 @@ void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float
 void FengFOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q);
 void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta);
 void FengFOC_FastSinCos(float theta, float *sine, float *cosine);
+void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output);
+float FengFOC_Normalize(float angle);
+void FengFOC_Rad_Loop(float Input, float Last_in, float T, float *Output);
 
 #endif
