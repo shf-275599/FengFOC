@@ -17,6 +17,18 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
                        ((2.0f / 3.0f) / 200.0f) *                                   // 压频比 K：满压基准电角速度 200 rad/s
                            (feng->encoder.Real_MSpeed * (float)feng->motor.Poles)); // 真实机械角速度 × 极对数（电角速度）
 
+    /* 满压限幅：速度超过满压基准后电压恒定，防止过调制 */
+    if (feng->foc.Uq_in > feng->foc.Target_Vf_Uq)
+    {
+        feng->foc.Uq_in = feng->foc.Target_Vf_Uq;
+    }
+
+    /* 物理限幅：电压不超过调制线性区上限（0.577×VBUS），参数给超也压住 */
+    if (feng->foc.Uq_in > 0.577f * feng->motor.VBUS)
+    {
+        feng->foc.Uq_in = 0.577f * feng->motor.VBUS;
+    }
+
     /* 梯形积分：机械角速度 -> 机械角度 */
     static float last_Real_MSpeed = 0.0f;
     FengFOC_Rad_Integral(feng->encoder.Real_MSpeed,
@@ -100,8 +112,8 @@ void FengFOC_Init(void)
 {
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
-    Feng.foc.Target_MSpeed = 1.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 6.0f;  // 测试
+    Feng.foc.Target_MSpeed = 20.0f; // 测试
+    Feng.foc.Target_Vf_Uq = 8.0f;  // 测试
 }
 
 /**
