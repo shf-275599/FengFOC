@@ -16,7 +16,8 @@
             ],
             "serverpath": "C:\\Users\\27559\\AppData\\Local\\Microsoft\\WinGet\\Packages\\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\\xpack-openocd-0.12.0-7\\bin\\openocd.exe",
             "gdbPath": "D:\\arm-none-eabi-gcc\\15.2.1-1.1.1\\.content\\bin\\arm-none-eabi-gdb.exe",
-            "runToEntryPoint": "main"
+            "runToEntryPoint": "main",
+            "preLaunchTask": "编译并烧录"
         }
     ]
 }
