@@ -39,7 +39,7 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.Motor_Dir = 1;     // (int8_t)电机方向，1 正向 -1 反向
     user->motor.Encoder_Dir = 1;   // (int8_t)编码器方向，接编码器后校准
     user->motor.PWM_Dir = 1;       // (int8_t)PWM 电平极性，直接写 CCR 已验证输出正常
-    user->motor.PWM_ARR = 100 - 1; // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
+    user->motor.PWM_ARR = htim1.Instance->ARR; // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
 
     user->motor.Current_Dir0 = -1;    // (int8_t)相电流采样方向，接电流环后校准
     user->motor.Current_Dir1 = -1;    // (int8_t)相电流采样方向，接电流环后校准
