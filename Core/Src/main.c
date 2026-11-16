@@ -57,7 +57,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+extern volatile uint8_t theta_get_flag;
 /* USER CODE END 0 */
 
 /**
@@ -103,7 +103,13 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    FengFOC_Main_Loop();
+    if (theta_get_flag)
+    {
+        theta_get_flag = 0;
+        printf ("time : %lu ms, freq : %f Hz\r\n", HAL_GetTick(), 1000.0f / (float)HAL_GetTick());
+        uwTick = 0;
+    }
+    // FengFOC_Main_Loop();
   }
   /* USER CODE END 3 */
 }

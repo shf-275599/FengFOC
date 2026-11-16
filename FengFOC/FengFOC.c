@@ -125,6 +125,6 @@ void FengFOC_Main_Loop(void)
     if (theta_get_flag)
     {
         theta_get_flag = 0;
-        FengFOC_Print_Loop(&Feng.print);
+        // FengFOC_Print_Loop(&Feng.print);
     }
 }
