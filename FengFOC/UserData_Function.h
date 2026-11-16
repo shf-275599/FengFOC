@@ -40,18 +40,23 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.Encoder_Dir = 1; // (int8_t)编码器方向，接编码器后校准
 
     /**
-     * PWM1 + 高有效 +1
-     * PWM2 + 低有效 +1
-     * PWM1 + 低有效 −1
-     * PWM2 + 高有效 −1
-     * @example 高电平有效下
-     *          PWM1 模式：CNT < CCR 时输出高电平 → 高电平宽度 ∝ CCR；
-     *          PWM2 模式：CNT > CCR 时输出高电平 → 高电平宽度 = 周期 − CCR。
-     *          同样写 CCR = 0.7 × ARR，PWM2 输出的高电平只有 30%
+     * @brief 保证算出的占空比与高侧 MOS 管实际导通时间方向一致
+     *        抵消硬件链路上的反相，保证控制量的正负号不因硬件反相而改变方向
+     * PWM1 高有效 +1
+     * PWM2 低有效 +1
+     * PWM1 低有效 −1
+     * PWM2 高有效 −1
+     * @example 1.高电平有效下
+     *            PWM1 模式：CNT < CCR 时输出高电平 → 高电平宽度 ∝ CCR；
+     *            PWM2 模式：CNT > CCR 时输出高电平 → 高电平宽度 = 周期 − CCR
+     *            同样写 CCR = 0.7 × ARR，PWM2 输出的高电平只有 30%
+     * @example 2.配成 LOW 有效会把整条波形上下翻转
+     * @example 3.有些驱动芯片输入低有效，或板级设计加了反相
+     * 总规则：整条链路反相次数为偶数 → PWM_Dir = +1，奇数 → -1
      */
     uint8_t is_pwm2 = ((htim1.Instance->CCMR1 & TIM_CCMR1_OC1M) == TIM_OCMODE_PWM2);
     uint8_t is_low = ((htim1.Instance->CCER & TIM_CCER_CC1P) != 0U);
-    user->motor.PWM_Dir = (is_pwm2 != is_low) ? -1 : 1; // != 即布尔异或
+    user->motor.PWM_Dir = (is_pwm2 != is_low) ? -1 : 1; // PWM1+高有效+驱动同相 = 偶次反相 → +1；反之 -1
     user->motor.PWM_ARR = htim1.Instance->ARR;          // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
 
     user->motor.Current_Dir0 = -1;    // (int8_t)相电流采样方向，接电流环后校准
