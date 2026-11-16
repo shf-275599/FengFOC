@@ -33,13 +33,26 @@ static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Real_Vbus = 0.0f;
     user->foc.Real_Temp = 0.0f;
 
-    /* motor 电机与硬件量化参数（对标参考工程 UserData_Motor.h 填法） */
-    user->motor.Poles = 7;         // (uint8_t)极对数，2208/4006 云台电机
-    user->motor.VBUS = 12.0f;      // (float)母线电压，与供电一致
-    user->motor.Motor_Dir = 1;     // (int8_t)电机方向，1 正向 -1 反向
-    user->motor.Encoder_Dir = 1;   // (int8_t)编码器方向，接编码器后校准
-    user->motor.PWM_Dir = 1;       // (int8_t)PWM 电平极性，直接写 CCR 已验证输出正常
-    user->motor.PWM_ARR = htim1.Instance->ARR; // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
+    /* motor 电机与硬件量化参数 */
+    user->motor.Poles = 7;       // (uint8_t)极对数，2208/4006 云台电机
+    user->motor.VBUS = 12.0f;    // (float)母线电压，与供电一致
+    user->motor.Motor_Dir = 1;   // (int8_t)电机方向，1 正向 -1 反向
+    user->motor.Encoder_Dir = 1; // (int8_t)编码器方向，接编码器后校准
+
+    /**
+     * PWM1 + 高有效 +1
+     * PWM2 + 低有效 +1
+     * PWM1 + 低有效 −1
+     * PWM2 + 高有效 −1
+     * @example 高电平有效下
+     *          PWM1 模式：CNT < CCR 时输出高电平 → 高电平宽度 ∝ CCR；
+     *          PWM2 模式：CNT > CCR 时输出高电平 → 高电平宽度 = 周期 − CCR。
+     *          同样写 CCR = 0.7 × ARR，PWM2 输出的高电平只有 30%
+     */
+    uint8_t is_pwm2 = ((htim1.Instance->CCMR1 & TIM_CCMR1_OC1M) == TIM_OCMODE_PWM2);
+    uint8_t is_low = ((htim1.Instance->CCER & TIM_CCER_CC1P) != 0U);
+    user->motor.PWM_Dir = (is_pwm2 != is_low) ? -1 : 1; // != 即布尔异或
+    user->motor.PWM_ARR = htim1.Instance->ARR;          // (uint32_t)满占空比 = CubeMX TIM1 Period，改 .ioc 需同步
 
     user->motor.Current_Dir0 = -1;    // (int8_t)相电流采样方向，接电流环后校准
     user->motor.Current_Dir1 = -1;    // (int8_t)相电流采样方向，接电流环后校准

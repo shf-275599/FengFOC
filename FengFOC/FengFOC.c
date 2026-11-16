@@ -48,20 +48,40 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
  * @param u_alpha 归一化后的 α 轴电压（已除以母线电压）
  * @param u_beta 归一化后的 β 轴电压（已除以母线电压）
  */
-static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *foc, float u_alpha, float u_beta)
+static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
-    uint32_t duty_a, duty_b, duty_c;
-
     /* SPWM 调制：αβ 电压 → 三相占空比（0~1） */
     FengFOC_SPWM(u_alpha, u_beta,
-                 &foc->foc.Du, &foc->foc.Dv, &foc->foc.Dw);
+                 &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
 
-    /* 反归一化：占空比 → CCR 计数值（量纲：计数） */
-    duty_a = (uint32_t)(foc->foc.Du * foc->motor.PWM_ARR);
-    duty_b = (uint32_t)(foc->foc.Dv * foc->motor.PWM_ARR);
-    duty_c = (uint32_t)(foc->foc.Dw * foc->motor.PWM_ARR);
+    /* 限幅：在归一化域做，边界是常数，上下限都防 */
+    FengFOC_Limit(&feng->foc.Du, 1.0f, 0.0f);
+    FengFOC_Limit(&feng->foc.Dv, 1.0f, 0.0f);
+    FengFOC_Limit(&feng->foc.Dw, 1.0f, 0.0f);
 
-    User_PwmDuty_Set(duty_a, duty_b, duty_c);
+    /* 判断 PWM 方向和电机方向，并进行反归一化：占空比 → CCR 计数值（量纲：计数） */
+    uint32_t duty_u = 0, duty_v = 0, duty_w = 0;
+    if (feng->motor.PWM_Dir == 1)
+    {
+        duty_u = (uint32_t)(feng->foc.Du * feng->motor.PWM_ARR);
+        duty_v = (uint32_t)(feng->foc.Dv * feng->motor.PWM_ARR);
+        duty_w = (uint32_t)(feng->foc.Dw * feng->motor.PWM_ARR);
+    }
+    else if (feng->motor.PWM_Dir == -1)
+    {
+        duty_u = (uint32_t)((1.0f - feng->foc.Du) * feng->motor.PWM_ARR);
+        duty_v = (uint32_t)((1.0f - feng->foc.Dv) * feng->motor.PWM_ARR);
+        duty_w = (uint32_t)((1.0f - feng->foc.Dw) * feng->motor.PWM_ARR);
+    }
+    /* 判断电机方向并修改，原理是AB相序交换 */
+    if (feng->motor.Motor_Dir == -1)
+    {
+        uint32_t duty_temp = duty_u;
+        duty_u = duty_v;
+        duty_v = duty_temp;
+    }
+
+    User_PwmDuty_Set(duty_u, duty_v, duty_w);
 }
 
 /**
@@ -113,7 +133,7 @@ void FengFOC_Init(void)
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
     Feng.foc.Target_MSpeed = 20.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 8.0f;  // 测试
+    Feng.foc.Target_Vf_Uq = 8.0f;   // 测试
 }
 
 /**

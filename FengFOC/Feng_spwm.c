@@ -53,18 +53,4 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
     *u_a += 0.5f;
     *u_b += 0.5f;
     *u_c += 0.5f;
-
-    /* 限幅：在归一化域做，边界是常数，上下限都防 */
-    if (*u_a < 0.0f)
-        *u_a = 0.0f;
-    else if (*u_a > 1.0f)
-        *u_a = 1.0f;
-    if (*u_b < 0.0f)
-        *u_b = 0.0f;
-    else if (*u_b > 1.0f)
-        *u_b = 1.0f;
-    if (*u_c < 0.0f)
-        *u_c = 0.0f;
-    else if (*u_c > 1.0f)
-        *u_c = 1.0f;
 }

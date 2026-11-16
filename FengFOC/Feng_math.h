@@ -22,5 +22,6 @@ void FengFOC_FastSinCos(float theta, float *sine, float *cosine);
 void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output);
 float FengFOC_Normalize(float angle);
 void FengFOC_Rad_Loop(float Input, float Last_in, float T, float *Output);
+void FengFOC_Limit(float *val, float max, float min);
 
 #endif

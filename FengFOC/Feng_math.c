@@ -97,3 +97,8 @@ void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output)
     *Output += (Input + Last_in) * (T / 2.0f);
     *Output = FengFOC_Normalize(*Output);
 }
+
+void FengFOC_Limit(float *val, float max, float min){
+    if (*val > max) *val = max;
+    if (*val < min) *val = min;
+}
