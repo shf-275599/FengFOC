@@ -7,7 +7,7 @@
 /*
  * JustFloat 通道分配（VOFA+ JustFloat 协议，通道数 CH_COUNT，每帧 CH_COUNT×4+4 字节）：
  */
-#define CH_COUNT FENGFOC_PRINT_CH_COUNT
+#define CH_COUNT CONFIG_TX_CH_COUNT
 
 typedef struct
 {

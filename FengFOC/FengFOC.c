@@ -50,9 +50,15 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
-    /* SPWM 调制：αβ 电压 → 三相占空比（0~1） */
-    FengFOC_SVPWM(u_alpha, u_beta,
+#if CONFIG_PWM_MOD_SWITCH == 0
+    /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
+    FengFOC_SPWM(u_alpha, u_beta,
                  &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
+#else
+    /* SVPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
+    FengFOC_SVPWM(u_alpha, u_beta,
+                  &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
+#endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */
     FengFOC_Limit(&feng->foc.Du, 1.0f, 0.0f);
