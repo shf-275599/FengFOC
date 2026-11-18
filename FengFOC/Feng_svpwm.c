@@ -80,7 +80,7 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     }
 
     /* ========== 步骤三：查表得到 T1、T2 ==========
-     * 作用时间\扇区   I     II    III    IV     V     VI
+     * 作用时间\扇区   I     II     III    IV    V     VI
      * T1             -Z     Z      X     -X    -Y     Y
      * T2              X     Y     -Y      Z    -Z    -X
      */
@@ -141,7 +141,7 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     float Tom3 = Tom2 + T1;
 
     /* ========== 步骤六：按扇区分配三相 ==========
-     * 扇区     I     II    III    IV     V     VI
+     * 扇区     I        II       III      IV        V      VI
      * dA      Tom3     Tom2     Tom1     Tom1     Tom2    Tom3
      * dB      Tom2     Tom3     Tom3     Tom2     Tom1    Tom1
      * dC      Tom1     Tom1     Tom2     Tom3     Tom3    Tom2
