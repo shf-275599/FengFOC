@@ -132,52 +132,52 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     }
 
     /* ========== 步骤五：七段式三相高电平时间 ==========
-     * Tcm1 = (Ts - T1 - T2) / 2
-     * Tcm2 = Tcm1 + T2
-     * Tcm3 = Tcm2 + T1
+     * Tom1 = (Ts - T1 - T2) / 2
+     * Tom2 = Tom1 + T2
+     * Tom3 = Tom2 + T1
      */
-    float Tcm1 = (Ts - T1 - T2) * 0.5f;
-    float Tcm2 = Tcm1 + T2;
-    float Tcm3 = Tcm2 + T1;
+    float Tom1 = (Ts - T1 - T2) * 0.5f;
+    float Tom2 = Tom1 + T2;
+    float Tom3 = Tom2 + T1;
 
     /* ========== 步骤六：按扇区分配三相 ==========
      * 扇区     I     II    III    IV     V     VI
-     * dA      Tcm3     Tcm2     Tcm1     Tcm1     Tcm2    Tcm3
-     * dB      Tcm2     Tcm3     Tcm3     Tcm2     Tcm1    Tcm1
-     * dC      Tcm1     Tcm1     Tcm2     Tcm3     Tcm3    Tcm2
+     * dA      Tom3     Tom2     Tom1     Tom1     Tom2    Tom3
+     * dB      Tom2     Tom3     Tom3     Tom2     Tom1    Tom1
+     * dC      Tom1     Tom1     Tom2     Tom3     Tom3    Tom2
      */
     float dA, dB, dC;
     switch (sector)
     {
     case SECTOR_1:
-        dA = Tcm3;
-        dB = Tcm2;
-        dC = Tcm1;
+        dA = Tom3;
+        dB = Tom2;
+        dC = Tom1;
         break;
     case SECTOR_2:
-        dA = Tcm2;
-        dB = Tcm3;
-        dC = Tcm1;
+        dA = Tom2;
+        dB = Tom3;
+        dC = Tom1;
         break;
     case SECTOR_3:
-        dA = Tcm1;
-        dB = Tcm3;
-        dC = Tcm2;
+        dA = Tom1;
+        dB = Tom3;
+        dC = Tom2;
         break;
     case SECTOR_4:
-        dA = Tcm1;
-        dB = Tcm2;
-        dC = Tcm3;
+        dA = Tom1;
+        dB = Tom2;
+        dC = Tom3;
         break;
     case SECTOR_5:
-        dA = Tcm2;
-        dB = Tcm1;
-        dC = Tcm3;
+        dA = Tom2;
+        dB = Tom1;
+        dC = Tom3;
         break;
     case SECTOR_6:
-        dA = Tcm3;
-        dB = Tcm1;
-        dC = Tcm2;
+        dA = Tom3;
+        dB = Tom1;
+        dC = Tom2;
         break;
     default:
         dA = 0.5f * Ts;
