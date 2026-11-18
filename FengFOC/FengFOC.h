@@ -4,6 +4,7 @@
 #include "main.h"
 
 #include "Feng_spwm.h"
+#include "Feng_svpwm.h"
 #include "Feng_print.h"
 
 typedef struct

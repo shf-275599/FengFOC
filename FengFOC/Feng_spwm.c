@@ -43,9 +43,9 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
     }
 
     /* 零序同时叠加到三相：线电压中抵消，不进入电机 */
-    *u_a += uz;
-    *u_b += uz;
-    *u_c += uz;
+    *d_u += uz;
+    *d_v += uz;
+    *d_w += uz;
 #endif
 #endif
 
