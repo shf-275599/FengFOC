@@ -138,8 +138,8 @@ void FengFOC_Init(void)
 {
     FengFOC_Print_Init(&Feng.print);
     User_Motor_Init(&Feng);
-    Feng.foc.Target_MSpeed = 20.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 8.0f;   // 测试
+    Feng.foc.Target_MSpeed = 5.0f; // 测试
+    Feng.foc.Target_Vf_Uq = 6.0f;   // 测试
 }
 
 /**
