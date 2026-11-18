@@ -15,7 +15,7 @@
  * @param d_u 输出的 U 相占空比，0.0~1.0
  * @param d_v 输出的 V 相占空比，0.0~1.0
  * @param d_w 输出的 W 相占空比，0.0~1.0
- * @note   内部 Ts、Vdc 均归一化为 1：输入为 Vdc 归一化电压时，中间量 T1/T2 自动
+ * @note   内部 Ts、Vdc 均归一化为 1：输入为归一化电压时，中间量 T1/T2 自动
  *         成为“占空比意义上的时间”，输出直接是 0~1 占空比。步骤：
  *         1. 计算 X、Y、Z（系数 K = √3·Ts/Vdc，归一化后即 √3）
  *         2. 用 X、Y、Z 的正负号编码判断物理扇区 I~VI
@@ -27,11 +27,10 @@
 void FengFOC_SVPWM(float u_alpha, float u_beta,
                    float *d_u, float *d_v, float *d_w)
 {
-    float Ts = 1.0f;  // PWM 周期归一化，后续计算只有比值运算，量纲链闭合
-    float Vdc = 1.0f; // 母线电压归一化
+    float Ts = 1.0f; // PWM 周期归一化，后续计算只有比值运算，量纲链闭合
 
     /* ========== 步骤一：计算 X、Y、Z ========== */
-    float K = FengFOC_SQRT3 * Ts / Vdc; /* 单位 s/V */
+    float K = FengFOC_SQRT3 * Ts; /* 单位 s/V */
     float temp = 0.5f * u_beta;
     float X = K * u_beta;
     float Y = K * (FengFOC_SQRT3_2 * u_alpha + temp);
