@@ -132,53 +132,53 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
         T2 *= scale;
     }
 
-    /* ========== 步骤五：七段式三相时间 ==========
-     * Ta = (Ts - T1 - T2) / 2   （零矢量半时间）
-     * Tb = Ta + T2
-     * Tc = Tb + T1
+    /* ========== 步骤五：七段式三相高电平时间 ==========
+     * Tcm1 = (Ts - T1 - T2) / 2
+     * Tcm2 = Tcm1 + T2
+     * Tcm3 = Tcm2 + T1
      */
-    float Ta = (Ts - T1 - T2) * 0.5f;
-    float Tb = Ta + T2;
-    float Tc = Tb + T1;
+    float Tcm1 = (Ts - T1 - T2) * 0.5f;
+    float Tcm2 = Tcm1 + T2;
+    float Tcm3 = Tcm2 + T1;
 
     /* ========== 步骤六：按扇区分配三相 ==========
      * 扇区     I     II    III    IV     V     VI
-     * dA      Tc     Tb     Ta     Ta     Tb    Tc
-     * dB      Tb     Tc     Tc     Tb     Ta    Ta
-     * dC      Ta     Ta     Tb     Tc     Tc    Tb
+     * dA      Tcm3     Tcm2     Tcm1     Tcm1     Tcm2    Tcm3
+     * dB      Tcm2     Tcm3     Tcm3     Tcm2     Tcm1    Tcm1
+     * dC      Tcm1     Tcm1     Tcm2     Tcm3     Tcm3    Tcm2
      */
     float dA, dB, dC;
     switch (sector)
     {
     case SECTOR_1:
-        dA = Tc;
-        dB = Tb;
-        dC = Ta;
+        dA = Tcm3;
+        dB = Tcm2;
+        dC = Tcm1;
         break;
     case SECTOR_2:
-        dA = Tb;
-        dB = Tc;
-        dC = Ta;
+        dA = Tcm2;
+        dB = Tcm3;
+        dC = Tcm1;
         break;
     case SECTOR_3:
-        dA = Ta;
-        dB = Tc;
-        dC = Tb;
+        dA = Tcm1;
+        dB = Tcm3;
+        dC = Tcm2;
         break;
     case SECTOR_4:
-        dA = Ta;
-        dB = Tb;
-        dC = Tc;
+        dA = Tcm1;
+        dB = Tcm2;
+        dC = Tcm3;
         break;
     case SECTOR_5:
-        dA = Tb;
-        dB = Ta;
-        dC = Tc;
+        dA = Tcm2;
+        dB = Tcm1;
+        dC = Tcm3;
         break;
     case SECTOR_6:
-        dA = Tc;
-        dB = Ta;
-        dC = Tb;
+        dA = Tcm3;
+        dB = Tcm1;
+        dC = Tcm2;
         break;
     default:
         dA = 0.5f * Ts;
