@@ -5,6 +5,60 @@
 
 volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
 
+static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 处于待机-初始化-开始初始化-校准状态中 */
+    if (feng->status < MOTOR_STATUS_IDLE)
+    {
+        return;
+    }
+
+    /* ====== 安全状态 ====== */
+
+    /* 处于紧急停止状态 */
+    if ((feng->status == MOTOR_STATUS_EMERGENCY_STOP) && EMERGENCY_STOP_Signal())
+    {
+        feng->status = MOTOR_STATUS_EMERGENCY_STOP;
+    }
+    /* 处于已失能状态 */
+    if ((feng->status != MOTOR_STATUS_DISABLED) && DISABLED_Signal())
+    {
+        feng->status = MOTOR_STATUS_DISABLED;
+    }
+
+    /* ====== 初始化与运行状态 ====== */
+
+    /* 处于待机状态 */
+    if ((feng->status != MOTOR_STATUS_STANDBY) && STANDBY_Signal())
+    {
+        feng->status = MOTOR_STATUS_STANDBY; // [重要]接收到待机信号后，解除锁定状态...进入待机状态
+    }
+    /* 处于急停、失能、或待机-初始化-开始初始化-校准状态 */
+    if ((feng->status == MOTOR_STATUS_EMERGENCY_STOP) ||
+        (feng->status == MOTOR_STATUS_DISABLED) ||
+        (feng->status < MOTOR_STATUS_IDLE))
+    {
+        return; // 紧急停止和失能状态优先级最高, 直接返回不执行后续状态判断
+    }
+    /* 处于开始初始化状态 */
+    if ((feng->status != MOTOR_STATUS_START) && START_Signal())
+    {
+        feng->status = MOTOR_STATUS_START; // [重要]接收到开始信号后，切换到未初始化状态...准备初始化
+    }
+
+    /* ====== 硬件相关错误状态 ======*/
+
+    /* ====== 运行反馈状态 ======*/
+}
+
+static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    // 1.状态机失能DISABLED安全状态处理
+    static uint32_t count = 0;
+
+    MotorStatus_Loop(&Feng.status);
+}
+
 void Control_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     User_Motor_Init(&Feng);
@@ -37,15 +91,15 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 
     /* 梯形积分：机械角速度 -> 机械角度 */
     static float last_Real_MSpeed = 0.0f;
-    FengFOC_Rad_Integral(feng->encoder.Real_MSpeed,
-                         last_Real_MSpeed,
-                         PMSM_RUN_T,
-                         &feng->encoder.Real_MAngle);
+    Value_Rad_Integral(feng->encoder.Real_MSpeed,
+                       last_Real_MSpeed,
+                       PMSM_RUN_T,
+                       &feng->encoder.Real_MAngle);
     last_Real_MSpeed = feng->encoder.Real_MSpeed;
 
     /* 机械量转电角度量 */
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
-    feng->encoder.Real_EAngle = FengFOC_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
+    feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
 }
 
 /**
@@ -67,9 +121,9 @@ static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_bet
 #endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */
-    FengFOC_Limit(&feng->foc.Du, 1.0f, 0.0f);
-    FengFOC_Limit(&feng->foc.Dv, 1.0f, 0.0f);
-    FengFOC_Limit(&feng->foc.Dw, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Du, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Dv, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Dw, 1.0f, 0.0f);
 
     /* 判断 PWM 方向和电机方向，并进行反归一化：占空比 → CCR 计数值（量纲：计数） */
     uint32_t duty_u = 0, duty_v = 0, duty_w = 0;
@@ -105,10 +159,10 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     Encoder_Virtual_Angle(feng);
 
     /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
-    FengFOC_FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
+    FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
     /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    FengFOC_InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
-                        &feng->foc.Ualpha, &feng->foc.Ubeta);
+    InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
+                &feng->foc.Ualpha, &feng->foc.Ubeta);
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
     PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
               feng->foc.Ubeta / feng->motor.VBUS);
@@ -119,6 +173,9 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    Status_Switch_Loop(feng);
+
+    Status_Task_Running_Loop(feng);
 }
 
 /**

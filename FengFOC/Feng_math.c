@@ -9,14 +9,14 @@
  * @param alpha 输出的 alpha 轴分量
  * @param beta 输出的 beta 轴分量
  */
-void FengFOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta)
+void Clark(float u_a, float u_b, float u_c, float *alpha, float *beta)
 {
 #if 1 // 等幅值克拉克变换
     *alpha = u_a;
-    *beta = (u_b - u_c) / FengFOC_SQRT3;
+    *beta = (u_b - u_c) / Value_SQRT3;
 #else // 等功率克拉克变换
     *alpha = 1.5f * u_a;
-    *beta = 1.5f * ((u_b - u_c) / FengFOC_SQRT3);
+    *beta = 1.5f * ((u_b - u_c) / Value_SQRT3);
 #endif
 }
 
@@ -28,11 +28,11 @@ void FengFOC_Clark(float u_a, float u_b, float u_c, float *alpha, float *beta)
  * @param u_b 输出的 b 相分量
  * @param u_c 输出的 c 相分量
  */
-void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c)
+void InverseClark(float alpha, float beta, float *u_a, float *u_b, float *u_c)
 {
     *u_a = alpha;
-    *u_b = -0.5f * alpha + (FengFOC_SQRT3 / 2.0f) * beta;
-    *u_c = -0.5f * alpha - (FengFOC_SQRT3 / 2.0f) * beta;
+    *u_b = -0.5f * alpha + (Value_SQRT3 / 2.0f) * beta;
+    *u_c = -0.5f * alpha - (Value_SQRT3 / 2.0f) * beta;
 }
 
 /**
@@ -44,7 +44,7 @@ void FengFOC_InverseClark(float alpha, float beta, float *u_a, float *u_b, float
  * @param u_d 输出的 d 轴分量
  * @param u_q 输出的 q 轴分量
  */
-void FengFOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q)
+void Park(float u_alpha, float u_beta, float sine, float cosine, float *u_d, float *u_q)
 {
     *u_d = u_alpha * cosine + u_beta * sine;
     *u_q = -u_alpha * sine + u_beta * cosine;
@@ -59,7 +59,7 @@ void FengFOC_Park(float u_alpha, float u_beta, float sine, float cosine, float *
  * @param u_alpha 输出的 alpha 轴分量
  * @param u_beta 输出的 beta 轴分量
  */
-void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta)
+void InversePark(float u_d, float u_q, float sine, float cosine, float *u_alpha, float *u_beta)
 {
     *u_alpha = u_d * cosine - u_q * sine;
     *u_beta = u_d * sine + u_q * cosine;
@@ -72,39 +72,45 @@ void FengFOC_InversePark(float u_d, float u_q, float sine, float cosine, float *
  * @param cosine 输出的余弦值
  * @note 同一角度每帧只调用一次，帕克/帕克逆变换等复用其结果，避免重复计算
  */
-void FengFOC_FastSinCos(float theta, float *sine, float *cosine)
+void FastSinCos(float theta, float *sine, float *cosine)
 {
     *sine = sinf(theta);
     *cosine = cosf(theta);
 }
 
-float FengFOC_Normalize(float angle)
+float Value_Normalize(float angle)
 {
     while (1)
     {
-        if (angle > FengFOC_2PI)
-            angle -= FengFOC_2PI;
+        if (angle > Value_2PI)
+            angle -= Value_2PI;
         else if (angle < 0)
-            angle += FengFOC_2PI;
+            angle += Value_2PI;
         else
             break;
     }
     return angle;
 }
 
-void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output)
+void Value_Rad_Integral(float Input, float Last_in, float T, float *Output)
 {
     *Output += (Input + Last_in) * (T / 2.0f);
-    *Output = FengFOC_Normalize(*Output);
+    *Output = Value_Normalize(*Output);
 }
 
-void FengFOC_Limit(float *val, float max, float min){
-    if (*val > max) *val = max;
-    if (*val < min) *val = min;
+void Value_Limit(float *val, float max, float min)
+{
+    if (*val > max)
+        *val = max;
+    if (*val < min)
+        *val = min;
 }
 
-int8_t Value_set(int8_t val, int8_t max, int8_t min){
-    if (val > max) return 0;
-    if (val < min) return 0;
+int8_t Value_set(int8_t val, int8_t max, int8_t min)
+{
+    if (val > max)
+        return 0;
+    if (val < min)
+        return 0;
     return val;
 }

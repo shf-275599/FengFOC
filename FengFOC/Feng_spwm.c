@@ -13,7 +13,7 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
                   float *d_u, float *d_v, float *d_w)
 {
     /* 克拉克逆变换，将 alpha-beta 坐标系转换为三相电压坐标系 */
-    FengFOC_InverseClark(u_alpha, u_beta, d_u, d_v, d_w);
+    InverseClark(u_alpha, u_beta, d_u, d_v, d_w);
 
 #if CONFIG_SPWM_INJECT_MOD == 0   // 零序注入总开关：1=开启注入，0=关闭（纯 SPWM）
 

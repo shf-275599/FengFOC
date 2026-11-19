@@ -30,11 +30,11 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     float Ts = 1.0f; // PWM 周期归一化，后续计算只有比值运算，量纲链闭合
 
     /* ========== 步骤一：计算 X、Y、Z ========== */
-    float K = FengFOC_SQRT3 * Ts; /* 单位 s/V */
+    float K = Value_SQRT3 * Ts; /* 单位 s/V */
     float temp = 0.5f * u_beta;
     float X = K * u_beta;
-    float Y = K * (FengFOC_SQRT3_2 * u_alpha + temp);
-    float Z = K * (-FengFOC_SQRT3_2 * u_alpha + temp);
+    float Y = K * (Value_SQRT3_2 * u_alpha + temp);
+    float Z = K * (-Value_SQRT3_2 * u_alpha + temp);
 
     /* ========== 步骤二：符号编码判扇区 ==========
      * 物理扇区 I~VI 对应 (X,Y,Z) 符号：

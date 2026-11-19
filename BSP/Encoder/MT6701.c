@@ -145,7 +145,7 @@ void MT6701_ProcessDMA(void)
 
     /* 提取14位角度 [22:9]，转换为机械角度 [0, 2π] 弧度 */
     angle_cnt = (uint16_t)((mt6701.data_raw & MT6701_ANGLE_MASK) >> MT6701_ANGLE_SHIFT);
-    mt6701.mech_angle = (float)angle_cnt * FengFOC_2PI / (float)MT6701_COUNTER_MAX;
+    mt6701.mech_angle = (float)angle_cnt * Value_2PI / (float)MT6701_COUNTER_MAX;
 
     /* 保存本次有效数据 */
     mt6701.data_last = mt6701.data_raw;
