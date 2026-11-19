@@ -3,7 +3,6 @@
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
-FengFOC_SYSTEM_Typedef_t Feng;   // 系统全局结构体
 volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -50,7 +49,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
-#if CONFIG_PWM_MOD_SWITCH == 0
+#if USER_PWM_MOD == 0
     /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SPWM(u_alpha, u_beta,
                  &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
@@ -114,6 +113,8 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 }
+
+FengFOC_SYSTEM_Typedef_t Feng;   // 系统全局结构体
 
 /**
  * @brief 高优先级环入口，由定时器中断回调调用

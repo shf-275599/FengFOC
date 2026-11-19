@@ -131,63 +131,72 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
         T2 *= scale;
     }
 
-    /* ========== 步骤五：七段式三相高电平时间 ==========
-     * Ton1 = (Ts - T1 - T2) / 2
-     * Ton2 = Ton1 + T2
-     * Ton3 = Ton2 + T1
+    /* ========== 步骤五：七段式状态切换的时间 ==========
+     * Tcm1 = (Ts - T1 - T2) / 4
+     * Tcm2 = Tcm1 + T2 / 2
+     * Tcm3 = Tcm2 + T1 / 2
      */
-    float Ton1 = (Ts - T1 - T2) * 0.5f;
-    float Ton2 = Ton1 + T2;
-    float Ton3 = Ton2 + T1;
+    float Tcm1 = (Ts - T1 - T2) * 0.25f;
+    float Tcm2 = Tcm1 + T1 * 0.5f;
+    float Tcm3 = Tcm2 + T2 * 0.5f;
+
+    /* 高电平时间 */
+    float Ton1 = Ts - Tcm1 * 2.0f; // 高电平时间
+    float Ton2 = Ts - Tcm2 * 2.0f; // 高电平时间
+    float Ton3 = Ts - Tcm3 * 2.0f; // 高电平时间
 
     /* ========== 步骤六：按扇区分配三相 ==========
-     * 扇区     I        II       III      IV        V      VI
-     * dA      Ton3     Ton2     Ton1     Ton1     Ton2    Ton3
-     * dB      Ton2     Ton3     Ton3     Ton2     Ton1    Ton1
-     * dC      Ton1     Ton1     Ton2     Ton3     Ton3    Ton2
+     * 扇区     I     II     III    IV      V     VI
+     * Tcm1    Ta     Tb     Tb     Tc     Tc    Ta
+     * Tcm2    Tb     Ta     Tc     Tb     Ta    Tc
+     * Tcm3    Tc     Tc     Ta     Ta     Tb    Tb
+     * 或
+     * Ta     Tcm1   Tcm2   Tcm3   Tcm3   Tcm2   Tcm1
+     * Tb     Tcm2   Tcm1   Tcm1   Tcm2   Tcm3   Tcm3
+     * Tc     Tcm3   Tcm3   Tcm2   Tcm1   Tcm1   Tcm2
      */
-    float dA, dB, dC;
+    float duty_A, duty_B, duty_C;
     switch (sector)
     {
     case SECTOR_1:
-        dA = Ton3;
-        dB = Ton2;
-        dC = Ton1;
+        duty_A = Ton1;
+        duty_B = Ton2;
+        duty_C = Ton3;
         break;
     case SECTOR_2:
-        dA = Ton2;
-        dB = Ton3;
-        dC = Ton1;
+        duty_A = Ton2;
+        duty_B = Ton1;
+        duty_C = Ton3;
         break;
     case SECTOR_3:
-        dA = Ton1;
-        dB = Ton3;
-        dC = Ton2;
+        duty_A = Ton3;
+        duty_B = Ton1;
+        duty_C = Ton2;
         break;
     case SECTOR_4:
-        dA = Ton1;
-        dB = Ton2;
-        dC = Ton3;
+        duty_A = Ton3;
+        duty_B = Ton2;
+        duty_C = Ton1;
         break;
     case SECTOR_5:
-        dA = Ton2;
-        dB = Ton1;
-        dC = Ton3;
+        duty_A = Ton2;
+        duty_B = Ton3;
+        duty_C = Ton1;
         break;
     case SECTOR_6:
-        dA = Ton3;
-        dB = Ton1;
-        dC = Ton2;
+        duty_A = Ton1;
+        duty_B = Ton3;
+        duty_C = Ton2;
         break;
     default:
-        dA = 0.5f * Ts;
-        dB = 0.5f * Ts;
-        dC = 0.5f * Ts;
+        duty_A = 0.1f * Ts;
+        duty_B = 0.1f * Ts;
+        duty_C = 0.1f * Ts;
         break;
     }
 
     /* ========== 步骤七：输出 0~1 占空比 ========== */
-    *d_u = dA / Ts;
-    *d_v = dB / Ts;
-    *d_w = dC / Ts;
+    *d_u = duty_A / Ts;
+    *d_v = duty_B / Ts;
+    *d_w = duty_C / Ts;
 }
