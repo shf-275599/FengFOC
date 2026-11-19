@@ -5,6 +5,13 @@
 
 volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
 
+void Control_Init(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    User_Motor_Init(&Feng);
+    Feng.foc.Target_MSpeed = 5.0f; // 测试
+    Feng.foc.Target_Vf_Uq = 6.0f;  // 测试
+}
+
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 虚拟速度跟随目标值 */
@@ -114,7 +121,15 @@ static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 }
 
-FengFOC_SYSTEM_Typedef_t Feng;   // 系统全局结构体
+/**
+ * @brief 主循环计算环，轮询调用
+ */
+static void FengFOC_Calculate_main_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    Control_Init(feng);
+}
+
+FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
 
 /**
  * @brief 高优先级环入口，由定时器中断回调调用
@@ -133,22 +148,22 @@ void FengFOC_LowPriority_Loop(void)
 }
 
 /**
- * @brief 初始化 FOC 系统
- */
-void FengFOC_Init(void)
-{
-    FengFOC_Print_Init(&Feng.print);
-    User_Motor_Init(&Feng);
-    Feng.foc.Target_MSpeed = 5.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 6.0f;   // 测试
-}
-
-/**
  * @brief FOC 主循环，轮询调用：上电首圈初始化，之后按标志位触发打印
  */
 void FengFOC_Main_Loop(void)
 {
-    /* 定时器中断置位后触发打印，主循环只消费标志位 */
+    /* 1.上电即初始化的函数 */
+    static uint8_t count = 0;
+    if (count == 0)
+    {
+        FengFOC_Print_Init(&Feng.print);
+        count ^= 1;
+    }
+
+    /* 2.接收到开启电机才初始化的函数 */
+    FengFOC_Calculate_main_Loop(&Feng);
+
+    /* 3.正常运行时串口打印数据 */
     if (theta_get_flag)
     {
         theta_get_flag = 0;

@@ -102,3 +102,9 @@ void FengFOC_Limit(float *val, float max, float min){
     if (*val > max) *val = max;
     if (*val < min) *val = min;
 }
+
+int8_t Value_set(int8_t val, int8_t max, int8_t min){
+    if (val > max) return 0;
+    if (val < min) return 0;
+    return val;
+}

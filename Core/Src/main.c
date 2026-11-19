@@ -97,17 +97,16 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
-  FengFOC_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    FengFOC_Main_Loop();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    FengFOC_Main_Loop();
   }
   /* USER CODE END 3 */
 }

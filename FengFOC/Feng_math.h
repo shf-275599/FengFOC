@@ -23,5 +23,6 @@ void FengFOC_Rad_Integral(float Input, float Last_in, float T, float *Output);
 float FengFOC_Normalize(float angle);
 void FengFOC_Rad_Loop(float Input, float Last_in, float T, float *Output);
 void FengFOC_Limit(float *val, float max, float min);
+int8_t Value_set(int8_t val, int8_t max, int8_t min);
 
 #endif

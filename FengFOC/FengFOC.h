@@ -68,6 +68,8 @@ typedef struct
 
 typedef struct
 {
+    uint8_t status; // 存储电机运行状态
+
     MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数与状态
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
@@ -78,7 +80,6 @@ extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
 
 void FengFOC_HighPriority_Loop(void);
 void FengFOC_LowPriority_Loop(void);
-void FengFOC_Init(void);
 void FengFOC_Main_Loop(void);
 
 #endif
