@@ -141,9 +141,9 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     float Tcm3 = Tcm2 + T2 * 0.5f;
 
     /* 高电平时间 */
-    float Ton1 = Ts - Tcm1 * 2.0f; // 高电平时间
-    float Ton2 = Ts - Tcm2 * 2.0f; // 高电平时间
-    float Ton3 = Ts - Tcm3 * 2.0f; // 高电平时间
+    float Ton1 = Ts - Tcm1 * 2.0f;
+    float Ton2 = Ts - Tcm2 * 2.0f;
+    float Ton3 = Ts - Tcm3 * 2.0f;
 
     /* ========== 步骤六：按扇区分配三相 ==========
      * 扇区     I     II     III    IV      V     VI
