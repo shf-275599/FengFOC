@@ -37,6 +37,7 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 APP/Callback/app_callback.c \
+BSP/Encoder/MT6701.c \
 FengFOC/FengFOC.c \
 FengFOC/Feng_math.c \
 FengFOC/Feng_print.c \
@@ -134,6 +135,7 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -IAPP/Callback \
+-IBSP/Encoder \
 -IFengFOC \
 -ICommon/Inc \
 -ICore/Inc \

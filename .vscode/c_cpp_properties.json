@@ -15,6 +15,7 @@
             ],
             "includePath": [
                 "${workspaceFolder}/APP/Callback",
+                "${workspaceFolder}/BSP/Encoder",
                 "${workspaceFolder}/FengFOC",
                 "${workspaceFolder}/Core/Inc",
                 "${workspaceFolder}/Common/Inc",
@@ -29,6 +30,7 @@
             "browse": {
                 "path": [
                     "${workspaceFolder}/APP/Callback",
+                    "${workspaceFolder}/BSP/Encoder",
                     "${workspaceFolder}/FengFOC",
                     "${workspaceFolder}/Common/Src",
                     "${workspaceFolder}/Core/Inc",
