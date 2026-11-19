@@ -14,7 +14,7 @@
                 "STM32G474xx"
             ],
             "includePath": [
-                "${workspaceFolder}/APP/TIM",
+                "${workspaceFolder}/APP/Callback",
                 "${workspaceFolder}/FengFOC",
                 "${workspaceFolder}/Core/Inc",
                 "${workspaceFolder}/Common/Inc",
@@ -28,7 +28,7 @@
             "intelliSenseMode": "gcc-arm",
             "browse": {
                 "path": [
-                    "${workspaceFolder}/APP/TIM",
+                    "${workspaceFolder}/APP/Callback",
                     "${workspaceFolder}/FengFOC",
                     "${workspaceFolder}/Common/Src",
                     "${workspaceFolder}/Core/Inc",

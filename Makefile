@@ -36,7 +36,7 @@ BUILD_DIR = build
 ######################################
 # C sources
 C_SOURCES =  \
-APP/TIM/app_timer.c \
+APP/Callback/app_callback.c \
 FengFOC/FengFOC.c \
 FengFOC/Feng_math.c \
 FengFOC/Feng_print.c \
@@ -133,7 +133,7 @@ AS_INCLUDES =
 
 # C includes
 C_INCLUDES =  \
--IAPP/TIM \
+-IAPP/Callback \
 -IFengFOC \
 -ICommon/Inc \
 -ICore/Inc \
