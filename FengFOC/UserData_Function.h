@@ -10,6 +10,7 @@ extern TIM_HandleTypeDef htim1, htim2;
 extern UART_HandleTypeDef huart3;
 extern ADC_HandleTypeDef hadc1, hadc2;
 
+extern volatile uint16_t adc1_raw_value[3];
 extern volatile uint16_t adc2_raw_value;
 
 /**
@@ -18,11 +19,11 @@ extern volatile uint16_t adc2_raw_value;
  */
 static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
-    user->foc.Target_MSpeed = 5.0f;
+    user->foc.Target_MSpeed = 10.0f;
     user->foc.Target_MAngle = 0.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
-    user->foc.Target_Vf_Uq = 6.0f;
+    user->foc.Target_Vf_Uq = 10.0f;
     user->foc.Target_IF_Iq = 0.0f;
     user->foc.Speed_in = 0.0f;
     user->foc.Ud_in = 0.0f;
@@ -69,7 +70,7 @@ static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.ADC_Precision = 4096; // (uint32_t)12 位 ADC 满量程
     user->motor.Amplifier = 50.0f;    // (float)电流采样运放增益
     user->motor.MCU_Voltage = 3.3f;   // (float)ADC 电压基准
-    user->motor.Sampling_Rs = 0.020f; // (float)采样电阻，V1.0 旧板 20mΩ（参考工程：V1.3 及以下 20mΩ）
+    user->motor.Sampling_Rs = 0.005f; // (float)采样电阻
 }
 
 /**
@@ -131,6 +132,42 @@ static inline void User_MotorPwm_Init(void)
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 0);
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0);
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 0);
+}
+
+static inline int32_t User_ADC_Read(uint8_t ADC_Channel)
+{
+    /**
+     * @note 由于基尔霍夫电流定律：Ia + Ib + Ic ≡ 0
+     *       所以可以只获取两相电流，第三相电流可以通过计算得到
+     */
+    int32_t adc_value = 0;
+    switch (ADC_Channel)
+    {
+    case 0:
+        adc_value = adc1_raw_value[0]; // W 相
+        break;
+    case 1:
+        adc_value = adc1_raw_value[1]; // V 相
+        break;
+    case 2:
+        adc_value = adc1_raw_value[2]; // U 相
+        break;
+    default:
+        break;
+    }
+    return adc_value;
+}
+
+static inline float User_Encoder_rad_Read(void)
+{
+    float encoder_angle = 0.0f;
+    encoder_angle = MT6701_GetAngle();
+    return encoder_angle;
+}
+
+static inline void User_Delay(uint32_t ms)
+{
+    HAL_Delay(ms);
 }
 
 #endif

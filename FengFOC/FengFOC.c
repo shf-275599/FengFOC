@@ -25,8 +25,8 @@ FengFOC_SYSTEM_Typedef_t Feng = {
     .Func_Set_TxData = Function_Set_TxData,
 }; // 系统全局结构体
 
-volatile uint16_t adc1_raw_value[3]; // ADC1 采样原始值，[0]U 相 [1]V 相 [2]W 相，JEOC 中断入
-volatile uint16_t adc2_raw_value;    // ADC2 采样原始值，DMA 写入
+volatile uint16_t adc1_raw_value[3];
+volatile uint16_t adc2_raw_value;
 
 static void Function_MotorStart(void)
 {
