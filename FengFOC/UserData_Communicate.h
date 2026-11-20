@@ -44,9 +44,9 @@ static inline void User_Usart_Tx(void)
 
     Feng.print.fdata[17] = MT6701_GetAngle(); // MT6701 实测机械角度，rad [0,2π)
 
-    Feng.print.fdata[18] = (float)((adc1_raw_value[0] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
-    Feng.print.fdata[19] = (float)((adc1_raw_value[1] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
-    Feng.print.fdata[20] = (float)((adc1_raw_value[2] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
+    Feng.print.fdata[18] = Feng.current.Real_Ia;
+    Feng.print.fdata[19] = Feng.current.Real_Ib;
+    Feng.print.fdata[20] = Feng.current.Real_Ic;
     Feng.print.fdata[21] = (float)(adc2_raw_value * 16.0f * 3.3f / 4096.0f);
 }
 

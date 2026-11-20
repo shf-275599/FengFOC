@@ -192,8 +192,54 @@ static void PWM_Driver_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, floa
     User_PwmDuty_Set(duty_u, duty_v, duty_w);
 }
 
+static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    float I0 = (User_ADC_Read(0) - feng->current.Current_offset0) *
+               feng->current.Final_Gain * feng->motor.Current_Dir0;
+    float I1 = (User_ADC_Read(1) - feng->current.Current_offset1) *
+               feng->current.Final_Gain * feng->motor.Current_Dir1;
+    float I2 = -(I0 + I1);
+    if (feng->motor.Current_Num == 0)
+    { // AB采样(判断电流相序和电机方向)
+        feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I0 : I1;
+        feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I1 : I0;
+        feng->current.Real_Ic = I2;
+    }
+    else if (feng->motor.Current_Num == 1)
+    { // AC采样(判断电流相序和电机方向)
+        feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I0 : I2;
+        feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I2 : I0;
+        feng->current.Real_Ic = I1;
+    }
+    else
+    { // BC采样(判断电流相序和电机方向)
+        feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I2 : I0;
+        feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I0 : I2;
+        feng->current.Real_Ic = I1;
+    }
+}
+
+static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 计算电流 */
+    Current_Read(feng);
+    float Id_Raw, Iq_Raw;
+    Clark(feng->current.Real_Ia,
+          feng->current.Real_Ib,
+          feng->current.Real_Ic,
+          &feng->current.Real_Ialpha,
+          &feng->current.Real_Ibeta);
+    Park(feng->current.Real_Ialpha,
+         feng->current.Real_Ibeta,
+         feng->foc.sine,
+         feng->foc.cosine,
+         &Id_Raw,
+         &Iq_Raw);
+}
+
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    Current_Calculate(feng);
     /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq */
     Encoder_Virtual_Angle(feng);
 
