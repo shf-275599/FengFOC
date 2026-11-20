@@ -42,12 +42,10 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[15] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
     Feng.print.fdata[16] = Feng.foc.Da + Feng.foc.Db + Feng.foc.Dc - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
 
-    Feng.print.fdata[17] = MT6701_GetAngle(); // MT6701 实测机械角度，rad [0,2π)
-
-    Feng.print.fdata[18] = Feng.current.Real_Ia;
-    Feng.print.fdata[19] = Feng.current.Real_Ib;
-    Feng.print.fdata[20] = Feng.current.Real_Ic;
-    Feng.print.fdata[21] = (float)(adc2_raw_value * 16.0f * 3.3f / 4096.0f);
+    Feng.print.fdata[17] = Feng.current.Real_Ia;
+    Feng.print.fdata[18] = Feng.current.Real_Ib;
+    Feng.print.fdata[19] = Feng.current.Real_Ic;
+    Feng.print.fdata[20] = (float)(adc2_raw_value * 16.0f * 3.3f / 4096.0f);
 }
 
 #endif

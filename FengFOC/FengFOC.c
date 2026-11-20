@@ -109,6 +109,7 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
+#if 0
     /* 虚拟速度跟随目标值 */
     feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed;
 
@@ -142,6 +143,39 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     /* 机械量转电角度量 */
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
+#elif 1 // 测试
+    /* 1.实测机械角：去零点偏置、按编码器方向校正 */
+    float mech = (User_Encoder_rad_Read() - feng->encoder.Real_Offset) *
+                 (float)feng->motor.Encoder_Dir;
+
+    /* 2.机械角 -> 电角度（Park/逆Park 的角度源，替换原积分） */
+    feng->encoder.Real_MAngle = Value_Normalize(mech);
+    feng->encoder.Real_EAngle = Value_Normalize(mech * (float)feng->motor.Poles);
+
+    /* 3.V/F 电压计算：与原函数完全一致，保留 */
+    feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed;
+    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *
+                      (1.0f / 3.0f + ((2.0f / 3.0f) / 200.0f) *
+                                         (feng->encoder.Real_MSpeed * (float)feng->motor.Poles));
+    if (feng->foc.Uq_in > feng->foc.Target_Vf_Uq)
+        feng->foc.Uq_in = feng->foc.Target_Vf_Uq;
+    if (feng->foc.Uq_in > 0.577f * feng->motor.VBUS)
+        feng->foc.Uq_in = 0.577f * feng->motor.VBUS;
+
+    feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * (float)feng->motor.Poles;
+#else
+    float rad = User_Encoder_rad_Read();
+
+    /* 获取电机角度相关数值 */
+    feng->encoder.Real_MSpeed = feng->transfer.LPF_encoder.filter.Output;
+    ;
+    feng->encoder.Real_MAngle = feng->transfer.PLL_encoder.go.OutRe;
+    ;
+    feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
+    feng->encoder.Real_EAngle = Value_Normalize(
+        feng->encoder.Real_MAngle *
+        feng->motor.Poles);
+#endif
 }
 
 /**
@@ -235,6 +269,11 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
          feng->foc.cosine,
          &Id_Raw,
          &Iq_Raw);
+}
+
+static void Encoder_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    Encoder_Virtual_Angle(feng);
 }
 
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
