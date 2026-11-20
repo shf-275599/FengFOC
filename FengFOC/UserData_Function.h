@@ -8,6 +8,9 @@
 
 extern TIM_HandleTypeDef htim1, htim2;
 extern UART_HandleTypeDef huart3;
+extern ADC_HandleTypeDef hadc1, hadc2;
+
+extern volatile uint16_t adc2_raw_value;
 
 /**
  * @brief 电机上电初始化，填写结构体控制参数与电机硬件参数
@@ -96,10 +99,21 @@ static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
 
 static inline void User_Peripheral_Init(void)
 {
-    /* 板上外设初始化 */
-    MT6701_Init();
+    /* ====== 板上外设初始化 ====== */
 
-    /* 片上外设初始化 */
+    MT6701_Init(); // 初始化编码器
+
+    /* ====== 片上外设初始化 ====== */
+
+    /* 关闭 ADC2 的 DMA1 中断（不需要进 ADC2 的中断） */
+    HAL_NVIC_DisableIRQ(DMA1_Channel3_IRQn);
+
+    HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED); // ADC1 校准
+    HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED); // ADC2 校准
+
+    HAL_ADCEx_InjectedStart_IT(&hadc1);                         // ADC1 注入组启动中断
+    HAL_ADC_Start_DMA(&hadc2, (uint32_t *)&adc2_raw_value, 1U); // ADC2 DMA 启动中断
+
     HAL_TIM_Base_Start_IT(&htim1); // 启动定时器 1 中断
     HAL_TIM_Base_Start_IT(&htim2); // 启动定时器 2 中断
 }

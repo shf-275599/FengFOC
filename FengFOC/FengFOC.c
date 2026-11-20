@@ -24,7 +24,10 @@ FengFOC_SYSTEM_Typedef_t Feng = {
     .Func_Set_Target_MAngle = Function_Set_Target_MAngle,
     .Func_Set_TxData = Function_Set_TxData,
 }; // 系统全局结构体
-volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
+
+volatile uint8_t theta_get_flag;     // 定时器中断置位、主循环消费的打印触发标志
+volatile uint16_t adc1_raw_value[3]; // ADC1 采样原始值，[0]U 相 [1]V 相 [2]W 相，JEOC 中断入
+volatile uint16_t adc2_raw_value;    // ADC2 采样原始值，DMA 写入
 
 static void Function_MotorStart(void)
 {
