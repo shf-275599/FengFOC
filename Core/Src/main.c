@@ -95,6 +95,7 @@ int main(void)
   MX_USART3_UART_Init();
   MX_TIM1_Init();
   MX_SPI1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
   /* USER CODE END 2 */
