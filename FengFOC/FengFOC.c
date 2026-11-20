@@ -74,11 +74,9 @@ static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     MotorStatus_Loop(&feng->status);
 }
 
-void Control_Init(FengFOC_SYSTEM_Typedef_t *feng)
+static void ControlParameter_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     User_Motor_Init(feng);
-    feng->foc.Target_MSpeed = 5.0f; // 测试
-    feng->foc.Target_Vf_Uq = 6.0f;  // 测试
 }
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -198,7 +196,16 @@ static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void FengFOC_Calculate_main_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Control_Init(feng);
+    if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
+    {
+        ControlParameter_Init(feng);
+
+        feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态
+
+        feng->status = MOTOR_STATUS_CALIBRATING; // 校准中状态
+
+        feng->status = MOTOR_STATUS_IDLE; // 空闲状态
+    }
 }
 
 /**
@@ -226,6 +233,7 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
+        Feng.Func_MotorStart();
         FengFOC_Print_Init(&Feng.print);
         count ^= 1;
     }
