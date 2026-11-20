@@ -2,6 +2,9 @@
 #define __USERDATA_COMM_H__
 
 #include "FengFOC.h"
+#include "MT6701.h"
+
+extern MT6701_SensorType mt6701;
 
 /**
  * @brief 打印通道数据采集，填充 JustFloat 帧的各通道数值
@@ -36,6 +39,8 @@ static inline void User_Usart_Tx(void)
     /* 调制分析量 */
     Feng.print.fdata[15] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
     Feng.print.fdata[16] = Feng.foc.Du + Feng.foc.Dv + Feng.foc.Dw - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
+
+    Feng.print.fdata[17] = MT6701_GetAngle();         // MT6701 实测机械角度，rad [0,2π)
 }
 
 #endif

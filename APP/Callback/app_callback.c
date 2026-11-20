@@ -10,6 +10,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     {
         theta_get_flag = 1;
         FengFOC_HighPriority_Loop();
+        MT6701_TriggerRead();
     }
     else if (htim->Instance == TIM2)
     {
