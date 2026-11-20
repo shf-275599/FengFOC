@@ -144,13 +144,13 @@ static inline int32_t User_ADC_Read(uint8_t ADC_Channel)
     switch (ADC_Channel)
     {
     case 0:
-        adc_value = adc1_raw_value[0]; // W 相
+        adc_value = adc1_raw_value[2]; // A 相 (IN3/JDR3, 原理图 IA)
         break;
     case 1:
-        adc_value = adc1_raw_value[1]; // V 相
+        adc_value = adc1_raw_value[1]; // B 相 (IN2/JDR2, 原理图 IB)
         break;
     case 2:
-        adc_value = adc1_raw_value[2]; // U 相
+        adc_value = adc1_raw_value[0]; // C 相 (IN1/JDR1, 原理图 IC)
         break;
     default:
         break;

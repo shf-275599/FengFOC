@@ -20,9 +20,9 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
     if (hadc->Instance == ADC1)
     {
-        adc1_raw_value[0] = ADC1->JDR1; // W 相
-        adc1_raw_value[1] = ADC1->JDR2; // V 相
-        adc1_raw_value[2] = ADC1->JDR3; // U 相
+        adc1_raw_value[0] = ADC1->JDR1; // C 相 (IN1)
+        adc1_raw_value[1] = ADC1->JDR2; // B 相 (IN2)
+        adc1_raw_value[2] = ADC1->JDR3; // A 相 (IN3)
 
         // FengFOC电机控制实现函数
         FengFOC_HighPriority_Loop();
