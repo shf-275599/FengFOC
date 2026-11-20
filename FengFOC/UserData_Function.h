@@ -2,11 +2,12 @@
 #define __USERDATA_FUNCTION_H__
 
 #include "main.h"
-#include "tim.h"
-#include "usart.h"
 
 #include "FengFOC.h"
 #include "MT6701.h"
+
+extern TIM_HandleTypeDef htim1, htim2;
+extern UART_HandleTypeDef huart3;
 
 /**
  * @brief 电机上电初始化，填写结构体控制参数与电机硬件参数
