@@ -82,6 +82,31 @@ static void ControlParameter_Init(FengFOC_SYSTEM_Typedef_t *feng)
     User_MotorParameter_Init(feng);
 }
 
+static void Current_offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 读取电流偏置 */
+    feng->current.Current_offset0 = 0;
+    feng->current.Current_offset1 = 0;
+    for (uint8_t i = 0; i < 24; i++)
+    {
+        feng->current.Current_offset0 += User_ADC_Read(0);
+        feng->current.Current_offset1 += User_ADC_Read(1);
+        User_Delay(1);
+    }
+    feng->current.Current_offset0 = feng->current.Current_offset0 / 24.0f;
+    feng->current.Current_offset1 = feng->current.Current_offset1 / 24.0f;
+
+    /*  计算电流最后增益 */
+    feng->current.Final_Gain = feng->motor.MCU_Voltage /
+                               (feng->motor.ADC_Precision *
+                                feng->motor.Amplifier *
+                                feng->motor.Sampling_Rs);
+}
+
+static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
+{
+}
+
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 虚拟速度跟随目标值 */
@@ -194,6 +219,7 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
         ControlParameter_Init(feng);
+        Current_offset_Init(feng);
 
         feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态
 
