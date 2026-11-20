@@ -76,7 +76,8 @@ static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void ControlParameter_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    User_Motor_Init(feng);
+    User_MotorPwm_Init();
+    User_MotorParameter_Init(feng);
 }
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -224,8 +225,9 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        Feng.Func_MotorStart();
         FengFOC_Print_Init(&Feng.print);
+        User_Peripheral_Init();
+        Feng.Func_MotorStart();
         count ^= 1;
     }
 

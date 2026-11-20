@@ -1,18 +1,18 @@
 #ifndef __USERDATA_FUNCTION_H__
 #define __USERDATA_FUNCTION_H__
 
-#include "UserData_Config.h"
-
-#include "FengFOC.h"
 #include "main.h"
 #include "tim.h"
 #include "usart.h"
+
+#include "FengFOC.h"
+#include "MT6701.h"
 
 /**
  * @brief 电机上电初始化，填写结构体控制参数与电机硬件参数
  * @param user 系统结构体指针
  */
-static inline void User_Motor_Init(FengFOC_SYSTEM_Typedef_t *user)
+static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_MSpeed = 5.0f;
     user->foc.Target_MAngle = 0.0f;
@@ -91,6 +91,31 @@ static inline void User_PwmDuty_Set(uint32_t duty_a,
 static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
 {
     HAL_UART_Transmit(&huart3, ch, size, 0xFFFFU);
+}
+
+static inline void User_Peripheral_Init(void)
+{
+    /* 板上外设初始化 */
+    MT6701_Init();
+
+    /* 片上外设初始化 */
+    HAL_TIM_Base_Start_IT(&htim1); // 启动定时器 1 中断
+    HAL_TIM_Base_Start_IT(&htim2); // 启动定时器 2 中断
+}
+
+static inline void User_MotorPwm_Init(void)
+{
+    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1); // 启动 PWM 互补通道 1N
+    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2); // 启动 PWM 互补通道 2N
+    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3); // 启动 PWM 互补通道 3N
+    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);    // 启动 PWM 通道 1
+    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);    // 启动 PWM 通道 2
+    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);    // 启动 PWM 通道 3
+
+    /* 设计系统开始数值 */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 0);
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0);
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 0);
 }
 
 #endif
