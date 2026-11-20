@@ -114,3 +114,15 @@ int8_t Value_set(int8_t val, int8_t max, int8_t min)
         return 0;
     return val;
 }
+
+void Value_Correct(float *angle, float error)
+{
+    if (error >= Value_PI)
+    {
+        *angle -= Value_2PI;
+    }
+    if (error <= -Value_PI)
+    {
+        *angle += Value_2PI;
+    }
+}

@@ -25,5 +25,6 @@ float Value_Normalize(float angle);
 void Value_Rad_Loop(float Input, float Last_in, float T, float *Output);
 void Value_Limit(float *val, float max, float min);
 int8_t Value_set(int8_t val, int8_t max, int8_t min);
+void Value_Correct(float *angle, float error);
 
 #endif
