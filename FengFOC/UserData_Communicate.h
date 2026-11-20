@@ -5,6 +5,8 @@
 #include "MT6701.h"
 
 extern MT6701_SensorType mt6701;
+extern volatile uint16_t adc1_raw_value[3];
+extern volatile uint16_t adc2_raw_value;
 
 /**
  * @brief 打印通道数据采集，填充 JustFloat 帧的各通道数值
@@ -40,7 +42,12 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[15] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
     Feng.print.fdata[16] = Feng.foc.Du + Feng.foc.Dv + Feng.foc.Dw - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
 
-    Feng.print.fdata[17] = MT6701_GetAngle();         // MT6701 实测机械角度，rad [0,2π)
+    Feng.print.fdata[17] = MT6701_GetAngle(); // MT6701 实测机械角度，rad [0,2π)
+
+    Feng.print.fdata[18] = (float)((adc1_raw_value[0] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
+    Feng.print.fdata[19] = (float)((adc1_raw_value[1] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
+    Feng.print.fdata[20] = (float)((adc1_raw_value[2] - 2048.0f) * 3.3f / 4096.0f) / (0.005f * 50.0f);
+    Feng.print.fdata[21] = (float)(adc2_raw_value * 16.0f * 3.3f / 4096.0f);
 }
 
 #endif
