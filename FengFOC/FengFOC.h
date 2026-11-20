@@ -53,9 +53,9 @@ typedef struct
     float Ualpha; // α 轴电压，单位 V
     float Ubeta;  // β 轴电压，单位 V
 
-    float Du; // A 相占空比，0.0~1.0
-    float Dv; // B 相占空比，0.0~1.0
-    float Dw; // C 相占空比，0.0~1.0
+    float Da; // A 相占空比，0.0~1.0
+    float Db; // B 相占空比，0.0~1.0
+    float Dc; // C 相占空比，0.0~1.0
 
     float sine;   // 当前电角度的正弦值
     float cosine; // 当前电角度的余弦值

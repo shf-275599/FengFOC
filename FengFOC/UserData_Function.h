@@ -30,9 +30,9 @@ static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Uq_in = 0.0f;
     user->foc.Ualpha = 0.0f;
     user->foc.Ubeta = 0.0f;
-    user->foc.Du = 0.0f;
-    user->foc.Dv = 0.0f;
-    user->foc.Dw = 0.0f;
+    user->foc.Da = 0.0f;
+    user->foc.Db = 0.0f;
+    user->foc.Dc = 0.0f;
     user->foc.sine = 0.0f;
     user->foc.cosine = 0.0f;
     user->foc.Real_Vbus = 0.0f;

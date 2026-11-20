@@ -155,41 +155,41 @@ static void PWM_Driver_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, floa
 #if USER_PWM_MOD == 0
     /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SPWM(u_alpha, u_beta,
-                 &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
+                 &feng->foc.Da, &feng->foc.Db, &feng->foc.Dc);
 #else
     /* SVPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SVPWM(u_alpha, u_beta,
-                  &feng->foc.Du, &feng->foc.Dv, &feng->foc.Dw);
+                  &feng->foc.Da, &feng->foc.Db, &feng->foc.Dc);
 #endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */
-    Value_Limit(&feng->foc.Du, 1.0f, 0.0f);
-    Value_Limit(&feng->foc.Dv, 1.0f, 0.0f);
-    Value_Limit(&feng->foc.Dw, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Da, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Db, 1.0f, 0.0f);
+    Value_Limit(&feng->foc.Dc, 1.0f, 0.0f);
 
     /* 判断 PWM 方向和电机方向，并进行反归一化：占空比 → CCR 计数值（量纲：计数） */
-    uint32_t duty_u = 0, duty_v = 0, duty_w = 0;
+    uint32_t duty_a = 0, duty_b = 0, duty_c = 0;
     if (feng->motor.PWM_Dir == 1)
     {
-        duty_u = (uint32_t)(feng->foc.Du * feng->motor.PWM_ARR);
-        duty_v = (uint32_t)(feng->foc.Dv * feng->motor.PWM_ARR);
-        duty_w = (uint32_t)(feng->foc.Dw * feng->motor.PWM_ARR);
+        duty_a = (uint32_t)(feng->foc.Da * feng->motor.PWM_ARR);
+        duty_b = (uint32_t)(feng->foc.Db * feng->motor.PWM_ARR);
+        duty_c = (uint32_t)(feng->foc.Dc * feng->motor.PWM_ARR);
     }
     else if (feng->motor.PWM_Dir == -1)
     {
-        duty_u = (uint32_t)((1.0f - feng->foc.Du) * feng->motor.PWM_ARR);
-        duty_v = (uint32_t)((1.0f - feng->foc.Dv) * feng->motor.PWM_ARR);
-        duty_w = (uint32_t)((1.0f - feng->foc.Dw) * feng->motor.PWM_ARR);
+        duty_a = (uint32_t)((1.0f - feng->foc.Da) * feng->motor.PWM_ARR);
+        duty_b = (uint32_t)((1.0f - feng->foc.Db) * feng->motor.PWM_ARR);
+        duty_c = (uint32_t)((1.0f - feng->foc.Dc) * feng->motor.PWM_ARR);
     }
     /* 判断电机方向并修改，原理是AB相序交换 */
     if (feng->motor.Motor_Dir == -1)
     {
-        uint32_t duty_temp = duty_u;
-        duty_u = duty_v;
-        duty_v = duty_temp;
+        uint32_t duty_temp = duty_a;
+        duty_a = duty_b;
+        duty_b = duty_temp;
     }
 
-    User_PwmDuty_Set(duty_u, duty_v, duty_w);
+    User_PwmDuty_Set(duty_a, duty_b, duty_c);
 }
 
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
