@@ -103,7 +103,8 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
         feng->foc.Uq_in = 0.577f * feng->motor.VBUS;
     }
 
-    /* 梯形积分：机械角速度 -> 机械角度 */
+    /* 梯形积分：机械角速度在一个控制周期 20kHz内的增量累加
+   （本拍与上拍速度取平均）-> 机械角度，结果归一化到 [0,2π) */
     static float last_Real_MSpeed = 0.0f;
     Value_Rad_Integral(feng->encoder.Real_MSpeed,
                        last_Real_MSpeed,
