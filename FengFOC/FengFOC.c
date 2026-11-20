@@ -25,7 +25,6 @@ FengFOC_SYSTEM_Typedef_t Feng = {
     .Func_Set_TxData = Function_Set_TxData,
 }; // 系统全局结构体
 
-volatile uint8_t theta_get_flag;     // 定时器中断置位、主循环消费的打印触发标志
 volatile uint16_t adc1_raw_value[3]; // ADC1 采样原始值，[0]U 相 [1]V 相 [2]W 相，JEOC 中断入
 volatile uint16_t adc2_raw_value;    // ADC2 采样原始值，DMA 写入
 
@@ -225,7 +224,7 @@ void FengFOC_LowPriority_Loop(void)
  */
 void FengFOC_Main_Loop(void)
 {
-    /* 1.上电即初始化的函数 */
+    /* 上电即初始化的函数 */
     static uint8_t count = 0;
     if (count == 0)
     {
@@ -235,13 +234,9 @@ void FengFOC_Main_Loop(void)
         count ^= 1;
     }
 
-    /* 2.接收到开启电机才初始化的函数 */
+    /* 接收到开启电机才初始化的函数 */
     FengFOC_InitManage_Loop(&Feng);
 
-    /* 3.正常运行时串口打印数据 */
-    if (theta_get_flag)
-    {
-        theta_get_flag = 0;
-        FengFOC_Print_Loop(&Feng.print);
-    }
+    /* 正常运行时串口打印数据 */
+    FengFOC_Print_Loop(&Feng.print);
 }

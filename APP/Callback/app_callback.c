@@ -2,14 +2,12 @@
 #include "FengFOC.h"
 #include "MT6701.h"
 
-extern volatile uint8_t theta_get_flag;
 extern volatile uint16_t adc1_raw_value[3];
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if (htim->Instance == TIM1)
     {
-        theta_get_flag = 1;
         MT6701_TriggerRead();
     }
     else if (htim->Instance == TIM2)
