@@ -3,67 +3,82 @@
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
+static void Function_MotorStart(void);
+static void Function_MotorStop(void);
+static void Function_Set_Ud_In(float Ud_in);
+static void Function_Set_Uq_In(float Uq_in);
+static void Function_Set_Target_Id(float Target_Id);
+static void Function_Set_Target_Iq(float Target_Iq);
+static void Function_Set_Target_MSpeed(float Target_MSpeed);
+static void Function_Set_Target_MAngle(float Target_MAngle);
+static void Function_Set_TxData(uint8_t Channel, float Data);
+
+FengFOC_SYSTEM_Typedef_t Feng = {
+    .Func_MotorStart = Function_MotorStart,
+    .Func_MotorStop = Function_MotorStop,
+    .Func_Set_Ud_In = Function_Set_Ud_In,
+    .Func_Set_Uq_In = Function_Set_Uq_In,
+    .Func_Set_Target_Id = Function_Set_Target_Id,
+    .Func_Set_Target_Iq = Function_Set_Target_Iq,
+    .Func_Set_Target_MSpeed = Function_Set_Target_MSpeed,
+    .Func_Set_Target_MAngle = Function_Set_Target_MAngle,
+    .Func_Set_TxData = Function_Set_TxData,
+}; // 系统全局结构体
 volatile uint8_t theta_get_flag; // 定时器中断置位、主循环消费的打印触发标志
+
+static void Function_MotorStart(void)
+{
+    Feng.status = MOTOR_STATUS_START;
+}
+
+static void Function_MotorStop(void)
+{
+    Feng.status = MOTOR_STATUS_STANDBY;
+}
+
+static void Function_Set_Ud_In(float Ud_in)
+{
+    Feng.foc.Ud_in = Ud_in;
+}
+static void Function_Set_Uq_In(float Uq_in)
+{
+    Feng.foc.Uq_in = Uq_in;
+}
+static void Function_Set_Target_Id(float Target_Id)
+{
+    Feng.foc.Target_Id = Target_Id;
+}
+static void Function_Set_Target_Iq(float Target_Iq)
+{
+    Feng.foc.Target_Iq = Target_Iq;
+}
+static void Function_Set_Target_MSpeed(float Target_MSpeed)
+{
+    Feng.foc.Target_MSpeed = Target_MSpeed;
+}
+static void Function_Set_Target_MAngle(float Target_MAngle)
+{
+    Feng.foc.Target_MAngle = Target_MAngle;
+}
+static void Function_Set_TxData(uint8_t Channel, float Data)
+{
+    Feng.print.fdata[Channel] = Data;
+}
 
 static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    /* 处于待机-初始化-开始初始化-校准状态中 */
-    if (feng->status < MOTOR_STATUS_IDLE)
-    {
-        return;
-    }
-
-    /* ====== 安全状态 ====== */
-
-    /* 处于紧急停止状态 */
-    if ((feng->status == MOTOR_STATUS_EMERGENCY_STOP) && EMERGENCY_STOP_Signal())
-    {
-        feng->status = MOTOR_STATUS_EMERGENCY_STOP;
-    }
-    /* 处于已失能状态 */
-    if ((feng->status != MOTOR_STATUS_DISABLED) && DISABLED_Signal())
-    {
-        feng->status = MOTOR_STATUS_DISABLED;
-    }
-
-    /* ====== 初始化与运行状态 ====== */
-
-    /* 处于待机状态 */
-    if ((feng->status != MOTOR_STATUS_STANDBY) && STANDBY_Signal())
-    {
-        feng->status = MOTOR_STATUS_STANDBY; // [重要]接收到待机信号后，解除锁定状态...进入待机状态
-    }
-    /* 处于急停、失能、或待机-初始化-开始初始化-校准状态 */
-    if ((feng->status == MOTOR_STATUS_EMERGENCY_STOP) ||
-        (feng->status == MOTOR_STATUS_DISABLED) ||
-        (feng->status < MOTOR_STATUS_IDLE))
-    {
-        return; // 紧急停止和失能状态优先级最高, 直接返回不执行后续状态判断
-    }
-    /* 处于开始初始化状态 */
-    if ((feng->status != MOTOR_STATUS_START) && START_Signal())
-    {
-        feng->status = MOTOR_STATUS_START; // [重要]接收到开始信号后，切换到未初始化状态...准备初始化
-    }
-
-    /* ====== 硬件相关错误状态 ======*/
-
-    /* ====== 运行反馈状态 ======*/
 }
 
 static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    // 1.状态机失能DISABLED安全状态处理
-    static uint32_t count = 0;
-
-    MotorStatus_Loop(&Feng.status);
+    MotorStatus_Loop(&feng->status);
 }
 
 void Control_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    User_Motor_Init(&Feng);
-    Feng.foc.Target_MSpeed = 5.0f; // 测试
-    Feng.foc.Target_Vf_Uq = 6.0f;  // 测试
+    User_Motor_Init(feng);
+    feng->foc.Target_MSpeed = 5.0f; // 测试
+    feng->foc.Target_Vf_Uq = 6.0f;  // 测试
 }
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -108,7 +123,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
  * @param u_alpha 归一化后的 α 轴电压（已除以母线电压）
  * @param u_beta 归一化后的 β 轴电压（已除以母线电压）
  */
-static void PWM_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
+static void PWM_Driver_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
 #if USER_PWM_MOD == 0
     /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
@@ -164,8 +179,8 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                 &feng->foc.Ualpha, &feng->foc.Ubeta);
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-    PWM_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
-              feng->foc.Ubeta / feng->motor.VBUS);
+    PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
+                     feng->foc.Ubeta / feng->motor.VBUS);
 }
 
 /**
@@ -185,8 +200,6 @@ static void FengFOC_Calculate_main_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     Control_Init(feng);
 }
-
-FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
 
 /**
  * @brief 高优先级环入口，由定时器中断回调调用

@@ -21,7 +21,7 @@ typedef struct
 typedef struct
 {
     float Target_MSpeed; // 期望的机械角速度
-    float Target_MAngle; // 期望的机械角度
+    float Target_MAngle; // 期望的机械角度（真实世界角度）
     float Target_Id;     // 期望的 D 轴电流，单位 A
     float Target_Iq;     // 期望的 Q 轴电流，单位 A
 
@@ -75,6 +75,16 @@ typedef struct
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
     FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
+
+    void (*Func_MotorStart)(void);           // 控制接口->启动电机
+    void (*Func_MotorStop)(void);            // 控制接口->停止电机
+    void (*Func_Set_Ud_In)(float);           // 控制接口->设置 D 轴电压
+    void (*Func_Set_Uq_In)(float);           // 控制接口->设置 Q 轴电压
+    void (*Func_Set_Target_Id)(float);       // 控制接口->设置目标 D 轴电流
+    void (*Func_Set_Target_Iq)(float);       // 控制接口->设置目标 Q 轴电流
+    void (*Func_Set_Target_MSpeed)(float);   // 控制接口->设置目标机械角速度
+    void (*Func_Set_Target_MAngle)(float);   // 控制接口->设置目标机械角度
+    void (*Func_Set_TxData)(uint8_t, float); // 控制接口->设置要打印的数据
 } FengFOC_SYSTEM_Typedef_t;
 
 extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
