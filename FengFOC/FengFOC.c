@@ -163,10 +163,7 @@ static void PWM_Driver_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, floa
     User_PwmDuty_Set(duty_u, duty_v, duty_w);
 }
 
-/**
- * @brief 高优先级计算环，定时器中断里调用（20kHz）
- */
-static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq */
     Encoder_Virtual_Angle(feng);
@@ -181,20 +178,14 @@ static void FengFOC_Calculate_HighPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
                      feng->foc.Ubeta / feng->motor.VBUS);
 }
 
-/**
- * @brief 低优先级计算环，主循环调用
- */
-static void FengFOC_Calculate_LowPriority_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     Status_Switch_Loop(feng);
 
     Status_Task_Running_Loop(feng);
 }
 
-/**
- * @brief 主循环计算环，轮询调用
- */
-static void FengFOC_Calculate_main_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
@@ -213,7 +204,7 @@ static void FengFOC_Calculate_main_Loop(FengFOC_SYSTEM_Typedef_t *feng)
  */
 void FengFOC_HighPriority_Loop(void)
 {
-    FengFOC_Calculate_HighPriority_Loop(&Feng);
+    FengFOC_CalculateManage_Loop(&Feng);
 }
 
 /**
@@ -221,7 +212,7 @@ void FengFOC_HighPriority_Loop(void)
  */
 void FengFOC_LowPriority_Loop(void)
 {
-    FengFOC_Calculate_LowPriority_Loop(&Feng);
+    FengFOC_StatusManage_Loop(&Feng);
 }
 
 /**
@@ -239,7 +230,7 @@ void FengFOC_Main_Loop(void)
     }
 
     /* 2.接收到开启电机才初始化的函数 */
-    FengFOC_Calculate_main_Loop(&Feng);
+    FengFOC_InitManage_Loop(&Feng);
 
     /* 3.正常运行时串口打印数据 */
     if (theta_get_flag)
