@@ -20,6 +20,23 @@ typedef struct
 
 typedef struct
 {
+    float Real_Id;
+    float Real_Iq;
+
+    float Real_Ia;
+    float Real_Ib;
+    float Real_Ic;
+
+    float Real_Ialpha;
+    float Real_Ibeta;
+
+    float Final_Gain;
+    int32_t Current_offset0;
+    int32_t Current_offset1;
+} MOTOR_CURRENT_Typedef_t;
+
+typedef struct
+{
     float Target_MSpeed; // 期望的机械角速度
     float Target_MAngle; // 期望的机械角度（真实世界角度）
     float Target_Id;     // 期望的 D 轴电流，单位 A
@@ -71,7 +88,8 @@ typedef struct
 {
     uint8_t status; // 存储电机运行状态
 
-    MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数与状态
+    MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数
+    MOTOR_CURRENT_Typedef_t current; // 电流的参数
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
     FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
