@@ -67,6 +67,15 @@ static void Function_Set_TxData(uint8_t Channel, float Data)
     Feng.print.fdata[Channel] = Data;
 }
 
+static void Transfer_LTD_Loop(LTD_STRUCT *ltd,
+                              float *output,
+                              float input)
+{
+    ltd->go.Input = input;
+    LTD_Loop(ltd);
+    *output = ltd->go.Output;
+}
+
 static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 }
@@ -76,10 +85,16 @@ static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     MotorStatus_Loop(&feng->status);
 }
 
-static void ControlParameter_Init(FengFOC_SYSTEM_Typedef_t *feng)
+static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     User_MotorPwm_Init();
     User_MotorParameter_Init(feng);
+    User_Parameter_Init(feng);
+
+    #if IS_LTD_MODE
+    feng->transfer.LTD.T = PMSM_RUN_T;
+    LTD_Init(&feng->transfer.LTD);
+    #endif
 }
 
 static void Current_offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
@@ -109,9 +124,8 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-#if 0
-    /* 虚拟速度跟随目标值 */
-    feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed;
+#if CONFIG_MOTOR_RUN_MODE == MOTOR_RUN_MODE_VF_OPENLOOP // 无 LTD
+    // feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed; // 虚拟速度跟随目标值
 
     /* VF 开环控制：U/F=K -> U=Uo+K*F，自行设定目标电压 Uq 和目标机械速度来计算并驱动电机 */
     feng->foc.Uq_in = feng->foc.Target_Vf_Uq *                                      // 目标电压 Uq
@@ -119,19 +133,13 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
                        ((2.0f / 3.0f) / 200.0f) *                                   // 压频比 K：满压基准电角速度 200 rad/s
                            (feng->encoder.Real_MSpeed * (float)feng->motor.Poles)); // 真实机械角速度 × 极对数（电角速度）
 
-    /* 满压限幅：速度超过满压基准后电压恒定，防止过调制 */
-    if (feng->foc.Uq_in > feng->foc.Target_Vf_Uq)
-    {
-        feng->foc.Uq_in = feng->foc.Target_Vf_Uq;
-    }
+    Transfer_LTD_Loop(&feng->transfer.LTD,
+                      &feng->foc.Speed_in,
+                      feng->foc.Target_MSpeed);
+    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
 
-    /* 物理限幅：电压不超过调制线性区上限（0.577×VBUS），参数给超也压住 */
-    if (feng->foc.Uq_in > 0.577f * feng->motor.VBUS)
-    {
-        feng->foc.Uq_in = 0.577f * feng->motor.VBUS;
-    }
-
-    /* 梯形积分：机械角速度在一个控制周期 20kHz内的增量累加
+    /* 通过对机械角速度的积分，得到机械角度
+    梯形积分：机械角速度在一个控制周期 20kHz内的增量累加
    （本拍与上拍速度取平均）-> 机械角度，结果归一化到 [0,2π) */
     static float last_Real_MSpeed = 0.0f;
     Value_Rad_Integral(feng->encoder.Real_MSpeed,
@@ -143,38 +151,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     /* 机械量转电角度量 */
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
-#elif 1 // 测试
-    /* 1.实测机械角：去零点偏置、按编码器方向校正 */
-    float mech = (User_Encoder_rad_Read() - feng->encoder.Real_Offset) *
-                 (float)feng->motor.Encoder_Dir;
-
-    /* 2.机械角 -> 电角度（Park/逆Park 的角度源，替换原积分） */
-    feng->encoder.Real_MAngle = Value_Normalize(mech);
-    feng->encoder.Real_EAngle = Value_Normalize(mech * (float)feng->motor.Poles);
-
-    /* 3.V/F 电压计算：与原函数完全一致，保留 */
-    feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed;
-    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *
-                      (1.0f / 3.0f + ((2.0f / 3.0f) / 200.0f) *
-                                         (feng->encoder.Real_MSpeed * (float)feng->motor.Poles));
-    if (feng->foc.Uq_in > feng->foc.Target_Vf_Uq)
-        feng->foc.Uq_in = feng->foc.Target_Vf_Uq;
-    if (feng->foc.Uq_in > 0.577f * feng->motor.VBUS)
-        feng->foc.Uq_in = 0.577f * feng->motor.VBUS;
-
-    feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * (float)feng->motor.Poles;
-#else
-    float rad = User_Encoder_rad_Read();
-
-    /* 获取电机角度相关数值 */
-    feng->encoder.Real_MSpeed = feng->transfer.LPF_encoder.filter.Output;
-    ;
-    feng->encoder.Real_MAngle = feng->transfer.PLL_encoder.go.OutRe;
-    ;
-    feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
-    feng->encoder.Real_EAngle = Value_Normalize(
-        feng->encoder.Real_MAngle *
-        feng->motor.Poles);
+#elif CONFIG_MOTOR_RUN_MODE == MOTOR_RUN_MODE_IF_OPENLOOP
 #endif
 }
 
@@ -303,7 +280,7 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
-        ControlParameter_Init(feng);
+        Transfer_Init(feng);
         Current_offset_Init(feng);
 
         feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态

@@ -13,10 +13,14 @@ extern ADC_HandleTypeDef hadc1, hadc2;
 extern volatile uint16_t adc1_raw_value[3];
 extern volatile uint16_t adc2_raw_value;
 
-/**
- * @brief 电机上电初始化，填写结构体控制参数与电机硬件参数
- * @param user 系统结构体指针
- */
+static inline void User_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
+{
+    // 最速控制结构体
+#if IS_LTD_MODE
+    user->transfer.LTD.r = 0.3f; // LTD最速控制->跟踪因子2rad/s合适
+#endif
+}
+
 static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_MSpeed = 10.0f;

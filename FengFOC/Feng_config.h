@@ -4,11 +4,10 @@
 #include "Feng_math.h"
 #include "UserData_Config.h"
 
-#define CONFIG_PWM_MOD USER_PWM_MOD
-
-#define CONFIG_SPWM_INJECT_MOD USER_SPWM_INJECT_MOD
-
-#define CONFIG_TX_CH_COUNT USER_TX_CH_COUNT
+#define CONFIG_MOTOR_RUN_MODE Switch_Motor_Run_Mode             // 选择电机运行模式
+#define CONFIG_PWM_MOD Switch_Motor_PWM_MOD           // 选择 PWM 调制方式
+#define CONFIG_SPWM_INJECT_MOD Switch_SPWM_INJECT_MOD // 选择 SPWM 注入调制方式
+#define CONFIG_TX_CH_COUNT Define_TX_CH_COUNT         // 设置发送通道数量
 
 #define PMSM_RUN_T TIM_T
 

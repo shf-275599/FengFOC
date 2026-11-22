@@ -2,33 +2,42 @@
 #define __USERDATA_CONFIG_H__
 
 /**
+ * @description: 宏定义决定“电机运行模式”
+ * @reminder: 0->MODE_VF_OPENLOOP       VF压频比开环        (开环强拖)
+ * @reminder: 1->MODE_IF_OPENLOOP       IF流频比开环        (开环强拖)
+ * @return {*}
+ */
+#define Switch_Motor_Run_Mode 1U
+
+/**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
  * @reminder: 0->使用带“三次谐波注入”优化后的 SPWM 脉宽调制技术
  * @reminder: 1->使用七段式的 SVPWM 空间矢量合成的电机控制技术
  * @return {*}
  */
-#define USER_PWM_MOD 1U
+#define Switch_Motor_PWM_MOD 1U
 
 /**
  * @description: 宏定义 0-1 决定“SPWM 的零序注入模式”
  * @reminder: 0->不进行零序注入
- * @reminder: 1->使用 min-max 零序注入
- * @reminder: 2->使用三次谐波注入
+ * @reminder: 1->min-max 零序注入
+ * @reminder: 2->三次谐波注入
  * @return {*}
  */
-#define USER_SPWM_INJECT_MOD 2U
+#define Switch_SPWM_INJECT_MOD 2U
 
 /**
  * @description: 宏定义决定“打印通道数”
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define USER_TX_CH_COUNT 21U
+#define Define_TX_CH_COUNT 21U
 
 /**
  * @description: 宏定义决定“定时器中断频率周期”
+ * @reminder: TIM_T->定时器中断周期，单位 s（最大频率的控制周期）
  * @return {*}
  */
-#define TIM_T 5e-5 // 最大频率的控制周期
+#define TIM_T 5e-5
 
 #endif

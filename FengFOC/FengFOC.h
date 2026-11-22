@@ -7,6 +7,21 @@
 #include "Feng_spwm.h"
 #include "Feng_svpwm.h"
 #include "Feng_print.h"
+#include "Feng_LTD.h"
+
+#define MOTOR_RUN_MODE_VF_OPENLOOP 0x01 // VF 压频比开环
+#define MOTOR_RUN_MODE_IF_OPENLOOP 0x02 // IF流频比开环
+
+#define IS_LTD_MODE (CONFIG_MOTOR_RUN_MODE == MOTOR_RUN_MODE_VF_OPENLOOP)
+
+typedef struct
+{
+// 最速控制结构体
+#if IS_LTD_MODE
+    LTD_STRUCT LTD; // (最速控制)LTD仿制效果，输入速度不突变
+#endif              // IS_LTD_MODE
+
+} MOTOR_TRANSFER_Typedef_t;
 
 typedef struct
 {
@@ -88,11 +103,12 @@ typedef struct
 {
     uint8_t status; // 存储电机运行状态
 
-    MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数
-    MOTOR_CURRENT_Typedef_t current; // 电流的参数
-    MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
-    MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
-    FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
+    MOTOR_TRANSFER_Typedef_t transfer; // 传输参数
+    MOTOR_ENCODER_Typedef_t encoder;   // 编码器的参数
+    MOTOR_CURRENT_Typedef_t current;   // 电流的参数
+    MOTOR_FOC_Typedef_t foc;           // FOC 控制的参数与状态
+    MOTOR_QUANTIZE_Typedef_t motor;    // 电机与硬件量化参数
+    FengFOC_PRINT_Typedef_t print;     // JustFloat 打印帧
 
     void (*Func_MotorStart)(void);           // 控制接口->启动电机
     void (*Func_MotorStop)(void);            // 控制接口->停止电机
