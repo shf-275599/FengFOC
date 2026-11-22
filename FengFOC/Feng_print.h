@@ -15,7 +15,7 @@ typedef struct
     uint8_t tail[4];       // 帧尾 {0x00,0x00,0x80,0x7f}（+NaN 位模式）
 } FengFOC_PRINT_Typedef_t;
 
-void FengFOC_Print_Init(FengFOC_PRINT_Typedef_t *print);
-void FengFOC_Print_Loop(FengFOC_PRINT_Typedef_t *print);
+void Print_Tx_Init(FengFOC_PRINT_Typedef_t *print);
+void Print_Tx_Loop(FengFOC_PRINT_Typedef_t *print);
 
 #endif

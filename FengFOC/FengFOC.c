@@ -257,6 +257,13 @@ static void Encoder_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
     Encoder_Virtual_Angle(feng);
 }
 
+static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng){
+    #if CONFIG_PRINTF_DEBUG
+    // 发送数据到上位机
+    Print_Tx_Loop(&feng->print);
+    #endif // CONFIG_PRINTF_DEBUG
+}
+
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status >= MOTOR_STATUS_INITIALIZING) // 初始化中状态
@@ -350,7 +357,7 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        FengFOC_Print_Init(&Feng.print);
+        Print_Tx_Init(&Feng.print);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;
@@ -360,5 +367,5 @@ void FengFOC_Main_Loop(void)
     FengFOC_InitManage_Loop(&Feng);
 
     /* 正常运行时串口打印数据 */
-    FengFOC_Print_Loop(&Feng.print);
+    Printf_Normal_Loop(&Feng);
 }
