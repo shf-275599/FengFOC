@@ -4,6 +4,7 @@
 /**
  * @description: 宏定义决定“电机运行模式”
  * @reminder: 0->MOTOR_RUN_MODE_VF_OPENLOOP  VF压频比开环     (开环强拖)
+ * @reminder: 1->MOTOR_RUN_MODE_IF_OPENLOOP  IF流频比开环     (开环强拖)
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */

@@ -9,8 +9,8 @@
 #include "Feng_print.h"
 #include "Feng_LTD.h"
 
-#define MOTOR_RUN_MODE_VF_OPENLOOP 0x01 // VF 压频比开环
-#define MOTOR_RUN_MODE_IF_OPENLOOP 0x02 // IF流频比开环
+#define MOTOR_RUN_MODE_VF_OPENLOOP 0x00 // VF 压频比开环
+#define MOTOR_RUN_MODE_IF_OPENLOOP 0x01 // IF流频比开环
 
 #define IS_LTD_MODE (CONFIG_MOTOR_RUN_MODE == MOTOR_RUN_MODE_VF_OPENLOOP)
 

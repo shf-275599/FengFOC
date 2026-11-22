@@ -117,7 +117,7 @@ static inline void User_Peripheral_Init(void)
     HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED); // ADC2 校准
 
     HAL_ADCEx_InjectedStart_IT(&hadc1);                         // ADC1 注入组启动中断
-    HAL_ADC_Start_DMA(&hadc2, (uint32_t *)&adc2_raw_value, 1U); // ADC2 DMA 启动中断
+    HAL_ADC_Start_DMA(&hadc2, (uint32_t *)&adc2_raw_value, 1U); // ADC2 DMA 启动
 
     HAL_TIM_Base_Start_IT(&htim1); // 启动定时器 1 中断
     HAL_TIM_Base_Start_IT(&htim2); // 启动定时器 2 中断
@@ -152,7 +152,13 @@ static inline void User_MotorPwm_Stop(void)
     HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
 }
 
-static inline int32_t User_ADC_Read(uint8_t ADC_Channel)
+static inline float User_Vbus_Data_Get(void)
+{
+    /* 母线电压实测：PC5 分压 16:1 × 3.3V / 4096，夹 6V 下限防归一化除零/欠压调制比爆炸 */
+    return (float)adc2_raw_value * (16.0f * 3.3f / 4096.0f);
+}
+
+static inline int32_t User_PhaseCurrent_Data_Get(uint8_t ADC_Channel)
 {
     /**
      * @note 由于基尔霍夫电流定律：Ia + Ib + Ic ≡ 0

@@ -45,9 +45,7 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[17] = Feng.current.Real_Ia;
     Feng.print.fdata[18] = Feng.current.Real_Ib;
     Feng.print.fdata[19] = Feng.current.Real_Ic;
-    /* 母线电压实测：PC5 分压 16:1 × 3.3V / 4096，夹 6V 下限防归一化除零/欠压调制比爆炸 */
-    float vbus = (float)adc2_raw_value * (16.0f * 3.3f / 4096.0f);
-    Feng.foc.Real_Vbus = (vbus < 6.0f) ? 6.0f : vbus;
+
     Feng.print.fdata[20] = Feng.foc.Real_Vbus; // 实时母线电压，V
 }
 

@@ -113,8 +113,8 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->current.Current_offset1 = 0;
     for (uint8_t i = 0; i < 24; i++)
     {
-        feng->current.Current_offset0 += User_ADC_Read(0);
-        feng->current.Current_offset1 += User_ADC_Read(1);
+        feng->current.Current_offset0 += User_PhaseCurrent_Data_Get(0);
+        feng->current.Current_offset1 += User_PhaseCurrent_Data_Get(1);
         User_Delay(1);
     }
     feng->current.Current_offset0 = feng->current.Current_offset0 / 24.0f;
@@ -248,9 +248,9 @@ static void PWM_Driver_MOTOR(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, floa
 
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    float I1 = (User_ADC_Read(0) - feng->current.Current_offset0) *
+    float I1 = (User_PhaseCurrent_Data_Get(0) - feng->current.Current_offset0) *
                feng->current.Final_Gain * feng->motor.Current_Dir0;
-    float I2 = (User_ADC_Read(1) - feng->current.Current_offset1) *
+    float I2 = (User_PhaseCurrent_Data_Get(1) - feng->current.Current_offset1) *
                feng->current.Final_Gain * feng->motor.Current_Dir1;
     float I3 = -(I1 + I2);
     if (feng->motor.Current_Num == 0)
@@ -301,6 +301,24 @@ static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 #endif // CONFIG_PRINTF_DEBUG
 }
 
+static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 更新母线电压数值*/
+    if (User_Vbus_Data_Get() != Value_N_INF)
+    {
+        feng->foc.Real_Vbus = User_Vbus_Data_Get();
+    }
+    else
+    {
+        feng->foc.Real_Vbus = feng->motor.VBUS;
+    }
+
+    // /* 更新驱动器温度数值 */
+    // if (User_Temperature_DataGet() != Value_N_INF){
+    //     feng->foc.Real_Temp = User_Temperature_DataGet();
+    // }
+}
+
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status >= MOTOR_STATUS_INITIALIZING) // 初始化中状态
@@ -335,6 +353,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    Vbus_and_Temp_Data_Get(feng);
+
     Status_Switch(feng);
 
     ErrStatus_Handle(feng);
