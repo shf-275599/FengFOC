@@ -282,11 +282,10 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
         InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                     &feng->foc.Ualpha, &feng->foc.Ubeta);
+        /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
+        PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
+                         feng->foc.Ubeta / feng->motor.VBUS);
     }
-
-    /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-    PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
-                     feng->foc.Ubeta / feng->motor.VBUS);
 }
 
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
