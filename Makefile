@@ -44,6 +44,7 @@ FengFOC/Feng_print.c \
 FengFOC/Feng_spwm.c \
 FengFOC/Feng_svpwm.c \
 FengFOC/Feng_MotorStatus.c \
+FengFOC/Feng_LTD.c \
 Common/Src/mylog.c \
 Core/Src/main.c \
 Core/Src/gpio.c \
