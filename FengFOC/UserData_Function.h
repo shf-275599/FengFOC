@@ -13,7 +13,7 @@ extern ADC_HandleTypeDef hadc1, hadc2;
 extern volatile uint16_t adc1_raw_value[3];
 extern volatile uint16_t adc2_raw_value;
 
-static inline void User_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
+static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     // 最速控制结构体
 #if IS_LTD_MODE
