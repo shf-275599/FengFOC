@@ -28,6 +28,11 @@ FengFOC_SYSTEM_Typedef_t Feng = {
 volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
 
+static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng);
+static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
+    Encoder_Virtual_Angle // MOTOR_RUN_MODE_VF_OPENLOOP = 0
+};
+
 static void Function_MotorStart(void)
 {
     Feng.status = MOTOR_STATUS_START;
@@ -287,11 +292,6 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
          &Iq_Raw);
 }
 
-static void Encoder_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
-{
-    Encoder_Virtual_Angle(feng);
-}
-
 static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 #if CONFIG_PRINTF_DEBUG
@@ -306,8 +306,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     {
         /* 电机相线和各轴电流计算 */
         Current_Calculate(feng);
-        /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq */
-        Encoder_Virtual_Angle(feng);
+        /* 电机角度和角速度计算，并相位补偿 */
+        Encoder_Calculate[MOTOR_RUN_MODE_VF_OPENLOOP](feng);
         /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
         FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
     }
