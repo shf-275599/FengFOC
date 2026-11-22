@@ -39,7 +39,7 @@ static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Dc = 0.0f;
     user->foc.sine = 0.0f;
     user->foc.cosine = 0.0f;
-    user->foc.Real_Vbus = 0.0f;
+    user->foc.Real_Vbus = 12.0f; // (float)母线电压标称初值：强拖标定早于首次实测更新，防归一化除零；之后被 1ms 实测覆盖
     user->foc.Real_Temp = 0.0f;
 
     /* motor 电机与硬件量化参数 */
@@ -136,6 +136,20 @@ static inline void User_MotorPwm_Init(void)
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 0);
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0);
     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 0);
+}
+
+/**
+ * @brief 关闭三相 PWM 输出（封波），与 User_MotorPwm_Init 对称
+ * @note  供电机停止/故障路径调用：高级定时器 MOE 清零后，CCR 保持原值也不会输出到引脚
+ */
+static inline void User_MotorPwm_Stop(void)
+{
+    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
+    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
+    HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
+    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_1);
+    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_2);
+    HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
 }
 
 static inline int32_t User_ADC_Read(uint8_t ADC_Channel)

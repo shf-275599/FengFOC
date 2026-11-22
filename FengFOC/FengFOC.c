@@ -40,6 +40,7 @@ static void Function_MotorStart(void)
 
 static void Function_MotorStop(void)
 {
+    User_MotorPwm_Stop(); // 封波：关闭六路 PWM 输出，防止回 STANDBY 后保持最后占空比通电
     Feng.status = MOTOR_STATUS_STANDBY;
 }
 
@@ -325,9 +326,10 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
         InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                     &feng->foc.Ualpha, &feng->foc.Ubeta);
-        /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
-        PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
-                         feng->foc.Ubeta / feng->motor.VBUS);
+        /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1）
+           归一化基准用实测母线电压 Real_Vbus（1ms 更新，采集处已钳 6V 下限防除零） */
+        PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->foc.Real_Vbus,
+                         feng->foc.Ubeta / feng->foc.Real_Vbus);
     }
 }
 
@@ -378,7 +380,7 @@ void FengFOC_HighPriority_Loop(void)
 }
 
 /**
- * @brief 低优先级环入口，由主循环调用
+ * @brief 低优先级环入口，由 TIM2 中断回调调用（见 app_callback.c），主循环不调用
  */
 void FengFOC_LowPriority_Loop(void)
 {
