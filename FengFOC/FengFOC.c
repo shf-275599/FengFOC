@@ -78,9 +78,13 @@ static void Transfer_LTD_Loop(LTD_STRUCT *ltd,
 
 static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    if (Feng.status < MOTOR_STATUS_IDLE)
+    {
+        return;
+    }
 }
 
-static void Status_Task_Running_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void Status_Task_Run_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     MotorStatus_Loop(&feng->status);
 }
@@ -91,10 +95,10 @@ static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
     User_MotorParameter_Init(feng);
     User_Parameter_Init(feng);
 
-    #if IS_LTD_MODE
+#if IS_LTD_MODE
     feng->transfer.LTD.T = PMSM_RUN_T;
     LTD_Init(&feng->transfer.LTD);
-    #endif
+#endif
 }
 
 static void Current_offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
@@ -255,15 +259,31 @@ static void Encoder_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Current_Calculate(feng);
-    /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq */
-    Encoder_Virtual_Angle(feng);
+    if (feng->status >= MOTOR_STATUS_INITIALIZING) // 初始化中状态
+    {
+        /* 计算电流 */
+        Current_Calculate(feng);
+        /* V/F 开环控制：根据目标机械角速度计算目标电压 Uq */
+        Encoder_Virtual_Angle(feng);
+        /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
+        FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
+    }
 
-    /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
-    FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
-    /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
-    InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
-                &feng->foc.Ualpha, &feng->foc.Ubeta);
+    if ((feng->status == MOTOR_STATUS_START) ||
+        (feng->status == MOTOR_STATUS_INITIALIZING))
+    {
+        // 电机零位钳制
+        feng->foc.sine = 0.0f;
+        feng->foc.cosine = 1.0f;
+    }
+
+    if (feng->status >= MOTOR_STATUS_START)
+    {
+        /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
+        InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
+                    &feng->foc.Ualpha, &feng->foc.Ubeta);
+    }
+
     /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
     PWM_Driver_MOTOR(feng, feng->foc.Ualpha / feng->motor.VBUS,
                      feng->foc.Ubeta / feng->motor.VBUS);
@@ -273,7 +293,7 @@ static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
     Status_Switch_Loop(feng);
 
-    Status_Task_Running_Loop(feng);
+    Status_Task_Run_Loop(feng);
 }
 
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
@@ -296,7 +316,10 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
  */
 void FengFOC_HighPriority_Loop(void)
 {
-    FengFOC_CalculateManage_Loop(&Feng);
+    if (Feng.status < MOTOR_STATUS_ENCODER_ERROR)
+    {
+        FengFOC_CalculateManage_Loop(&Feng);
+    }
 }
 
 /**
