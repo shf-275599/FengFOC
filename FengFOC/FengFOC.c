@@ -76,7 +76,7 @@ static void Transfer_LTD_Loop(LTD_STRUCT *ltd,
     *output = ltd->go.Output;
 }
 
-static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (Feng.status < MOTOR_STATUS_IDLE)
     {
@@ -84,7 +84,7 @@ static void Status_Switch_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     }
 }
 
-static void Status_Task_Run_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void ErrStatus_Handle(FengFOC_SYSTEM_Typedef_t *feng)
 {
     MotorStatus_Loop(&feng->status);
 }
@@ -290,9 +290,9 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Status_Switch_Loop(feng);
+    Status_Switch(feng);
 
-    Status_Task_Run_Loop(feng);
+    ErrStatus_Handle(feng);
 }
 
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
@@ -302,10 +302,22 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         Transfer_Init(feng);
         Current_offset_Init(feng);
 
+        /** MOTOR_STATUS_INITIALIZING，部分权限开启 */
+        // (SVPWM/SPWM使能，电流计算使能，编码器运算使能)
+        // (此时，用户无电机控制权)
         feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态
 
+        /* MOTOR_STATUS_CALIBRATING，所有权限开启 */
+        // (SVPWM/SPWM使能，电流计算使能)
+        // (编码器运算使能)
+        // (电机零位钳制关闭)
+        // (此时，用户无电机控制权)
         feng->status = MOTOR_STATUS_CALIBRATING; // 校准中状态
 
+        /* MOTOR_STATUS_IDLE，所有权限开启 */
+        // (SVPWM/SPWM使能，电流计算使能)
+        // (编码器运算使能，控制器使能)
+        // (此时，用户交接...拿到电机控制权)
         feng->status = MOTOR_STATUS_IDLE; // 空闲状态
     }
 }
