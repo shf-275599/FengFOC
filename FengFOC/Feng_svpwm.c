@@ -133,8 +133,8 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
 
     /* ========== 步骤五：七段式状态切换的时间 ==========
      * Tcm1 = (Ts - T1 - T2) / 4
-     * Tcm2 = Tcm1 + T2 / 2
-     * Tcm3 = Tcm2 + T1 / 2
+     * Tcm2 = Tcm1 + T1 / 2
+     * Tcm3 = Tcm2 + T2 / 2
      */
     float Tcm1 = (Ts - T1 - T2) * 0.25f;
     float Tcm2 = Tcm1 + T1 * 0.5f;

@@ -17,7 +17,7 @@ void Print_Tx_Init(FengFOC_PRINT_Typedef_t *print)
 
 /**
  * @brief  JustFloat 帧发送，主循环轮询调用
- * @note   每 1ms 发送一帧（48 字节 @2Mbps 阻塞约 240us）
+ * @note   每 1ms 发送一帧（CH_COUNT 通道 ×4B + 4B 帧尾 = 88 字节 @2Mbps 阻塞约 440us）
  */
 void Print_Tx_Loop(FengFOC_PRINT_Typedef_t *print)
 {
@@ -32,6 +32,6 @@ void Print_Tx_Loop(FengFOC_PRINT_Typedef_t *print)
 
     /* 采集打印数据，填充帧的各通道 */
     User_Usart_Tx();
-    /* 整帧发送：11 通道 float + 4 字节帧尾 */
+    /* 整帧发送：CH_COUNT 通道 float + 4 字节帧尾 */
     User_CommInterfaceSet((uint8_t *)print, sizeof(FengFOC_PRINT_Typedef_t));
 }
