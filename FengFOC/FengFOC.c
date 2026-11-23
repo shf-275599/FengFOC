@@ -28,6 +28,8 @@ FengFOC_SYSTEM_Typedef_t Feng = {
 volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
 
+static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
+
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
@@ -38,6 +40,15 @@ static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Encoder_Sensor_Angle,  // MOTOR_MODE_VelCur_DOUBLE = 4
     Encoder_Sensor_Angle   // MOTOR_MODE_PosVelCur_THREE = 5
 };
+
+static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
+    Transfer_Null,          // MOTOR_MODE_VF_OPENLOOP    = 0
+    Control_Current_SINGLE, // MOTOR_MODE_IF_OPENLOOP    = 1
+    Transfer_Null,          // MOTOR_MODE_Voltag_OPEN    = 2
+    // Control_Current_SINGLE,  // MOTOR_MODE_Current_SINGLE = 3
+    // Control_VelCur_DOUBLE,   // MOTOR_MODE_VelCur_DOUBLE  = 4
+    // Control_PosVelCur_THREE, // MOTOR_MODE_PosVelCur_THREE= 5
+}
 
 static void Function_MotorStart(void)
 {
@@ -79,13 +90,16 @@ static void Function_Set_TxData(uint8_t Channel, float Data)
     Feng.print.fdata[Channel] = Data;
 }
 
-static void Transfer_LTD_Loop(LTD_STRUCT *ltd,
-                              float *output,
-                              float input)
+static void Transfer_LTD_Loop(LTD_STRUCT *ltd, float *output, float input)
 {
     ltd->go.Input = input;
     LTD_Loop(ltd);
     *output = ltd->go.Output;
+}
+
+static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    // 空函数，不执行具体数据
 }
 
 static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng)
@@ -222,6 +236,10 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
 #elif CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP
 #endif
+}
+
+static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
+{
 }
 
 static void Transfer_LPF_Loop(LPF_STRUCT *lpf, float input)
@@ -441,7 +459,8 @@ static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    if (feng->status >= MOTOR_STATUS_INITIALIZING) // 初始化中状态
+    /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
+    if (feng->status >= MOTOR_STATUS_INITIALIZING)
     {
         /* 电机相线和各轴电流计算 */
         Current_Calculate(feng);
@@ -451,6 +470,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
     }
 
+    /* 电机零位钳制 */
     if ((feng->status == MOTOR_STATUS_START) ||
         (feng->status == MOTOR_STATUS_INITIALIZING))
     {
@@ -459,13 +479,21 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         feng->foc.cosine = 1.0f;
     }
 
+    /* (SVPWM/SPWM使能，电流计算使能)
+     * (编码器运算使能，控制器使能) */
+    if (feng->status >= MOTOR_STATUS_IDLE)
+    {
+        Control_Calculate(feng);
+    }
+
+    /* (SVPWM/SPWM使能) */
     if (feng->status >= MOTOR_STATUS_START)
     {
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
         InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                     &feng->foc.Ualpha, &feng->foc.Ubeta);
         /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1）
-           归一化基准用实测母线电压 Real_Vbus（1ms 更新，采集处已钳 6V 下限防除零） */
+         * 归一化基准用实测母线电压 Real_Vbus */
         Pwm_Driver(feng, feng->foc.Ualpha / feng->foc.Real_Vbus,
                    feng->foc.Ubeta / feng->foc.Real_Vbus);
     }
