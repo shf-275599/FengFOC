@@ -15,7 +15,16 @@ extern volatile uint16_t adc2_raw_value;
 
 static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
-    // 最速控制结构体
+    /* 滤波器参数 */
+    user->transfer.LPF_D.Wc = 31415.96f;     // 电机D轴电流滤波->截止频率
+    user->transfer.LPF_Q.Wc = 31415.96f;     // 电机Q轴电流滤波->截止频率
+    user->transfer.LPF_encoder.Wc = 2000.0f; // 速度信号滤波->截止频率
+
+    /* 锁相环参数 */
+    user->transfer.PLL_encoder.Kp = 848.528f;  // 锁相环->比例项增益
+    user->transfer.PLL_encoder.Ki = 360000.0f; // 锁相环->积分项增益
+
+    /* 最速控制 参数 */
 #if IS_LTD_MODE
     user->transfer.LTD.r = 0.3f; // LTD最速控制->跟踪因子2rad/s合适
 #endif
@@ -182,7 +191,7 @@ static inline int32_t User_PhaseCurrent_Data_Get(uint8_t ADC_Channel)
     return adc_value;
 }
 
-static inline float User_Encoder_rad_Read(void)
+static inline float User_Encoder_radData_Get(void)
 {
     float encoder_angle = 0.0f;
     encoder_angle = MT6701_GetAngle();

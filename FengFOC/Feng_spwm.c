@@ -15,9 +15,9 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
     /* 克拉克逆变换，将 alpha-beta 坐标系转换为三相电压坐标系 */
     InverseClark(u_alpha, u_beta, d_a, d_b, d_c);
 
-#if CONFIG_SPWM_INJECT_MOD == 0   // 零序注入总开关：1=开启注入，0=关闭（纯 SPWM）
+#if CONFIG_SPWM_INJECT_MODE == SPWM_NO_INJECT // 零序注入总开关：1=开启注入，0=关闭（纯 SPWM）
 
-#elif CONFIG_SPWM_INJECT_MOD == 1 // 注入方式：1=min-max 注入（等效 SVPWM），0=三次谐波注入
+#elif CONFIG_SPWM_INJECT_MODE == SPWM_ZERO_INJECT            // 注入方式：1=min-max 注入（等效 SVPWM），0=三次谐波注入
     float vmax, vmin, vz;
     /* min-max 注入（等效 SVPWM）：零序分量把三相包络中点拉回 0 */
     vmax = (*d_a > *d_b) ? ((*d_a > *d_c) ? *d_a : *d_c)
@@ -30,7 +30,7 @@ void FengFOC_SPWM(float u_alpha, float u_beta,
     *d_a += vz;
     *d_b += vz;
     *d_c += vz;
-#elif CONFIG_SPWM_INJECT_MOD == 2 // 三次谐波零序注入
+#elif CONFIG_SPWM_INJECT_MODE == SPWM_TRIPLE_HARMONIC_INJECT // 三次谐波零序注入
     float mag2, uz;
     /* 三次谐波零序，多项式展开免 atan2/cosf：uz = -α(α²-3β²)/(6(α²+β²)) */
     mag2 = u_alpha * u_alpha + u_beta * u_beta;

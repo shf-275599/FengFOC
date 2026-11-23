@@ -8,17 +8,40 @@
 #include "Feng_svpwm.h"
 #include "Feng_print.h"
 #include "Feng_LTD.h"
+#include "Feng_PLL.h"
+#include "Feng_Filter.h"
 
-#define MOTOR_RUN_MODE_VF_OPENLOOP 0x00 // VF 压频比开环
-#define MOTOR_RUN_MODE_IF_OPENLOOP 0x01 // IF流频比开环
+#define PWM_MODE_SPWM 0x00  // SPWM 调制
+#define PWM_MODE_SVPWM 0x01 // SVPWM 调制
 
-#define IS_LTD_MODE (CONFIG_MOTOR_RUN_MODE == MOTOR_RUN_MODE_VF_OPENLOOP)
+// ╔═════════════════════════════════════════════════════════╗
+// ║                       开环控制模式                       ║
+// ╚═════════════════════════════════════════════════════════╝
+#define MOTOR_MODE_VF_OPENLOOP 0x00 // VF 压频比开环
+#define MOTOR_MODE_IF_OPENLOOP 0x01 // IF流频比开环
+// ╔═════════════════════════════════════════════════════════╗
+// ║                   闭环控制模式（有传感器）                ║
+// ╚═════════════════════════════════════════════════════════╝
+#define MOTOR_MODE_Voltag_OPEN 0x02     // 电压开环
+#define MOTOR_MODE_Current_SINGLE 0x03  // 电流单闭环
+#define MOTOR_MODE_VelCur_DOUBLE 0x04   // 速度-电流串级闭环
+#define MOTOR_MODE_PosVelCur_THREE 0x05 // 位置-速度-电流三环
+
+#define IS_LTD_MODE (CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP)
 
 typedef struct
 {
-// 最速控制结构体
+
+    /* 滤波器参数 */
+    LPF_STRUCT LPF_D;       // (电流数据)电机 D 轴滤波
+    LPF_STRUCT LPF_Q;       // (电流数据)电机 Q 轴滤波
+    LPF_STRUCT LPF_encoder; // (速度数据)速度信号滤波
+
+    /* 锁相环参数 */
+    PLL_STRUCT PLL_encoder; // (PLL 锁相环)角度跟踪锁相环
+
 #if IS_LTD_MODE
-    LTD_STRUCT LTD; // (最速控制)LTD仿制效果，输入速度不突变
+    LTD_STRUCT LTD; // (最速控制)LTD 仿制效果，输入速度不突变
 #endif              // IS_LTD_MODE
 
 } MOTOR_TRANSFER_Typedef_t;
