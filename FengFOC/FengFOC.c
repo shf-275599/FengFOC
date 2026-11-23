@@ -260,8 +260,17 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     Transfer_LTD_Loop(&feng->transfer.LTD,
                       &feng->foc.Speed_in,
                       feng->foc.Target_MSpeed);
-    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
 
+    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
+#elif CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP
+    feng->foc.Target_Iq = feng->foc.Target_IF_Iq;
+
+    Transfer_LTD_Loop(&feng->transfer.LTD,
+                      &feng->foc.Speed_in,
+                      feng->foc.Target_MSpeed);
+
+    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
+#endif
     /* 通过对机械角速度的积分，得到机械角度
     梯形积分：机械角速度在一个控制周期 20kHz内的增量累加
    （本拍与上拍速度取平均）-> 机械角度，结果归一化到 [0,2π) */
@@ -270,13 +279,12 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
                        last_Real_MSpeed,
                        PMSM_RUN_T,
                        &feng->encoder.Real_MAngle);
+
     last_Real_MSpeed = feng->encoder.Real_MSpeed;
 
     /* 机械量转电角度量 */
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
-#elif CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP
-#endif
 }
 
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -522,7 +530,9 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         /* 电机相线和各轴电流计算 */
         Current_Calculate(feng);
         /* 电机角度和角速度计算，并相位补偿 */
-        Encoder_Calculate[2](feng);
+        Encoder_Calculate[Value_Set(CONFIG_MOTOR_MODE,
+                                    MOTOR_MODE_VF_OPENLOOP,
+                                    MOTOR_MODE_PosVelCur_THREE)](feng);
         /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
         FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
     }
@@ -540,7 +550,9 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
      * (编码器运算使能，控制器使能) */
     if (feng->status >= MOTOR_STATUS_IDLE)
     {
-        Control_Calculate[1](feng);
+        Control_Calculate[Value_Set(CONFIG_MOTOR_MODE,
+                                    MOTOR_MODE_VF_OPENLOOP,
+                                    MOTOR_MODE_PosVelCur_THREE)](feng);
     }
 
     /* (SVPWM/SPWM使能) */

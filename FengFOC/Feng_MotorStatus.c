@@ -35,5 +35,5 @@ static void (*const status_handlers[])(void) = {
 
 void MotorStatus_Loop(uint8_t *status)
 {
-    status_handlers[Value_set(*status, MOTOR_STATUS_DISABLED, 0)]();
+    status_handlers[Value_Set(*status, 0, MOTOR_STATUS_DISABLED)]();
 }
