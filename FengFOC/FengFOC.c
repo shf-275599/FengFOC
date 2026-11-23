@@ -41,14 +41,15 @@ static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Encoder_Sensor_Angle   // MOTOR_MODE_PosVelCur_THREE = 5
 };
 
+static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng);
 static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Transfer_Null,          // MOTOR_MODE_VF_OPENLOOP    = 0
     Control_Current_SINGLE, // MOTOR_MODE_IF_OPENLOOP    = 1
-    Transfer_Null,          // MOTOR_MODE_Voltag_OPEN    = 2
+    Transfer_Null           // MOTOR_MODE_Voltag_OPEN    = 2
     // Control_Current_SINGLE,  // MOTOR_MODE_Current_SINGLE = 3
     // Control_VelCur_DOUBLE,   // MOTOR_MODE_VelCur_DOUBLE  = 4
     // Control_PosVelCur_THREE, // MOTOR_MODE_PosVelCur_THREE= 5
-}
+};
 
 static void Function_MotorStart(void)
 {
@@ -483,7 +484,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
      * (编码器运算使能，控制器使能) */
     if (feng->status >= MOTOR_STATUS_IDLE)
     {
-        Control_Calculate(feng);
+        Control_Calculate[1](feng);
     }
 
     /* (SVPWM/SPWM使能) */
