@@ -3,8 +3,8 @@
 #include "UserData_Config.h"
 #include "UserData_Function.h"
 
-static void Function_MotorStart(void);
-static void Function_MotorStop(void);
+static void Function_Motor_Start(void);
+static void Function_Motor_Stop(void);
 static void Function_Set_Ud_In(float Ud_in);
 static void Function_Set_Uq_In(float Uq_in);
 static void Function_Set_Target_Id(float Target_Id);
@@ -32,8 +32,8 @@ static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 
 FengFOC_SYSTEM_Typedef_t Feng = {
-    .Func_MotorStart = Function_MotorStart,
-    .Func_MotorStop = Function_MotorStop,
+    .Func_MotorStart = Function_Motor_Start,
+    .Func_MotorStop = Function_Motor_Stop,
     .Func_Set_Ud_In = Function_Set_Ud_In,
     .Func_Set_Uq_In = Function_Set_Uq_In,
     .Func_Set_Target_Id = Function_Set_Target_Id,
@@ -67,12 +67,12 @@ static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     // Control_PosVelCur_THREE, // MOTOR_MODE_PosVelCur_THREE= 5
 };
 
-static void Function_MotorStart(void)
+static void Function_Motor_Start(void)
 {
     Feng.status = MOTOR_STATUS_START;
 }
 
-static void Function_MotorStop(void)
+static void Function_Motor_Stop(void)
 {
     User_Motor_Pwm_Stop(); // 封波：关闭六路 PWM 输出，防止回 STANDBY 后保持最后占空比通电
     Feng.status = MOTOR_STATUS_STANDBY;
