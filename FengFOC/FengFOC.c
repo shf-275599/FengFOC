@@ -58,7 +58,7 @@ static void Function_MotorStart(void)
 
 static void Function_MotorStop(void)
 {
-    User_MotorPwm_Stop(); // 封波：关闭六路 PWM 输出，防止回 STANDBY 后保持最后占空比通电
+    User_Motor_Pwm_Stop(); // 封波：关闭六路 PWM 输出，防止回 STANDBY 后保持最后占空比通电
     Feng.status = MOTOR_STATUS_STANDBY;
 }
 
@@ -119,7 +119,7 @@ static void ErrStatus_Handle(FengFOC_SYSTEM_Typedef_t *feng)
 static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 用户自定义控制器参数 */
-    User_MotorPwm_Init();
+    User_Motor_Pwm_Init();
     User_MotorParameter_Init(feng);
     User_Transfer_Parameter_Init(feng);
     feng->foc.sine = 0.0f;

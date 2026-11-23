@@ -132,7 +132,7 @@ static inline void User_Peripheral_Init(void)
     HAL_TIM_Base_Start_IT(&htim2); // 启动定时器 2 中断
 }
 
-static inline void User_MotorPwm_Init(void)
+static inline void User_Motor_Pwm_Init(void)
 {
     HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1); // 启动 PWM 互补通道 1N
     HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2); // 启动 PWM 互补通道 2N
@@ -148,10 +148,10 @@ static inline void User_MotorPwm_Init(void)
 }
 
 /**
- * @brief 关闭三相 PWM 输出（封波），与 User_MotorPwm_Init 对称
+ * @brief 关闭三相 PWM 输出（封波），与 User_Motor_Pwm_Init 对称
  * @note  供电机停止/故障路径调用：高级定时器 MOE 清零后，CCR 保持原值也不会输出到引脚
  */
-static inline void User_MotorPwm_Stop(void)
+static inline void User_Motor_Pwm_Stop(void)
 {
     HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
     HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
