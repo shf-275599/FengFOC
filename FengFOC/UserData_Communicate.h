@@ -42,14 +42,17 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[15] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
     Feng.print.fdata[16] = Feng.foc.Da + Feng.foc.Db + Feng.foc.Dc - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
 
+    /* ADC 电流采样值 */
     Feng.print.fdata[17] = Feng.current.Real_Ia;
     Feng.print.fdata[18] = Feng.current.Real_Ib;
     Feng.print.fdata[19] = Feng.current.Real_Ic;
-
     Feng.print.fdata[20] = Feng.foc.Real_Vbus; // 实时母线电压，V
 
+    /* 电流环最终输出 */
     Feng.print.fdata[21] = Feng.foc.Target_Iq;   // 目标 Q 轴电流
     Feng.print.fdata[22] = Feng.current.Real_Iq; // 实际 Q 轴电流
+    Feng.print.fdata[23] = Feng.foc.Target_Id;   // 目标 D 轴电流
+    Feng.print.fdata[24] = Feng.current.Real_Id; // 实际 D 轴电流
 }
 
 #endif
