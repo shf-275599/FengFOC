@@ -83,7 +83,7 @@
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 28U
+#define Define_TX_Channel_Count 29U
 
 /**
  * @description: 宏定义决定“定时器中断频率周期”
