@@ -15,9 +15,9 @@ static void Function_Set_TxData(uint8_t Channel, float Data);
 static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
-static void Transfer_LTD_Loop(LTD_STRUCT *ltd, float *output, float input);
-static void Transfer_LPF_Loop(LPF_STRUCT *lpf, float input);
-static void Transfer_PLL_Loop(PLL_STRUCT *pll, uint8_t mode, uint8_t Poles, float input_Rad);
+static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input);
+static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input);
+static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad);
 static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
@@ -203,21 +203,21 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     User_Delay(500);
 }
 
-static void Transfer_LTD_Loop(LTD_STRUCT *ltd, float *output, float input)
+static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input)
 {
     ltd->go.Input = input;
     LTD_Loop(ltd);
     *output = ltd->go.Output;
 }
 
-static void Transfer_LPF_Loop(LPF_STRUCT *lpf, float input)
+static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input)
 {
     lpf->filter.Input = input;
     LPF_Loop(lpf);
     // 输出lpf->filter.Output;
 }
 
-static void Transfer_PLL_Loop(PLL_STRUCT *pll, uint8_t mode, uint8_t Poles, float input_Rad)
+static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad)
 {
     if (mode == MOTOR_MODE_PosVelCur_THREE)
     {

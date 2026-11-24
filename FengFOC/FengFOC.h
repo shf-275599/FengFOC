@@ -33,15 +33,15 @@ typedef struct
 {
 
     /* 滤波器参数 */
-    LPF_STRUCT LPF_D;       // (电流数据)电机 D 轴滤波
-    LPF_STRUCT LPF_Q;       // (电流数据)电机 Q 轴滤波
-    LPF_STRUCT LPF_encoder; // (速度数据)速度信号滤波
+    LPF_Typedef_t LPF_D;       // (电流数据)电机 D 轴滤波
+    LPF_Typedef_t LPF_Q;       // (电流数据)电机 Q 轴滤波
+    LPF_Typedef_t LPF_encoder; // (速度数据)速度信号滤波
 
     /* 锁相环参数 */
-    PLL_STRUCT PLL_encoder; // (PLL 锁相环)角度跟踪锁相环
+    PLL_Typedef_t PLL_encoder; // (PLL 锁相环)角度跟踪锁相环
 
 #if IS_LTD_MODE
-    LTD_STRUCT LTD; // (最速控制)LTD 仿制效果，输入速度不突变
+    LTD_Typedef_t LTD; // (最速控制)LTD 仿制效果，输入速度不突变
 #endif              // IS_LTD_MODE
 
 } MOTOR_TRANSFER_Typedef_t;
