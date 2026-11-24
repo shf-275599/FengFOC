@@ -5,17 +5,17 @@
 
 typedef struct
 {
-    /* ---- 参数区：使用者填 ---- */
+    /* ---- 参数区 ---- */
     float Kp, Ki, Kd; // 三个增益
     float T;          // Δt 控制周期(s)，20kHz 填 5e-5f
     float Wc;         // 微分低通截止角频率(rad/s)，不用Kd则随便填
 
-    /* ---- 预计算系数：PID_Init 生成 ---- */
+    /* ---- 预计算系数 ---- */
     float I_num; // = T·Ki/2          （梯形积分增量）
     float D_b0;  // = 2·Kd·Wc/(2+T·Wc) （微分差分系数）
     float D_a1;  // = (2−T·Wc)/(2+T·Wc)（微分递归系数）
 
-    /* ---- 状态区：PID 的"记忆" ---- */
+    /* ---- 状态区 ---- */
     float integral; // 积分项输出（已含Ki，量纲=输出量纲）
     float e_prev;   // e(k−1)
     float d_prev;   // Do(k−1)

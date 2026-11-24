@@ -11,8 +11,8 @@ void PID_Init(PID_Typedef_t *pid)
     pid->I_num = (float)(T * (double)pid->Ki / 2.0);
 
     /* D：Kd·Wc·s/(s+Wc) 的 Tustin 离散系数 */
-    pid->D_b0 = (float)(2.0 * (double)pid->Kd * Wc / (2.0 + T * Wc));
-    pid->D_a1 = (float)((2.0 - T * Wc) / (2.0 + T * Wc));
+    pid->D_b0 = (float)(2.0 * (double)pid->Kd * Wc / (2.0 + T * Wc)); // 差分项系数
+    pid->D_a1 = (float)((2.0 - T * Wc) / (2.0 + T * Wc));             // 递归项系数，0 < a1 < 1
 
     /* 状态清零 */
     pid->integral = 0.0f;
@@ -27,7 +27,10 @@ void PID_Loop(PID_Typedef_t *pid)
     /* 计算误差：e(k) = 目标 − 反馈 */
     float e = pid->target - pid->feedback;
 
-    /* 梯形积分增量 = T·Ki/2 */
+    float p_out = pid->Kp * e;
+
+    /* ---------- I 项：梯形积分 + 冻结式抗饱和 ---------- */
+    float i_out = 0.0f;
     if (pid->Ki != 0.0f)
     {
         if (pid->frozen)
@@ -55,15 +58,22 @@ void PID_Loop(PID_Typedef_t *pid)
                 pid->frozen = 1;
             }
         }
+        i_out = pid->integral;
     }
 
-    /* 计算误差变化率（微分项） */
-    float deriv = (e - pid->e_prev) / pid->T;
+    /* ---------- D 项：一阶低通微分 ---------- */
+    /* Do(k) = b0·(e(k) − e(k−1)) + a1·Do(k−1) */
+    float d_out = 0.0f;
+    if (pid->Kd != 0.0f)
+    {
+        d_out = pid->D_b0 * (e - pid->e_prev) +
+                pid->D_a1 * pid->d_prev;
 
-    /* 合成：C = P + I + D */
-    pid->output = pid->Kp * e +
-                  pid->Ki * pid->integral +
-                  pid->Kd * deriv;
+        pid->d_prev = d_out; // 存给下一拍当 Do(k−1)
+    }
+
+    /* ---------- 合成：C = P + I + D ---------- */
+    pid->output = p_out + i_out + d_out;
 
     /* 输出限幅：输出是电压/电流给定，不能超过物理极限 */
     if (pid->output > pid->OutMax)
@@ -71,6 +81,6 @@ void PID_Loop(PID_Typedef_t *pid)
     if (pid->output < pid->OutMin)
         pid->output = pid->OutMin;
 
-    /* 更新上一误差：e(k−1) = e(k)（下一次循环用） */
+    /* ---------- 历史更新 ---------- */
     pid->e_prev = e;
 }
