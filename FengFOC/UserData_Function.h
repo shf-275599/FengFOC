@@ -34,6 +34,19 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_Q.IntMax = 10.0f; // Q 轴积分更宽：要扛负载和反电动势残余
     user->transfer.Current_Q.IntMin = -10.0f;
 
+    /* 速度环参数 */
+    user->transfer.Velocity.Kp = 0.0095f;
+    user->transfer.Velocity.Ki = 1.0f;
+    user->transfer.Velocity.Kd = 0.0f;
+    user->transfer.Velocity.Wc = 100.0f;
+    user->transfer.Velocity.OutMax = 1.6f;
+    user->transfer.Velocity.OutMin = -1.6f;
+    user->transfer.Velocity.IntMax = 2.0f;
+    user->transfer.Velocity.IntMin = -2.0f;
+
+    /* 响应倍数参数 */
+    user->value.Response = 5; // 响应带宽倍数(核心参数)
+
     /* 滤波器参数 */
     user->transfer.LPF_D.Wc = 31415.96f;     // 电机D轴电流滤波->截止频率
     user->transfer.LPF_Q.Wc = 31415.96f;     // 电机Q轴电流滤波->截止频率
@@ -43,9 +56,13 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.PLL_encoder.Kp = 848.528f;  // 锁相环->比例项增益
     user->transfer.PLL_encoder.Ki = 360000.0f; // 锁相环->积分项增益
 
-    /* 最速控制 参数 */
+    /* 最速控制参数 */
 #if IS_LTD_MODE
     user->transfer.LTD.r = 0.3f; // LTD最速控制->跟踪因子2rad/s合适
+#endif
+
+#if CONFIG_VELOCITY_FF
+    user->value.VelFF_Beta = 62.8f; // (float)转速环角频率(前馈补偿参数)
 #endif
 
     /* 电机本体参数 */

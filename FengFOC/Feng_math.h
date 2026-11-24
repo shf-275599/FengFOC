@@ -24,7 +24,7 @@ void Value_Rad_Integral(float Input, float Last_in, float T, float *Output);
 float Value_Normalize(float angle);
 void Value_Rad_Loop(float Input, float Last_in, float T, float *Output);
 void Value_Limit(float *val, float max, float min);
-int8_t Value_Set(int8_t val, int8_t min, int8_t max);
+int8_t Value_Set(int8_t val, int8_t max, int8_t min); // 参数顺序 (值, 上限, 下限)，越界返回 0
 void Value_Correct(float *angle, float error);
 
 #endif

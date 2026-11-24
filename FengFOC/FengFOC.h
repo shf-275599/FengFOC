@@ -30,6 +30,11 @@
 #define MOTOR_MODE_VelCur_DOUBLE 0x04   // 速度-电流串级闭环
 #define MOTOR_MODE_PosVelCur_THREE 0x05 // 位置-速度-电流三环
 
+#define CONTROL_PID 0x00   // PID 控制
+#define CONTROL_LADRC 0x01 // LADRC 控制
+#define CONTROL_SMC 0x02   // SMC 控制
+#define CONTROL_STA 0x03   // STA 控制
+
 #define IS_LTD_MODE ((CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP) || \
                      (CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP))
 
@@ -38,6 +43,9 @@ typedef struct
     /* 电流环参数 */
     PID_Typedef_t Current_D; // (电流单环) PID 电流环 D 轴参数
     PID_Typedef_t Current_Q; // (电流单环) PID 电流环 Q 轴参数
+
+    /* 转速环参数 */
+    PID_Typedef_t Velocity; // (速度-电流双环)双 PID 速度外环参数
 
     /* 滤波器参数 */
     LPF_Typedef_t LPF_D;       // (电流数据) 电机 D 轴滤波
@@ -52,6 +60,15 @@ typedef struct
 #endif                 // IS_LTD_MODE
 
 } MOTOR_TRANSFER_Typedef_t;
+
+typedef struct
+{
+    uint8_t Response; // 响应倍数参数
+
+#if CONFIG_VELOCITY_FF
+    float VelFF_Beta; // 转速环角频率->提高转速稳定
+#endif
+} MOTOR_VALUE_Typedef_t;
 
 typedef struct
 {
@@ -136,11 +153,13 @@ typedef struct
     uint8_t status; // 存储电机运行状态
 
     MOTOR_TRANSFER_Typedef_t transfer; // 传输参数
-    MOTOR_ENCODER_Typedef_t encoder;   // 编码器的参数
-    MOTOR_CURRENT_Typedef_t current;   // 电流的参数
-    MOTOR_FOC_Typedef_t foc;           // FOC 控制的参数与状态
-    MOTOR_QUANTIZE_Typedef_t motor;    // 电机与硬件量化参数
-    FengFOC_PRINT_Typedef_t print;     // JustFloat 打印帧
+    MOTOR_VALUE_Typedef_t value;       // 标量参数与中间量参数
+
+    MOTOR_ENCODER_Typedef_t encoder; // 编码器的参数
+    MOTOR_CURRENT_Typedef_t current; // 电流的参数
+    MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
+    MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
+    FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
 
     void (*Func_MotorStart)(void);           // 控制接口->启动电机
     void (*Func_MotorStop)(void);            // 控制接口->停止电机

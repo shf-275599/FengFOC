@@ -12,7 +12,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 0U
+#define Switch_Motor_Mode 4U
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
@@ -30,6 +30,16 @@
  * @return {*}
  */
 #define Switch_SPWM_Inject_Mode 2U
+
+/**
+ * @description: 宏定义0-3决定“电机速度环”的控制方式(默认使用PI控制)
+ * @reminder: 0->Control_PID    电流环“PI控制”，转速环“PI 控制”
+ * @reminder: 1->Control_LADRC  电流环“PI控制”，转速环“Ladrc 线性自抗扰控制”
+ * @reminder: 2->Control_SMC    电流环“PI控制”，转速环“SMC 传统滑模控制”
+ * @reminder: 3->Control_STA    电流环“PI控制”，转速环“STA 超螺旋滑模控制”
+ * @return {*}
+ */
+#define Switch_Velocity_Control_Mode 0U
 
 /**
  * @description: 宏定义0-2决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要1)
@@ -50,7 +60,15 @@
  * @reminder: 1->开启电流前馈
  * @return {*}
  */
-#define Enable_Current_Feedforward 1U // 开启电流前馈
+#define Enable_Current_Feedforward 1U
+
+/**
+ * @description: 宏定义决定“转速前馈”是否开启
+ * @reminder: 0->不开启转速前馈
+ * @reminder: 1->开启转速前馈
+ * @return {*}
+ */
+#define Enable_Velocity_Feedforward 0U
 
 /**
  * @description: 宏定义决定“打印调试”是否开启
@@ -65,7 +83,7 @@
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 25U
+#define Define_TX_Channel_Count 28U
 
 /**
  * @description: 宏定义决定“定时器中断频率周期”

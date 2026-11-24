@@ -40,6 +40,12 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng);
+static void (*const Control_Function[])(void *, float, float) = {
+    Transfer_PID_Loop, // PID
+    // Transfer_Ladrc_Loop, // Ladrc-线性自抗扰控制
+    // Transfer_SMC_Loop,   // SMC-传统滑模控制
+    // Transfer_STA_Loop    // STA-超螺旋算法
+};
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
@@ -51,12 +57,13 @@ static void (*const Encoder_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Encoder_Sensor_Angle   // MOTOR_MODE_PosVelCur_THREE = 5
 };
 static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng);
+static void Control_VelCur_DOUBLE(FengFOC_SYSTEM_Typedef_t *feng);
 static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Transfer_Null,          // MOTOR_MODE_VF_OPENLOOP    = 0
     Control_Current_SINGLE, // MOTOR_MODE_IF_OPENLOOP    = 1
     Transfer_Null,          // MOTOR_MODE_Voltag_OPEN    = 2
-    Control_Current_SINGLE  // MOTOR_MODE_Current_SINGLE = 3
-    // Control_VelCur_DOUBLE,   // MOTOR_MODE_VelCur_DOUBLE  = 4
+    Control_Current_SINGLE, // MOTOR_MODE_Current_SINGLE = 3
+    Control_VelCur_DOUBLE   // MOTOR_MODE_VelCur_DOUBLE  = 4
     // Control_PosVelCur_THREE, // MOTOR_MODE_PosVelCur_THREE= 5
 };
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta);
@@ -68,7 +75,6 @@ static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
-
 
 // =============================== 电机控制函数(接口) =============================
 static void Function_Motor_Start(void)
@@ -177,6 +183,10 @@ static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->transfer.Current_Q.T = PMSM_RUN_T;
     PID_Init(&feng->transfer.Current_D);
     PID_Init(&feng->transfer.Current_Q);
+
+    /* 转速环参数 */
+    feng->transfer.Velocity.T = PMSM_RUN_T * feng->value.Response;
+    PID_Init(&feng->transfer.Velocity);
 
     /* 滤波器参数 */
     feng->transfer.LPF_D.T = PMSM_RUN_T;
@@ -414,7 +424,49 @@ static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Uq_in = feng->transfer.Current_Q.output;
 
 /* 结果输出到 Ud 和 Uq 给定(带前馈计算) */
-#if CONFIG_CURRENT_FEEDFORWARD
+#if CONFIG_CURRENT_FF
+    feng->foc.Ud_in += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
+                                            feng->motor.identify.Lq,
+                                            feng->current.Real_Iq);
+    feng->foc.Uq_in += Feedforward_CurrentQ(feng->encoder.Real_ESpeed,
+                                            feng->motor.identify.Ld,
+                                            feng->current.Real_Id,
+                                            feng->motor.identify.Flux);
+#endif
+}
+
+static void Control_VelCur_DOUBLE(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    static uint8_t Control_Count = 0;
+    Control_Count++;
+
+    /* 转速环控制计算 */
+    if (Control_Count >= feng->value.Response)
+    {
+        /* 输入参数： 转速环参数，速度环输入值，真实机械角速度 */
+        Control_Function[Value_Set(CONFIG_Velocity_CONTROL_MODE,
+                                   CONTROL_STA, CONTROL_PID)](&feng->transfer.Velocity,
+                                                              feng->foc.Speed_in,
+                                                              feng->encoder.Real_MSpeed);
+        feng->foc.Target_Iq = feng->transfer.Velocity.output;
+        Control_Count = 0;
+    }
+
+    /* 计算速度环输出补偿(速度前馈量叠加) */
+#if CONFIG_VELOCITY_FF
+    feng->foc.Target_Iq += Feedforward_Velocity(feng->encoder.Real_MSpeed,
+                                                feng->value.VelFF_Beta);
+#endif
+
+    /* 电流环 PI 控制器计算 */
+    Transfer_PID_Loop(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
+    Transfer_PID_Loop(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
+    /* 电流环输出 */
+    feng->foc.Ud_in = feng->transfer.Current_D.output;
+    feng->foc.Uq_in = feng->transfer.Current_Q.output;
+
+/* 结果输出到 Ud 和 Uq 给定(带前馈计算) */
+#if CONFIG_CURRENT_FF
     feng->foc.Ud_in += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
                                             feng->motor.identify.Lq,
                                             feng->current.Real_Iq);
@@ -472,7 +524,6 @@ static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_be
 
     User_PwmDuty_Set(duty_a, duty_b, duty_c);
 }
-
 
 // =============================== 通用数据层(代码实现) =============================
 static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng)
@@ -553,7 +604,6 @@ static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 #endif
 }
 
-
 // ============================= FengFOC汇总函数(仅实现) ============================
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
@@ -601,8 +651,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         Current_Calculate(feng);
         /* 电机角度和角速度计算 */
         Encoder_Calculate[Value_Set(CONFIG_MOTOR_MODE,
-                                    MOTOR_MODE_VF_OPENLOOP,
-                                    MOTOR_MODE_PosVelCur_THREE)](feng);
+                                    MOTOR_MODE_PosVelCur_THREE,
+                                    MOTOR_MODE_VF_OPENLOOP)](feng);
         /* 计算正弦和余弦值（只需要计算一次），用于 Park（逆）变换 */
         FastSinCos(feng->encoder.Real_EAngle, &feng->foc.sine, &feng->foc.cosine);
     }
@@ -620,8 +670,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     if (feng->status >= MOTOR_STATUS_IDLE)
     {
         Control_Calculate[Value_Set(CONFIG_MOTOR_MODE,
-                                    MOTOR_MODE_VF_OPENLOOP,
-                                    MOTOR_MODE_PosVelCur_THREE)](feng);
+                                    MOTOR_MODE_PosVelCur_THREE,
+                                    MOTOR_MODE_VF_OPENLOOP)](feng);
     }
 
     /* (SVPWM/SPWM 使能) */
