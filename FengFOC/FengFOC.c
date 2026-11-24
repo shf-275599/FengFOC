@@ -18,7 +18,6 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input);
 static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input);
 static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad);
-static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
@@ -46,6 +45,8 @@ FengFOC_SYSTEM_Typedef_t Feng = {
 
 volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
+
+static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng);
@@ -259,7 +260,18 @@ static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, f
 
 static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    // 空函数，不执行具体数据
+#if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP
+    if (feng->status == MOTOR_STATUS_IDLE)
+    {
+        feng->foc.Target_MSpeed = 0.0f;
+        feng->foc.Target_Vf_Uq = 1.5f;
+    }
+#elif CONFIG_MOTOR_MODE == MOTOR_MODE_Voltag_OPEN
+    if (feng->status == MOTOR_STATUS_IDLE)
+    {
+        feng->Func_Set_Uq_In(1.5f);
+    }
+#endif
 }
 
 static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng)
@@ -326,6 +338,9 @@ static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     feng->encoder.Real_MAngle = feng->transfer.PLL_encoder.go.OutRe;
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
+
+    /* 速度环输入值进行 LTD 渐近控制，不可突变 */
+    feng->foc.Speed_in = feng->foc.Target_MSpeed;
 }
 
 static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
@@ -598,8 +613,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         feng->foc.cosine = 1.0f;
     }
 
-    /* (SVPWM/SPWM使能，电流计算使能)
-     * (编码器运算使能，控制器使能) */
+    /* (编码器运算使能，控制器使能) */
     if (feng->status >= MOTOR_STATUS_IDLE)
     {
         Control_Calculate[Value_Set(CONFIG_MOTOR_MODE,
@@ -607,7 +621,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
                                     MOTOR_MODE_PosVelCur_THREE)](feng);
     }
 
-    /* (SVPWM/SPWM使能) */
+    /* (SVPWM/SPWM 使能) */
     if (feng->status >= MOTOR_STATUS_START)
     {
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
