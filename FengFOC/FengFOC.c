@@ -19,6 +19,7 @@ static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input);
 static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input);
 static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad);
 static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
+static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta);
@@ -155,6 +156,8 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     feng->current.Current_offset0 = 0;
     feng->current.Current_offset1 = 0;
+
+    /* 读 24 次电流取平均 = 零偏 */
     for (uint8_t i = 0; i < 24; i++)
     {
         feng->current.Current_offset0 += User_PhaseCurrent_Data_Get(0);
@@ -164,7 +167,7 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->current.Current_offset0 = feng->current.Current_offset0 / 24.0f;
     feng->current.Current_offset1 = feng->current.Current_offset1 / 24.0f;
 
-    /*  计算电流最后增益 */
+    /* 计算电流最后增益：MCU 电压 / ADC 分辨率 * 放大器倍数 * 采样电阻阻值 */
     feng->current.Final_Gain = feng->motor.MCU_Voltage /
                                (feng->motor.ADC_Precision *
                                 feng->motor.Amplifier *
@@ -259,30 +262,34 @@ static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng)
     // 空函数，不执行具体数据
 }
 
+static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    feng->encoder.Real_MAngle = User_Encoder_radData_Get();
+}
+
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-#if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP // 无 LTD
-    // feng->encoder.Real_MSpeed = feng->foc.Target_MSpeed; // 虚拟速度跟随目标值
-
+#if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP
     /* VF 开环控制：U/F=K -> U=Uo+K*F，自行设定目标电压 Uq 和目标机械速度来计算并驱动电机 */
     feng->foc.Uq_in = feng->foc.Target_Vf_Uq *                                      // 目标电压 Uq
                       (1.0f * (1.0f / 3.0f) +                                       // 起始电压（补偿低速电阻压降）
                        ((2.0f / 3.0f) / 200.0f) *                                   // 压频比 K：满压基准电角速度 200 rad/s
                            (feng->encoder.Real_MSpeed * (float)feng->motor.Poles)); // 真实机械角速度 × 极对数（电角速度）
 
+    /* 输入目标机械速度 ，输出速度环输入值，将其约束到渐近至目标值 */
     Transfer_LTD_Loop(&feng->transfer.LTD,
                       &feng->foc.Speed_in,
                       feng->foc.Target_MSpeed);
-
-    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
+    feng->encoder.Real_MSpeed = feng->foc.Speed_in; // 速度环输入值赋值给真实机械角速度
 #elif CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP
+    /* IF 开环控制：I/F=K -> I=I0+K*F，自行设定目标电流 Iq 和目标机械速度来计算并驱动电机 */
     feng->foc.Target_Iq = feng->foc.Target_IF_Iq;
 
+    /* 输入目标机械速度 ，输出速度环输入值，将其约束到渐近至目标值 */
     Transfer_LTD_Loop(&feng->transfer.LTD,
                       &feng->foc.Speed_in,
                       feng->foc.Target_MSpeed);
-
-    feng->encoder.Real_MSpeed = feng->foc.Speed_in;
+    feng->encoder.Real_MSpeed = feng->foc.Speed_in; // 速度环输入值赋值给真实机械角速度
 #endif
     /* 通过对机械角速度的积分，得到机械角度 */
     /* 梯形积分：机械角速度在一个控制周期 20kHz内的增量累加 */
@@ -292,10 +299,9 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
                        last_Real_MSpeed,
                        PMSM_RUN_T,
                        &feng->encoder.Real_MAngle);
+    last_Real_MSpeed = feng->encoder.Real_MSpeed; // 更新上一拍机械角速度
 
-    last_Real_MSpeed = feng->encoder.Real_MSpeed;
-
-    /* 机械量转电角度量 */
+    /* 机械角度量转电角度量 */
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
 }
@@ -303,18 +309,19 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 读取编码器角度 */
-    float rad = User_Encoder_radData_Get();
+    Encoder_Read(feng);
 
     /* 锁相环运算机械角度 */
     Transfer_PLL_Loop(&feng->transfer.PLL_encoder,
                       CONFIG_MOTOR_MODE, 1,
-                      (rad - feng->encoder.Real_Offset) *
+                      (feng->encoder.Real_MAngle - feng->encoder.Real_Offset) *
                           feng->motor.Encoder_Dir);
 
     /* 低通滤波 */
     Transfer_LPF_Loop(&feng->transfer.LPF_encoder,
                       feng->transfer.PLL_encoder.go.OutWe);
 
+    /* 电机角度相关数值更新 */
     feng->encoder.Real_MSpeed = feng->transfer.LPF_encoder.filter.Output;
     feng->encoder.Real_MAngle = feng->transfer.PLL_encoder.go.OutRe;
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
@@ -345,11 +352,15 @@ static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    /* 读取两相原始电流量 */
     float I1 = (User_PhaseCurrent_Data_Get(0) - feng->current.Current_offset0) *
                feng->current.Final_Gain * feng->motor.Current_Dir0;
     float I2 = (User_PhaseCurrent_Data_Get(1) - feng->current.Current_offset1) *
                feng->current.Final_Gain * feng->motor.Current_Dir1;
+    /* 通过基尔霍夫定律计算第三相电流 */
     float I3 = -(I1 + I2);
+
+    /* 通过电流相序和电机方向判断三相电流相序 */
     if (feng->motor.Current_Num == 0) // AB采样(判断电流相序和电机方向)
     {
         feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I1 : I2;
@@ -375,7 +386,7 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
     /* 读取三相原始电流量 */
     Current_Read(feng);
 
-    /* 坐标变换到DQ轴电流 */
+    /* 三相电流变换到 DQ 轴电流 */
     float Id_Raw, Iq_Raw;
     Clark(feng->current.Real_Ia,
           feng->current.Real_Ib,
@@ -389,7 +400,7 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
          &Id_Raw,
          &Iq_Raw);
 
-    /* DQ轴电流低通滤波 */
+    /* DQ 轴电流低通滤波 */
     Transfer_LPF_Loop(&feng->transfer.LPF_D, Id_Raw);
     Transfer_LPF_Loop(&feng->transfer.LPF_Q, Iq_Raw);
     feng->current.Real_Id = feng->transfer.LPF_D.filter.Output;
@@ -556,11 +567,11 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Vbus_and_Temp_Data_Get(feng);
+    Vbus_and_Temp_Data_Get(feng); // 更新母线电压和驱动器温度
 
-    Status_Switch(feng);
+    Status_Switch(feng); // 切换状态
 
-    ErrStatus_Handle(feng);
+    ErrStatus_Handle(feng); // 处理错误状态
 }
 
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
@@ -570,7 +581,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     {
         /* 电机相线和各轴电流计算 */
         Current_Calculate(feng);
-        /* 电机角度和角速度计算，并相位补偿 */
+        /* 电机角度和角速度计算 */
         Encoder_Calculate[Value_Set(CONFIG_MOTOR_MODE,
                                     MOTOR_MODE_VF_OPENLOOP,
                                     MOTOR_MODE_PosVelCur_THREE)](feng);
