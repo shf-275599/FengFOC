@@ -263,7 +263,7 @@ static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng)
 #if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP
     if (feng->status == MOTOR_STATUS_IDLE)
     {
-        feng->foc.Target_MSpeed = 0.0f;
+        feng->foc.Target_MSpeed = 10.0f;
         feng->foc.Target_Vf_Uq = 1.5f;
     }
 #elif CONFIG_MOTOR_MODE == MOTOR_MODE_Voltag_OPEN
