@@ -117,7 +117,7 @@ static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 用户自定义控制器参数 */
     User_Motor_Pwm_Init();
-    User_MotorParameter_Init(feng);
+    User_Motor_Parameter_Init(feng);
     User_Transfer_Parameter_Init(feng);
     feng->foc.sine = 0.0f;
     feng->foc.cosine = 1.0f;
@@ -388,6 +388,12 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
          feng->foc.cosine,
          &Id_Raw,
          &Iq_Raw);
+
+    /* DQ轴电流低通滤波 */
+    Transfer_LPF_Loop(&feng->transfer.LPF_D, Id_Raw);
+    Transfer_LPF_Loop(&feng->transfer.LPF_Q, Iq_Raw);
+    feng->current.Real_Id = feng->transfer.LPF_D.filter.Output;
+    feng->current.Real_Iq = feng->transfer.LPF_Q.filter.Output;
 }
 
 /**

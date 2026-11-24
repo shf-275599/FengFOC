@@ -47,6 +47,9 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[19] = Feng.current.Real_Ic;
 
     Feng.print.fdata[20] = Feng.foc.Real_Vbus; // 实时母线电压，V
+
+    Feng.print.fdata[21] = Feng.foc.Target_Iq;   // 目标 Q 轴电流
+    Feng.print.fdata[22] = Feng.current.Real_Iq; // 实际 Q 轴电流
 }
 
 #endif

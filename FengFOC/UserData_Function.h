@@ -15,6 +15,25 @@ extern volatile uint16_t adc2_raw_value;
 
 static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
+    /* 电流环参数 */
+    user->transfer.Current_D.Kp = 3.17012202f;
+    user->transfer.Current_D.Ki = 19135.8678f;
+    user->transfer.Current_D.Kd = 0.0f;
+    user->transfer.Current_D.Wc = 100.0f;
+    user->transfer.Current_D.OutMax = 6.0f; // 12V 母线 SVPWM 线性区 ≈ 6.9V，取 ±6V
+    user->transfer.Current_D.OutMin = -6.0f;
+    user->transfer.Current_D.IntMax = 8.0f; // 积分限幅略宽于输出限幅
+    user->transfer.Current_D.IntMin = -8.0f;
+
+    user->transfer.Current_Q.Kp = 3.17012202f;
+    user->transfer.Current_Q.Ki = 19135.8678f;
+    user->transfer.Current_Q.Kd = 0.0f;
+    user->transfer.Current_Q.Wc = 100.0f;
+    user->transfer.Current_Q.OutMax = 6.0f;
+    user->transfer.Current_Q.OutMin = -6.0f;
+    user->transfer.Current_Q.IntMax = 10.0f; // Q 轴积分更宽：要扛负载和反电动势残余
+    user->transfer.Current_Q.IntMin = -10.0f;
+
     /* 滤波器参数 */
     user->transfer.LPF_D.Wc = 31415.96f;     // 电机D轴电流滤波->截止频率
     user->transfer.LPF_Q.Wc = 31415.96f;     // 电机Q轴电流滤波->截止频率
@@ -28,16 +47,22 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 #if IS_LTD_MODE
     user->transfer.LTD.r = 0.3f; // LTD最速控制->跟踪因子2rad/s合适
 #endif
+
+    /* 电机本体参数 */
+    user->motor.identify.Rs = 5.9842254066f;   // 相线电阻，Ω
+    user->motor.identify.Ld = 0.00075569f;     // D 轴电感，H
+    user->motor.identify.Lq = 0.00088331f;     // Q 轴电感，H
+    user->motor.identify.Flux = 0.0080110757f; // 磁链，Wb
 }
 
-static inline void User_MotorParameter_Init(FengFOC_SYSTEM_Typedef_t *user)
+static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_MSpeed = 10.0f;
     user->foc.Target_MAngle = 0.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
     user->foc.Target_Vf_Uq = 3.0f;
-    user->foc.Target_IF_Iq = 0.0f;
+    user->foc.Target_IF_Iq = 0.42f;
     user->foc.Speed_in = 0.0f;
     user->foc.Ud_in = 0.0f;
     user->foc.Uq_in = 0.0f;

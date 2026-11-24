@@ -30,7 +30,8 @@
 #define MOTOR_MODE_VelCur_DOUBLE 0x04   // 速度-电流串级闭环
 #define MOTOR_MODE_PosVelCur_THREE 0x05 // 位置-速度-电流三环
 
-#define IS_LTD_MODE (CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP)
+#define IS_LTD_MODE ((CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP) || \
+                     (CONFIG_MOTOR_MODE == MOTOR_MODE_IF_OPENLOOP))
 
 typedef struct
 {
