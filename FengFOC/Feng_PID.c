@@ -2,11 +2,24 @@
 
 void PID_Init(PID_Typedef_t *pid)
 {
-    pid->integral = 0.0f; // Σe 从零开始累加
-    pid->e_prev = 0.0f;   // 还没有"上一拍"，按 0 处理
-    pid->target = 0.0f;
-    pid->feedback = 0.0f;
-    pid->output = 0.0f;
+    /* 系数只算一次：用 double 中间量提高精度，存回 float
+       （这是 SguanFOC 的好习惯，值得学） */
+    double T = (double)pid->T;
+    double Wc = (double)pid->Wc;
+
+    /* I：梯形积分增量 = T·Ki/2 */
+    pid->I_num = (float)(T * (double)pid->Ki / 2.0);
+
+    /* D：Kd·Wc·s/(s+Wc) 的 Tustin 离散系数 */
+    pid->D_b0 = (float)(2.0 * (double)pid->Kd * Wc / (2.0 + T * Wc));
+    pid->D_a1 = (float)((2.0 - T * Wc) / (2.0 + T * Wc));
+
+    /* 状态清零 */
+    pid->integral = 0.0f;
+    pid->e_prev = 0.0f;
+    pid->d_prev = 0.0f;
+    pid->frozen = 0;
+    pid->target = pid->feedback = pid->output = 0.0f;
 }
 
 void PID_Loop(PID_Typedef_t *pid)
@@ -14,15 +27,35 @@ void PID_Loop(PID_Typedef_t *pid)
     /* 计算误差：e(k) = 目标 − 反馈 */
     float e = pid->target - pid->feedback;
 
-    /* 累加误差：Σe(j)，把每一拍历史误差累加（积分项） */
-    pid->integral += e;
-
-    /* 积分限幅：不限制的话 Σe 会无限增大（积分饱和），
-   电机堵转时积分攒到巨大，恢复后要"还债"很久才能回到正常 */
-    if (pid->integral > pid->IntMax)
-        pid->integral = pid->IntMax;
-    if (pid->integral < pid->IntMin)
-        pid->integral = pid->IntMin;
+    /* 梯形积分增量 = T·Ki/2 */
+    if (pid->Ki != 0.0f)
+    {
+        if (pid->frozen)
+        {
+            /* 解冻条件：误差与积分反号（想往回走），或回到带内 */
+            if ((e * pid->integral < 0.0f) ||
+                (pid->integral < pid->IntMax && pid->integral > pid->IntMin))
+            {
+                pid->frozen = 0;
+            }
+        }
+        else
+        {
+            /* 梯形积分：本拍增量 = (T·Ki/2)·(e(k)+e(k−1))，相对原矩形积分可提高精度 */
+            pid->integral += pid->I_num * (e + pid->e_prev);
+            /* 积分限幅：积分冻结标志 */
+            if (pid->integral > pid->IntMax)
+            {
+                pid->integral = pid->IntMax;
+                pid->frozen = 1;
+            }
+            else if (pid->integral < pid->IntMin)
+            {
+                pid->integral = pid->IntMin;
+                pid->frozen = 1;
+            }
+        }
+    }
 
     /* 计算误差变化率（微分项） */
     float deriv = (e - pid->e_prev) / pid->T;
