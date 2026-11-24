@@ -98,7 +98,7 @@ void Identify_ReadLs_Loop(IDENTIFY_Typedef_t *identify){
                 identify->Lq = identify->Ld;
                 identify->go.Output_Ud = 0.0f;
                 identify->go.Time = 0;
-                identify->go.Step = 2;
+                identify->go.Step = 3;
             }
         }
         else{
@@ -133,7 +133,7 @@ void Identify_ReadLs_Loop(IDENTIFY_Typedef_t *identify){
                                 (float)Value_INV_ln20;
                     identify->go.Output_Uq = 0.0f;
                     identify->go.Time = 0;
-                    identify->go.Step = 2;
+                    identify->go.Step = 3;
                 }
             }
         }
