@@ -63,8 +63,8 @@ static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Control_Current_SINGLE, // MOTOR_MODE_IF_OPENLOOP    = 1
     Transfer_Null,          // MOTOR_MODE_Voltag_OPEN    = 2
     Control_Current_SINGLE, // MOTOR_MODE_Current_SINGLE = 3
-    Control_VelCur_DOUBLE   // MOTOR_MODE_VelCur_DOUBLE  = 4
-    // Control_PosVelCur_THREE, // MOTOR_MODE_PosVelCur_THREE= 5
+    Control_VelCur_DOUBLE,  // MOTOR_MODE_VelCur_DOUBLE  = 4
+    Transfer_Null           // MOTOR_MODE_PosVelCur_THREE = 5（三环未实现，占位防越界：此模式电机无输出）
 };
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta);
 static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng);
@@ -444,8 +444,9 @@ static void Control_VelCur_DOUBLE(FengFOC_SYSTEM_Typedef_t *feng)
     if (Control_Count >= feng->value.Response)
     {
         /* 输入参数： 转速环参数，速度环输入值，真实机械角速度 */
+        /* 控制器表仅实现 PID（索引 0）：配置 1~3 时 Value_Set 越界回落 0，仍用 PID */
         Control_Function[Value_Set(CONFIG_Velocity_CONTROL_MODE,
-                                   CONTROL_STA, CONTROL_PID)](&feng->transfer.Velocity,
+                                   CONTROL_PID, CONTROL_PID)](&feng->transfer.Velocity,
                                                               feng->foc.Speed_in,
                                                               feng->encoder.Real_MSpeed);
         feng->foc.Target_Iq = feng->transfer.Velocity.output;

@@ -37,6 +37,7 @@
  * @reminder: 1->Control_LADRC  电流环“PI控制”，转速环“Ladrc 线性自抗扰控制”
  * @reminder: 2->Control_SMC    电流环“PI控制”，转速环“SMC 传统滑模控制”
  * @reminder: 3->Control_STA    电流环“PI控制”，转速环“STA 超螺旋滑模控制”
+ * @reminder: （当前仅实现 0：PID，配置 1~3 运行时回落 0）
  * @return {*}
  */
 #define Switch_Velocity_Control_Mode 0U
