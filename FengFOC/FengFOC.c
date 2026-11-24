@@ -122,6 +122,12 @@ static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.sine = 0.0f;
     feng->foc.cosine = 1.0f;
 
+    /* 电流环参数 */
+    feng->transfer.Current_D.T = PMSM_RUN_T;
+    feng->transfer.Current_Q.T = PMSM_RUN_T;
+    PID_Init(&feng->transfer.Current_D);
+    PID_Init(&feng->transfer.Current_Q);
+
     /* 滤波器参数 */
     feng->transfer.LPF_D.T = PMSM_RUN_T;
     feng->transfer.LPF_Q.T = PMSM_RUN_T;
@@ -203,6 +209,15 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     User_Delay(500);
 }
 
+static void Transfer_PID_Loop(void *pid, float target, float feedback)
+{
+    PID_Typedef_t *PID = (PID_Typedef_t *)pid;
+    PID->target = target;
+    PID->feedback = feedback;
+    /* 输出 PID->output */
+    PID_Loop(PID);
+}
+
 static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input)
 {
     ltd->go.Input = input;
@@ -213,17 +228,15 @@ static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input)
 static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input)
 {
     lpf->filter.Input = input;
+    /* 输出 lpf->filter.Output */
     LPF_Loop(lpf);
-    // 输出lpf->filter.Output;
 }
 
 static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad)
 {
     if (mode == MOTOR_MODE_PosVelCur_THREE)
     {
-        /* 位置环模式：PLL连续积分（可以超过2π）
-         * （Value_Correct可以解决位置环下...）
-         * （input_Rad为0-2pi,OutRe*Poles取模后的越界行为）*/
+        /* 位置环模式：PLL连续积分（可以超过2π） */
         pll->go.Error = input_Rad - Value_Normalize(pll->go.OutRe * Poles);
     }
     else
@@ -232,13 +245,13 @@ static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, f
         pll->go.Error = input_Rad - pll->go.OutRe * Poles;
     }
 
-    /* 计算角度误差,始终归一化到 [-π, π) 范围
-     * (此处为绝对编码器提供角度运算) */
+    /* 计算角度误差,始终归一化到 [-π, π) 范围 */
+    /* (此处为绝对编码器提供角度运算) */
     Value_Correct(&pll->go.Error, pll->go.Error);
 
+    /* 输出 pll->go.OutWe */
+    /* 输出 pll->go.OutRe */
     PLL_Loop(pll);
-    // 输出pll->go.OutWe;
-    // 输出pll->go.OutRe;
 }
 
 static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng)
@@ -271,9 +284,9 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 
     feng->encoder.Real_MSpeed = feng->foc.Speed_in;
 #endif
-    /* 通过对机械角速度的积分，得到机械角度
-    梯形积分：机械角速度在一个控制周期 20kHz内的增量累加
-   （本拍与上拍速度取平均）-> 机械角度，结果归一化到 [0,2π) */
+    /* 通过对机械角速度的积分，得到机械角度 */
+    /* 梯形积分：机械角速度在一个控制周期 20kHz内的增量累加 */
+    /* （本拍与上拍速度取平均）-> 机械角度，结果归一化到 [0,2π) */
     static float last_Real_MSpeed = 0.0f;
     Value_Rad_Integral(feng->encoder.Real_MSpeed,
                        last_Real_MSpeed,
@@ -310,6 +323,24 @@ static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    /* 电流环PI控制器计算 */
+    Transfer_PID_Loop(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
+    Transfer_PID_Loop(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
+
+    /* 电流环输出 */
+    feng->foc.Ud_in = feng->transfer.Current_D.output;
+    feng->foc.Uq_in = feng->transfer.Current_Q.output;
+
+/* 结果输出到 Ud 和 Uq 给定(带前馈计算) */
+#if CONFIG_CURRENT_FEEDFORWARD
+    feng->foc.Ud_in += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
+                                            feng->motor.identify.Lq,
+                                            feng->current.Real_Iq);
+    feng->foc.Uq_in += Feedforward_CurrentQ(feng->encoder.Real_ESpeed,
+                                            feng->motor.identify.Ld,
+                                            feng->current.Real_Id,
+                                            feng->motor.identify.Flux);
+#endif
 }
 
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
@@ -319,20 +350,20 @@ static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng)
     float I2 = (User_PhaseCurrent_Data_Get(1) - feng->current.Current_offset1) *
                feng->current.Final_Gain * feng->motor.Current_Dir1;
     float I3 = -(I1 + I2);
-    if (feng->motor.Current_Num == 0)
-    { // AB采样(判断电流相序和电机方向)
+    if (feng->motor.Current_Num == 0) // AB采样(判断电流相序和电机方向)
+    {
         feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I1 : I2;
         feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I2 : I1;
         feng->current.Real_Ic = I3;
     }
-    else if (feng->motor.Current_Num == 1)
-    { // AC采样(判断电流相序和电机方向)
+    else if (feng->motor.Current_Num == 1) // AC采样(判断电流相序和电机方向)
+    {
         feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I1 : I3;
         feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I3 : I1;
         feng->current.Real_Ic = I2;
     }
-    else
-    { // BC采样(判断电流相序和电机方向)
+    else // BC采样(判断电流相序和电机方向)
+    {
         feng->current.Real_Ia = feng->motor.Motor_Dir == 1 ? I3 : I1;
         feng->current.Real_Ib = feng->motor.Motor_Dir == 1 ? I1 : I3;
         feng->current.Real_Ic = I2;
@@ -480,9 +511,9 @@ static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
 static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 #if CONFIG_PRINTF_DEBUG
-    // 发送数据到上位机
+    /* 发送数据到上位机 */
     Print_Tx_Loop(&feng->print);
-#endif // CONFIG_PRINTF_DEBUG
+#endif
 }
 
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
@@ -493,22 +524,22 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         Current_Offset_Init(feng); // 初始化电流偏移
         Encoder_Offset_Init(feng); // 初始化编码器偏移
 
-        /** MOTOR_STATUS_INITIALIZING，部分权限开启 */
-        // (SVPWM/SPWM使能，电流计算使能，编码器运算使能)
-        // (此时，用户无电机控制权)
+        /* MOTOR_STATUS_INITIALIZING，部分权限开启 */
+        /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
+        /* (此时，用户无电机控制权) */
         feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态
 
         /* MOTOR_STATUS_CALIBRATING，所有权限开启 */
-        // (SVPWM/SPWM使能，电流计算使能)
-        // (编码器运算使能)
-        // (电机零位钳制关闭)
-        // (此时，用户无电机控制权)
+        /* (SVPWM/SPWM使能，电流计算使能) */
+        /* (编码器运算使能) */
+        /* (电机零位钳制关闭) */
+        /* (此时，用户无电机控制权) */
         feng->status = MOTOR_STATUS_CALIBRATING; // 校准中状态
 
         /* MOTOR_STATUS_IDLE，所有权限开启 */
-        // (SVPWM/SPWM使能，电流计算使能)
-        // (编码器运算使能，控制器使能)
-        // (此时，用户交接...拿到电机控制权)
+        /* (SVPWM/SPWM使能，电流计算使能) */
+        /* (编码器运算使能，控制器使能) */
+        /* (此时，用户交接...拿到电机控制权) */
         feng->status = MOTOR_STATUS_IDLE; // 空闲状态
     }
 }
@@ -541,7 +572,7 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     if ((feng->status == MOTOR_STATUS_START) ||
         (feng->status == MOTOR_STATUS_INITIALIZING))
     {
-        // 电机零位钳制
+        /* 电机零位钳制 */
         feng->foc.sine = 0.0f;
         feng->foc.cosine = 1.0f;
     }
@@ -561,8 +592,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
         InversePark(feng->foc.Ud_in, feng->foc.Uq_in, feng->foc.sine, feng->foc.cosine,
                     &feng->foc.Ualpha, &feng->foc.Ubeta);
-        /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1）
-         * 归一化基准用实测母线电压 Real_Vbus */
+        /* 通过 PWM 占空比驱动电机，并将 αβ 坐标系的电压转换为占空比后进行归一化：电压 → 占空比（量纲：无量纲 0~1） */
+        /* 归一化基准用实测母线电压 Real_Vbus */
         Pwm_Driver(feng, feng->foc.Ualpha / feng->foc.Real_Vbus,
                    feng->foc.Ubeta / feng->foc.Real_Vbus);
     }
@@ -573,8 +604,8 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
  */
 void FengFOC_HighPriority_Loop(void)
 {
-    /* 如果在初始化完成，进入函数
-     * (如果计算超时，会更新错误状态并停用此线程) */
+    /* 如果在初始化完成，进入函数 */
+    /* (如果计算超时，会更新错误状态并停用此线程) */
     if (Feng.status < MOTOR_STATUS_ENCODER_ERROR)
     {
         /* 计算编码器和电流，运算 PID 并执行 PWM 调制 */

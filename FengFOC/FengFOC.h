@@ -10,6 +10,9 @@
 #include "Feng_LTD.h"
 #include "Feng_PLL.h"
 #include "Feng_Filter.h"
+#include "Feng_PID.h"
+#include "Feng_Feedforward.h"
+#include "Feng_Identify.h"
 
 #define PWM_MODE_SPWM 0x00  // SPWM 调制
 #define PWM_MODE_SVPWM 0x01 // SVPWM 调制
@@ -31,18 +34,21 @@
 
 typedef struct
 {
+    /* 电流环参数 */
+    PID_Typedef_t Current_D; // (电流单环) PID 电流环 D 轴参数
+    PID_Typedef_t Current_Q; // (电流单环) PID 电流环 Q 轴参数
 
     /* 滤波器参数 */
-    LPF_Typedef_t LPF_D;       // (电流数据)电机 D 轴滤波
-    LPF_Typedef_t LPF_Q;       // (电流数据)电机 Q 轴滤波
-    LPF_Typedef_t LPF_encoder; // (速度数据)速度信号滤波
+    LPF_Typedef_t LPF_D;       // (电流数据) 电机 D 轴滤波
+    LPF_Typedef_t LPF_Q;       // (电流数据) 电机 Q 轴滤波
+    LPF_Typedef_t LPF_encoder; // (速度数据) 速度信号滤波
 
     /* 锁相环参数 */
     PLL_Typedef_t PLL_encoder; // (PLL 锁相环)角度跟踪锁相环
 
 #if IS_LTD_MODE
-    LTD_Typedef_t LTD; // (最速控制)LTD 仿制效果，输入速度不突变
-#endif              // IS_LTD_MODE
+    LTD_Typedef_t LTD; // (最速控制) LTD 仿制效果，输入速度不突变
+#endif                 // IS_LTD_MODE
 
 } MOTOR_TRANSFER_Typedef_t;
 
@@ -58,19 +64,19 @@ typedef struct
 
 typedef struct
 {
-    float Real_Id;
-    float Real_Iq;
+    float Real_Id; // 实际 D 轴电流
+    float Real_Iq; // 实际 Q 轴电流
 
-    float Real_Ia;
-    float Real_Ib;
-    float Real_Ic;
+    float Real_Ia; // 实际 A 相电流
+    float Real_Ib; // 实际 B 相电流
+    float Real_Ic; // 实际 C 相电流
 
-    float Real_Ialpha;
-    float Real_Ibeta;
+    float Real_Ialpha; // 实际 α 轴电流
+    float Real_Ibeta;  // 实际 β 轴电流
 
-    float Final_Gain;
-    int32_t Current_offset0;
-    int32_t Current_offset1;
+    float Final_Gain;        // 最终 ADC 电流采样增益，用于调整电流环输出
+    int32_t Current_offset0; // 相线电流采样偏移量 0
+    int32_t Current_offset1; // 相线电流采样偏移量 1
 } MOTOR_CURRENT_Typedef_t;
 
 typedef struct
@@ -104,6 +110,8 @@ typedef struct
 
 typedef struct
 {
+    IDENTIFY_Typedef_t identify; // 电机参数辨识结构体
+
     uint8_t Poles; // 电机的极对数
     float VBUS;    // 标定的母线电压，单位 V
 

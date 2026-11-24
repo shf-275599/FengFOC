@@ -32,6 +32,27 @@
 #define Switch_SPWM_Inject_Mode 2U
 
 /**
+ * @description: 宏定义0-2决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要1)
+ * @reminder: 0->不开启电机的参数辨识
+ * @reminder: 1->开启辨识，只执行基础的Rs、Ls（适用于SPMSM表贴电机，实际测Ld）
+ * @reminder: 2->开启辨识，只执行基础的Rs、Ld、Lq（需要电机与定位0度后，锁定电机测电感）
+ * @reminder: 3->开启辨识，单独的Flux。J和B暂时还无法实现...
+ * @reminder: （所有任务之前，可提前填入粗略的参数，让电机勉强运行起来）
+ * @reminder: （之所以单独测，是因为Flux想要电机空载旋转，而和锁定电机测电感相悖）
+ * @reminder: （选择3号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间）
+ * @return {*}
+ */
+#define Switch_Motor_Identify_Mode 0U
+
+/**
+ * @description: 宏定义决定“电流前馈”是否开启
+ * @reminder: 0->不开启电流前馈
+ * @reminder: 1->开启电流前馈
+ * @return {*}
+ */
+#define Enable_Current_Feedforward 1U // 开启电流前馈
+
+/**
  * @description: 宏定义决定“打印调试”是否开启
  * @reminder: 0->不开启打印调试
  * @reminder: 1->开启打印调试
