@@ -57,6 +57,12 @@ static inline void User_Usart_Tx(void)
     Feng.print.fdata[26] = Feng.transfer.Velocity.integral; // 速度环积分项，A（调 Ki、看抗饱和）
     Feng.print.fdata[27] = Feng.foc.Target_MSpeed;          // 目标机械角速度，rad/s
     Feng.print.fdata[28] = Feng.encoder.Real_MSpeed;        // 实际机械角速度，rad/s
+
+    /* 位置环 */
+    Feng.print.fdata[29] = Feng.transfer.Position.output;   // 位置环 PID 原始输出，rad
+    Feng.print.fdata[30] = Feng.transfer.Position.integral; // 位置环积分项，rad（调 Ki、看抗饱和）
+    Feng.print.fdata[31] = Feng.foc.Target_MAngle;          // 目标机械角度，rad
+    Feng.print.fdata[32] = Feng.encoder.Real_MAngle;        // 实际机械角度，rad
 }
 
 #endif

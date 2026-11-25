@@ -10,7 +10,7 @@
 
 #define CONFIG_SPWM_INJECT_MODE Switch_SPWM_Inject_Mode // 选择 SPWM 注入方式
 
-#define CONFIG_Velocity_CONTROL_MODE Switch_Velocity_Control_Mode // 选择转速环控制模式
+#define CONFIG_VELOCITY_CONTROL_MODE Switch_Velocity_Control_Mode // 选择转速环控制模式
 
 #define CONFIG_IDENTIFY_MODE Switch_Motor_Identify_Mode // 选择电机参数辨识模式
 

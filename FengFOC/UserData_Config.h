@@ -12,7 +12,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 4U
+#define Switch_Motor_Mode 5U
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
@@ -84,7 +84,7 @@
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 29U
+#define Define_TX_Channel_Count 33U
 
 /**
  * @description: 宏定义决定“定时器中断频率周期”

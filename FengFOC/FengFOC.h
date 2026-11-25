@@ -47,6 +47,9 @@ typedef struct
     /* 转速环参数 */
     PID_Typedef_t Velocity; // (速度-电流双环)双 PID 速度外环参数
 
+    /* 位置环参数 */
+    PID_Typedef_t Position; // (位置-速度-电流三环)位置外环参数
+
     /* 滤波器参数 */
     LPF_Typedef_t LPF_D;       // (电流数据) 电机 D 轴滤波
     LPF_Typedef_t LPF_Q;       // (电流数据) 电机 Q 轴滤波

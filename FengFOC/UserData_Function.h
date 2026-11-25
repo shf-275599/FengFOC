@@ -34,7 +34,7 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_Q.IntMax = 10.0f; // Q 轴积分更宽：要扛负载和反电动势残余
     user->transfer.Current_Q.IntMin = -10.0f;
 
-    /* 速度环参数 */
+    /* 转速环参数 */
     user->transfer.Velocity.Kp = 0.01f;
     user->transfer.Velocity.Ki = 0.5f;
     user->transfer.Velocity.Kd = 0.0f;
@@ -43,6 +43,16 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Velocity.OutMin = -1.6f;
     user->transfer.Velocity.IntMax = 2.0f;
     user->transfer.Velocity.IntMin = -2.0f;
+
+    /* 位置环参数 */
+    user->transfer.Position.Kp = 80.0f;
+    user->transfer.Position.Ki = 0.0f;
+    user->transfer.Position.Kd = 0.0f;
+    user->transfer.Position.Wc = 100.0f;
+    user->transfer.Position.OutMax = 10.0f;
+    user->transfer.Position.OutMin = -10.0f;
+    user->transfer.Position.IntMax = 10.0f;
+    user->transfer.Position.IntMin = -10.0f;
 
     /* 响应倍数参数 */
     user->value.Response = 5; // 响应带宽倍数(核心参数)
@@ -74,8 +84,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 
 static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
-    user->foc.Target_MSpeed = 20.0f;
-    user->foc.Target_MAngle = 0.0f;
+    user->foc.Target_MSpeed = 0.0f;
+    user->foc.Target_MAngle = 20.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
     user->foc.Target_Vf_Uq = 0.0f;
