@@ -17,7 +17,7 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     /* 电流环参数 */
     user->transfer.Current_D.Kp = 2.0f;
-    user->transfer.Current_D.Ki = 1.0f;
+    user->transfer.Current_D.Ki = 18800.0f;
     user->transfer.Current_D.Kd = 0.0f;
     user->transfer.Current_D.Wc = 100.0f;
     user->transfer.Current_D.OutMax = 6.0f; // 12V 母线 SVPWM 线性区 ≈ 6.9V，取 ±6V
@@ -26,7 +26,7 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_D.IntMin = -8.0f;
 
     user->transfer.Current_Q.Kp = 2.0f;
-    user->transfer.Current_Q.Ki = 1.0f;
+    user->transfer.Current_Q.Ki = 18800.0f;
     user->transfer.Current_Q.Kd = 0.0f;
     user->transfer.Current_Q.Wc = 100.0f;
     user->transfer.Current_Q.OutMax = 6.0f;
@@ -35,8 +35,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_Q.IntMin = -10.0f;
 
     /* 速度环参数 */
-    user->transfer.Velocity.Kp = 0.0095f;
-    user->transfer.Velocity.Ki = 1.0f;
+    user->transfer.Velocity.Kp = 0.01f;
+    user->transfer.Velocity.Ki = 0.5f;
     user->transfer.Velocity.Kd = 0.0f;
     user->transfer.Velocity.Wc = 100.0f;
     user->transfer.Velocity.OutMax = 1.6f;
@@ -79,7 +79,7 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
     user->foc.Target_Vf_Uq = 0.0f;
-    user->foc.Target_IF_Iq = 0.42f;
+    user->foc.Target_IF_Iq = 0.0f;
     user->foc.Speed_in = 0.0f;
     user->foc.Ud_in = 0.0f;
     user->foc.Uq_in = 0.0f;
