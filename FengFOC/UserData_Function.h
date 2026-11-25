@@ -154,13 +154,15 @@ static inline void User_PwmDuty_Set(uint32_t duty_a,
 }
 
 /**
- * @brief 通信接口发送数据
- * @param ch 数据缓冲区指针
+ * @brief 通信接口发送数据（DMA 非阻塞）
+ * @param ch 数据缓冲区指针，须在发送完成前保持有效（Feng.print 为全局量，满足）
  * @param size 数据长度，单位字节
+ * @note   上一帧未发完时返回 HAL_BUSY，本帧丢弃；TX DMA 为 Normal 模式发完自动停，
+ *         1ms 节流 > 136B@2Mbps≈0.68ms 发送时长，正常时序不会触发丢帧
  */
 static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
 {
-    HAL_UART_Transmit(&huart3, ch, size, 0xFFFFU);
+    (void)HAL_UART_Transmit_DMA(&huart3, ch, size);
 }
 
 static inline void User_Peripheral_Init(void)

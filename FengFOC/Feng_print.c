@@ -17,11 +17,11 @@ void Print_Tx_Init(FengFOC_PRINT_Typedef_t *print)
 
 /**
  * @brief  JustFloat 帧发送，主循环轮询调用
- * @note   每 1ms 发送一帧（CH_COUNT 通道 ×4B + 4B 帧尾 = 88 字节 @2Mbps 阻塞约 440us）
+ * @note   每 1ms 发送一帧
  */
 void Print_Tx_Loop(FengFOC_PRINT_Typedef_t *print)
 {
-    /* 1ms 节流：阻塞发送下必须限频，避免主循环被串口占满 */
+    /* 1ms 节流：控制 JustFloat 帧率（DMA 发送，忙时 User_CommInterfaceSet 内丢帧） */
     static uint32_t last_tick = 0U;
     uint32_t now = HAL_GetTick();
     if (now == last_tick)
