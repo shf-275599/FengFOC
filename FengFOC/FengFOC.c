@@ -2,6 +2,8 @@
 
 #include "UserData_Config.h"
 #include "UserData_Function.h"
+#include "UserData_TransferPara.h"
+#include "UserData_MotorPara.h"
 
 static void Function_Motor_Start(void);
 static void Function_Motor_Stop(void);
