@@ -14,11 +14,13 @@
 
 #define CONFIG_IDENTIFY_MODE Switch_Motor_Identify_Mode // 选择电机参数辨识模式
 
-#define CONFIG_CURRENT_FF Enable_Current_Feedforward // 选择是否开启电流前馈
+#define CONFIG_CURRENT_FF Enable_Current_Feedforward // 使能电流前馈
 
-#define CONFIG_VELOCITY_FF Enable_Velocity_Feedforward // 选择是否开启转速前馈
+#define CONFIG_VELOCITY_FF Enable_Velocity_Feedforward // 使能转速前馈
 
-#define CONFIG_PRINTF_DEBUG Enable_Printf_Debug // 选择是否开启打印调试
+#define CONFIG_PRINTF_DEBUG Enable_Printf_Debug // 使能打印调试
+
+#define CONFIG_USART_TX_JUSTFLOAT Enable_USART_TX_JustFloat // 使能串口 JustFloat 帧发送
 
 #define CONFIG_TX_CH_COUNT Define_TX_Channel_Count // 设置发送通道数量
 

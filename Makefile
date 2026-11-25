@@ -40,7 +40,7 @@ APP/Callback/app_callback.c \
 BSP/Encoder/MT6701.c \
 FengFOC/FengFOC.c \
 FengFOC/Feng_math.c \
-FengFOC/Feng_print.c \
+FengFOC/Feng_transceive.c \
 FengFOC/Feng_spwm.c \
 FengFOC/Feng_svpwm.c \
 FengFOC/Feng_MotorStatus.c \

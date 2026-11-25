@@ -30,10 +30,10 @@ static inline void User_PwmDuty_Set(uint32_t duty_a,
 
 /**
  * @brief 通信接口发送数据
- * @param ch 数据缓冲区指针，须在发送完成前保持有效（Feng.print 为全局量，满足）
+ * @param ch 数据缓冲区指针，须在发送完成前保持有效
  * @param size 数据长度，单位字节
  */
-static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
+static inline void User_Transmit(uint8_t *ch, uint16_t size)
 {
     (void)HAL_UART_Transmit_DMA(&huart3, ch, size);
 }

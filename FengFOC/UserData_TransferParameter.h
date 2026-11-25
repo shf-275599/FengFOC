@@ -1,5 +1,5 @@
-#ifndef __USER_DATA_TRANSFER_PAR_H__
-#define __USER_DATA_TRANSFER_PAR_H__
+#ifndef __USERDATA_TRANSFERPARAMETER_H__
+#define __USERDATA_TRANSFERPARAMETER_H__
 
 #include "FengFOC.h"
 

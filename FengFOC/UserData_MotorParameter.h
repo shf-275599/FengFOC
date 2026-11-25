@@ -1,5 +1,5 @@
-#ifndef __USER_DATA_MOTOR_PAR_H__
-#define __USER_DATA_MOTOR_PAR_H__
+#ifndef __USERDATA_MOTORPARAMETER_H__
+#define __USERDATA_MOTORPARAMETER_H__
 
 #include "FengFOC.h"
 

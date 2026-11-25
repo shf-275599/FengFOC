@@ -33,6 +33,6 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi->Instance == SPI1)
     {
-        MT6701_ProcessDMA(); /* 拉高CS + 解析数据 + CRC校验 + 更新角度 */
+        MT6701_ProcessDMA(); // 拉高CS + 解析数据 + CRC校验 + 更新角度
     }
 }

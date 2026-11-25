@@ -2,16 +2,11 @@
 #define __USERDATA_COMM_H__
 
 #include "FengFOC.h"
-#include "MT6701.h"
-
-extern MT6701_SensorType mt6701;
-extern volatile uint16_t adc1_raw_value[3];
-extern volatile uint16_t adc2_raw_value;
 
 /**
  * @brief 打印通道数据采集，填充 JustFloat 帧的各通道数值
  */
-static inline void User_USART_JustFloat_Transmit(void)
+static inline void User_USART_JustFloat_ChannelData(void)
 {
     /* 状态机编号 */
     Feng.print.fdata[0] = (float)Feng.status;

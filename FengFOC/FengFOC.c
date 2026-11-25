@@ -2,8 +2,8 @@
 
 #include "UserData_Config.h"
 #include "UserData_Function.h"
-#include "UserData_TransferPara.h"
-#include "UserData_MotorPara.h"
+#include "UserData_TransferParameter.h"
+#include "UserData_MotorParameter.h"
 
 static void Function_Motor_Start(void);
 static void Function_Motor_Stop(void);
@@ -655,7 +655,7 @@ static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
 #if CONFIG_PRINTF_DEBUG
     /* 发送数据到上位机 */
-    Print_Tx_Loop(&feng->print);
+    Print_Transmit_Loop(&feng->print);
 #endif
 }
 
@@ -776,7 +776,7 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        Print_Tx_Init(&Feng.print);
+        Print_Transmit_Init(&Feng.print);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;

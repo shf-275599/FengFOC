@@ -80,6 +80,14 @@
 #define Enable_Printf_Debug 1U
 
 /**
+ * @description: 宏定义决定“串口发送 JustFloat 帧”是否开启
+ * @reminder: 0->不开启 JustFloat 帧
+ * @reminder: 1->开启 JustFloat 帧
+ * @return {*}
+ */
+#define Enable_USART_TX_JustFloat 1U
+
+/**
  * @description: 宏定义决定“打印通道数”
  * @reminder: N->打印通道数为 N 个
  * @return {*}
