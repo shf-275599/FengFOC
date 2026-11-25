@@ -158,7 +158,7 @@ static inline void User_PwmDuty_Set(uint32_t duty_a,
  * @param ch 数据缓冲区指针，须在发送完成前保持有效（Feng.print 为全局量，满足）
  * @param size 数据长度，单位字节
  * @note   上一帧未发完时返回 HAL_BUSY，本帧丢弃；TX DMA 为 Normal 模式发完自动停，
- *         1ms 节流 > 136B@2Mbps≈0.68ms 发送时长，正常时序不会触发丢帧
+ *         1ms 节流 > 单帧发送时长（CH_COUNT×4+4 字节 @2Mbps），正常时序不会触发丢帧
  */
 static inline void User_CommInterfaceSet(uint8_t *ch, uint16_t size)
 {
