@@ -31,7 +31,7 @@ void Print_Tx_Loop(FengFOC_PRINT_Typedef_t *print)
     last_tick = now;
 
     /* 采集打印数据，填充帧的各通道 */
-    User_Usart_Tx();
+    User_USART_JustFloat_Transmit();
     /* 整帧发送：CH_COUNT 通道 float + 4 字节帧尾 */
     User_CommInterfaceSet((uint8_t *)print, sizeof(FengFOC_PRINT_Typedef_t));
 }

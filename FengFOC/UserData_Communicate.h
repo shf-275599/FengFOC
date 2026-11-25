@@ -11,7 +11,7 @@ extern volatile uint16_t adc2_raw_value;
 /**
  * @brief 打印通道数据采集，填充 JustFloat 帧的各通道数值
  */
-static inline void User_Usart_Tx(void)
+static inline void User_USART_JustFloat_Transmit(void)
 {
     /* 状态机编号 */
     Feng.print.fdata[0] = (float)Feng.status;
