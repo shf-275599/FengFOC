@@ -19,9 +19,9 @@ typedef struct
 {
     char *Name;
     uint8_t Args;
-    ShellCallback Callback;
-    float (*Getter)(void); // 读取当前值，命令不带参数时输出
-    const char *Desc;      // help 输出里的用法与说明
+    ShellCallback Callback; // 设置回调，填 NULL 表示只读命令（带参数执行时提示 read-only）
+    float (*Getter)(void);  // 读取当前值，命令不带参数时输出
+    const char *Desc;       // help 输出里的用法与说明
 } SHELL_CMD_Typedef_t;
 
 typedef struct

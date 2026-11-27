@@ -37,13 +37,18 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
     User_Transmit((uint8_t *)tx, sizeof(TRANSMIT_Typedef_t));
 }
 
+void Receive_Init(RECEIVE_Typedef_t *rx)
+{
+      Shell_Init();
+}
+
 void Receive_Event(RECEIVE_Typedef_t *rx)
 {
     /* 交给 shell 按当前模式处理（波形流只识别 "shell"，终端做行编辑） */
     Shell_PushBytes(rx->buffer, rx->size);
 }
 
-void Receive_Loop(void)
+void Receive_Loop(RECEIVE_Typedef_t *rx)
 {
     Shell_Loop();
 }

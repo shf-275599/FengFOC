@@ -2,6 +2,7 @@
 
 #include "FengFOC.h"
 #include "UserData_Function.h"
+#include "UserData_Shell.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -152,7 +153,7 @@ static void Shell_EnterTerminal(SHELL_Typedef_t *shell)
 }
 
 // =============================== 终端模式(行编辑与命令) =============================
-/* help：列出内建命令和指令字典，说明字段取自指令字典 */
+/* help：列出内建命令、用户命令和指令字典，说明字段取自指令字典 */
 static void Shell_PrintHelp(void)
 {
     printf("%-10s %s\r\n", "help", "show this help");
@@ -160,6 +161,10 @@ static void Shell_PrintHelp(void)
     for (uint8_t i = 0U; i < CMD_COUNT; i++)
     {
         printf("%-10s %s\r\n", Cmd_Dict[i].Name, Cmd_Dict[i].Desc);
+    }
+    for (uint8_t i = 0U; i < USER_CMD_COUNT; i++)
+    {
+        printf("%-10s %s\r\n", User_Cmd_Dict[i].Name, User_Cmd_Dict[i].Desc);
     }
     printf("%-10s %s\r\n", "note", "a command without value shows its current one");
 }
@@ -243,44 +248,64 @@ static void Shell_ProcessLine(SHELL_Typedef_t *shell)
         return;
     }
 
-    for (uint8_t i = 0U; i < CMD_COUNT; i++)
+    /* 命令查找：内建命令表在前（重名时内建优先），用户命令表在后（UserData_Shell.h） */
+    SHELL_CMD_Typedef_t *const cmd_tables[] = {Cmd_Dict, User_Cmd_Dict};
+    const uint8_t cmd_counts[] = {(uint8_t)CMD_COUNT, (uint8_t)USER_CMD_COUNT};
+    for (uint8_t t = 0U; t < (uint8_t)(sizeof(cmd_tables) / sizeof(cmd_tables[0])); t++)
     {
-        if (strcmp(name, Cmd_Dict[i].Name) == 0)
+        for (uint8_t i = 0U; i < cmd_counts[t]; i++)
         {
-            uint8_t is_query = (uint8_t)(*arg == '\0'); // 不带参数：查询当前值
-
-            /* 数值之后不允许再有其他字符，例如 "Speed abc" 不执行 */
-            if ((!is_query) && (*end != '\0'))
+            if (strcmp(name, cmd_tables[t][i].Name) == 0)
             {
-                printf("%s: invalid value \"%s\"\r\n", name, arg);
-                return;
-            }
+                uint8_t is_query = (uint8_t)(*arg == '\0'); // 不带参数：查询当前值
 
-            /* Motor 是开关量，反馈用文字 */
-            if (strcmp(name, "Motor") == 0)
-            {
+                /* 数值之后不允许再有其他字符，例如 "Speed abc" 不执行 */
+                if ((!is_query) && (*end != '\0'))
+                {
+                    printf("%s: invalid value \"%s\"\r\n", name, arg);
+                    return;
+                }
+
+                /* 只读命令（无设置回调）：仅支持查询，带参数时提示只读 */
+                if (cmd_tables[t][i].Callback == NULL)
+                {
+                    if (is_query)
+                    {
+                        Shell_PrintValue(name, "is", cmd_tables[t][i].Getter());
+                    }
+                    else
+                    {
+                        printf("%s: read-only command\r\n", name);
+                    }
+                    return;
+                }
+
+                /* Motor 是开关量，反馈用文字 */
+                if (strcmp(name, "Motor") == 0)
+                {
+                    if (is_query)
+                    {
+                        printf("Motor is %s\r\n", (cmd_tables[t][i].Getter() != 0.0f) ? "running" : "stopped");
+                    }
+                    else
+                    {
+                        cmd_tables[t][i].Callback(value);
+                        printf("Motor %s\r\n", (value > 0.0f) ? "started" : "stopped");
+                    }
+                    return;
+                }
+
                 if (is_query)
                 {
-                    printf("Motor is %s\r\n", (Cmd_Dict[i].Getter() != 0.0f) ? "running" : "stopped");
+                    Shell_PrintValue(name, "is", cmd_tables[t][i].Getter());
                 }
                 else
                 {
-                    Cmd_Dict[i].Callback(value);
-                    printf("Motor %s\r\n", (value > 0.0f) ? "started" : "stopped");
+                    cmd_tables[t][i].Callback(value);
+                    Shell_PrintValue(name, "set to", value);
                 }
                 return;
             }
-
-            if (is_query)
-            {
-                Shell_PrintValue(name, "is", Cmd_Dict[i].Getter());
-            }
-            else
-            {
-                Cmd_Dict[i].Callback(value);
-                Shell_PrintValue(name, "set to", value);
-            }
-            return;
         }
     }
     printf("%s: command not found\r\n", name);

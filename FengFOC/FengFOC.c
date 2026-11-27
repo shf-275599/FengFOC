@@ -658,7 +658,7 @@ static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Receive_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Receive_Loop();
+    Receive_Loop(&feng->transceive.rx);
 }
 
 // ============================= FengFOC汇总函数(仅实现) ============================
@@ -779,6 +779,7 @@ void FengFOC_Main_Loop(void)
     if (count == 0)
     {
         Transmit_Init(&Feng.transceive.tx);
+        Receive_Init(&Feng.transceive.rx);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;
