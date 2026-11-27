@@ -75,7 +75,7 @@ static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng);
 static void ErrStatus_Handle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng);
-static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng);
+static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
 static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
@@ -124,7 +124,7 @@ static void Function_Set_Target_MAngle(float Target_MAngle)
 
 static void Function_Set_TxData(uint8_t Channel, float Data)
 {
-    Feng.print.fdata[Channel] = Data;
+    Feng.transmit.fdata[Channel] = Data;
 }
 
 // ============================= FengFOC版本代码(仅实现) ============================
@@ -652,12 +652,9 @@ static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
     }
 }
 
-static void Printf_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-#if CONFIG_PRINTF_DEBUG
-    /* 发送数据到上位机 */
-    Print_Transmit_Loop(&feng->print);
-#endif
+    Transmit_Loop(&feng->transmit);
 }
 
 // ============================= FengFOC汇总函数(仅实现) ============================
@@ -777,7 +774,7 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        Print_Transmit_Init(&Feng.print);
+        Transmit_Init(&Feng.transmit);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;
@@ -786,6 +783,6 @@ void FengFOC_Main_Loop(void)
     /* 接收到开启电机才初始化的函数 */
     FengFOC_InitManage_Loop(&Feng);
 
-    /* 正常运行时串口打印数据 */
-    Printf_Normal_Loop(&Feng);
+    /* 发送数据 */
+    Transmit_Normal_Loop(&Feng);
 }

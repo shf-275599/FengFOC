@@ -7,10 +7,10 @@
 typedef struct
 {
     float fdata[CONFIG_TX_CH_COUNT]; // 各通道数值
-    uint8_t tail[4];       // 帧尾 {0x00,0x00,0x80,0x7f}（+NaN 位模式）
-} FengFOC_PRINT_Typedef_t;
+    uint8_t tail[4];                 // 帧尾 {0x00,0x00,0x80,0x7f}（+NaN 位模式）
+} TRANSMIT_Typedef_t;
 
-void Print_Transmit_Init(FengFOC_PRINT_Typedef_t *print);
-void Print_Transmit_Loop(FengFOC_PRINT_Typedef_t *print);
+void Transmit_Init(TRANSMIT_Typedef_t *tx);
+void Transmit_Loop(TRANSMIT_Typedef_t *tx);
 
 #endif

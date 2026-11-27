@@ -18,8 +18,6 @@
 
 #define CONFIG_VELOCITY_FF Enable_Velocity_Feedforward // 使能转速前馈
 
-#define CONFIG_PRINTF_DEBUG Enable_Printf_Debug // 使能打印调试
-
 #define CONFIG_USART_TX_JUSTFLOAT Enable_USART_TX_JustFloat // 使能串口 JustFloat 帧发送
 
 #define CONFIG_TX_CH_COUNT Define_TX_Channel_Count // 设置发送通道数量

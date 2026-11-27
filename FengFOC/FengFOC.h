@@ -162,7 +162,7 @@ typedef struct
     MOTOR_CURRENT_Typedef_t current; // 电流的参数
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
-    FengFOC_PRINT_Typedef_t print;   // JustFloat 打印帧
+    TRANSMIT_Typedef_t transmit;     // 发送数据
 
     void (*Func_MotorStart)(void);           // 控制接口->启动电机
     void (*Func_MotorStop)(void);            // 控制接口->停止电机
