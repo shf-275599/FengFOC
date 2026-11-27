@@ -35,6 +35,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
     if (huart->Instance == USART3)
     {
+        Feng.transceive.rx.size = Size; // 记录本次收到的字节数
         Receive_Event(&Feng.transceive.rx);
 
         /* 打开串口DMA空闲中断接收 */

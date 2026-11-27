@@ -100,6 +100,7 @@ int main(void)
   MX_ADC1_Init();
   MX_ADC2_Init();
   /* USER CODE BEGIN 2 */
+  Shell_Init();
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
   /* USER CODE END 2 */
 
@@ -107,7 +108,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    Shell_Loop();
     FengFOC_Main_Loop();
+    Receive_Loop();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

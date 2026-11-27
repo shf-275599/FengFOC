@@ -25,5 +25,6 @@ typedef struct
 void Transmit_Init(TRANSMIT_Typedef_t *tx);
 void Transmit_Loop(TRANSMIT_Typedef_t *tx);
 void Receive_Event(RECEIVE_Typedef_t *rx);
+void Receive_Loop(void);
 
 #endif

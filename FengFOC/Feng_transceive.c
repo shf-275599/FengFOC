@@ -15,6 +15,12 @@ void Transmit_Init(TRANSMIT_Typedef_t *tx)
 
 void Transmit_Loop(TRANSMIT_Typedef_t *tx)
 {
+    /* 终端模式下串口让给 shell，暂停发送波形帧 */
+    if (Shell.mode != SHELL_MODE_STREAM)
+    {
+        return;
+    }
+
     /* 1ms 节流 */
     static uint32_t last_tick = 0U;
     uint32_t now = HAL_GetTick();
@@ -33,13 +39,24 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
 
 void Receive_Event(RECEIVE_Typedef_t *rx)
 {
-    static uint8_t rx_data[CONFIG_RX_BUF_SIZE];
-    /* 转存数据 */
-    for (uint16_t i = 0; i < CONFIG_RX_BUF_SIZE; i++)
+    /* 交给 shell 按当前模式处理（波形流只识别 "shell"，终端做行编辑） */
+    Shell_PushBytes(rx->buffer, rx->size);
+}
+
+/**
+ * @brief   接收兜底：DMA 接收被 HAL 终止后重新挂上
+ * @note    仅在主循环调用。溢出等错误会让 HAL 结束接收并保持静默（只调用空的弱回调），
+ *          之后不再有中断重挂；这里靠 RxState 回到 READY 发现并重挂，把永久失灵降为丢几个字节后自愈。
+ *          正常收发时 READY 与重挂都发生在同一个中断里，主循环看不到。
+ */
+void Receive_Loop(void)
+{
+    if (huart3.RxState != HAL_UART_STATE_READY)
     {
-        rx_data[i] = Feng.transceive.rx.buffer[i];
+        return;
     }
 
-    /* 将接收到的数据发送回去 */
-    HAL_UART_Transmit_DMA(&huart3, rx_data, sizeof(rx_data));
+    /* 与 HAL_UARTEx_RxEventCallback 中的重挂一致；DMA 还在收尾时会返回错误，下一圈自动重试 */
+    (void)HAL_UARTEx_ReceiveToIdle_DMA(&huart3, Feng.transceive.rx.buffer, sizeof(Feng.transceive.rx.buffer));
+    __HAL_DMA_DISABLE_IT(&hdma_usart3_rx, DMA_IT_HT);
 }
