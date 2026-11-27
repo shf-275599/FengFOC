@@ -24,6 +24,8 @@
 
 #define CONFIG_TX_CH_COUNT Define_TX_Channel_Count // 设置发送通道数量
 
+#define CONFIG_RX_BUF_SIZE Define_RX_Buffer_Size // 接收缓冲区大小
+
 // ======================== 控制系统离散周期 宏定义 =========================
 // 离散控制周期大小
 #define PMSM_RUN_T TIM_T // 系统离散运行时间

@@ -27,6 +27,7 @@ FengFOC_SYSTEM_Typedef_t Feng = {
     .Func_Set_TxData = Function_Set_TxData,
 }; // 系统全局结构体
 
+volatile uint8_t rx_buffer[CONFIG_RX_BUF_SIZE];
 volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
 

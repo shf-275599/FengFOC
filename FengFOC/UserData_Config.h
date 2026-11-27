@@ -95,6 +95,13 @@
 #define Define_TX_Channel_Count 38U
 
 /**
+ * @description: 宏定义决定“串口接收缓冲区大小”
+ * @reminder: N->接收缓冲区大小为 N 字节
+ * @return {*}
+ */
+#define Define_RX_Buffer_Size 128U
+
+/**
  * @description: 宏定义决定“定时器中断频率周期”
  * @reminder: TIM_T->定时器中断周期，单位 s（最大频率的控制周期）
  * @return {*}
