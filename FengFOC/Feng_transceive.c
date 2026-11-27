@@ -21,6 +21,15 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
         return;
     }
 
+    /* 1ms 节流 */
+    static uint32_t last_tick = 0U;
+    uint32_t now = HAL_GetTick();
+    if (now == last_tick)
+    {
+        return;
+    }
+    last_tick = now;
+
 #if CONFIG_USART_TX_JUSTFLOAT
     /* 填充串口数据帧的各通道 */
     User_USART_JustFloat_ChannelData();
@@ -31,16 +40,22 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
 
 void Receive_Init(RECEIVE_Typedef_t *rx)
 {
-      Shell_Init();
+#if CONFIG_SHELL
+    Shell_Init();
+#endif
 }
 
 void Receive_Event(RECEIVE_Typedef_t *rx)
 {
+#if CONFIG_SHELL
     /* 交给 shell 按当前模式处理（波形流只识别 "shell"，终端做行编辑） */
     Shell_PushBytes(rx->buffer, rx->size);
+#endif
 }
 
 void Receive_Loop(RECEIVE_Typedef_t *rx)
 {
+#if CONFIG_SHELL
     Shell_Loop();
+#endif
 }

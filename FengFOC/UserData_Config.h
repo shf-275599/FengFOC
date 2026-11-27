@@ -94,6 +94,14 @@
 #define Define_RX_Buffer_Size 128U
 
 /**
+ * @description: 宏定义决定“使能 shell 模式”是否开启
+ * @reminder: 0->不开启 shell 模式
+ * @reminder: 1->开启 shell 模式
+ * @return {*}
+ */
+#define Enable_Shell 1U
+
+/**
  * @description: 宏定义决定“定时器中断频率周期”
  * @reminder: TIM_T->定时器中断周期，单位 s（最大频率的控制周期）
  * @return {*}

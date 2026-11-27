@@ -24,6 +24,8 @@
 
 #define CONFIG_RX_BUF_SIZE Define_RX_Buffer_Size // 接收缓冲区大小
 
+#define CONFIG_SHELL Enable_Shell // 使能 shell 模式
+
 // ======================== 控制系统离散周期 宏定义 =========================
 // 离散控制周期大小
 #define PMSM_RUN_T TIM_T // 系统离散运行时间
