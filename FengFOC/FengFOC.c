@@ -656,6 +656,11 @@ static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     Transmit_Loop(&feng->transceive.tx);
 }
 
+static void Receive_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    Receive_Loop();
+}
+
 // ============================= FengFOC汇总函数(仅实现) ============================
 static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
@@ -784,4 +789,6 @@ void FengFOC_Main_Loop(void)
 
     /* 发送数据 */
     Transmit_Normal_Loop(&Feng);
+    /* 接收数据 */
+    Receive_Normal_Loop(&Feng);
 }

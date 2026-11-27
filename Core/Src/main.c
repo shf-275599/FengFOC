@@ -108,9 +108,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    Shell_Loop();
+    
     FengFOC_Main_Loop();
-    Receive_Loop();
+    
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

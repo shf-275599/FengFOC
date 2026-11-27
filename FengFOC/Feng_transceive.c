@@ -43,20 +43,7 @@ void Receive_Event(RECEIVE_Typedef_t *rx)
     Shell_PushBytes(rx->buffer, rx->size);
 }
 
-/**
- * @brief   接收兜底：DMA 接收被 HAL 终止后重新挂上
- * @note    仅在主循环调用。溢出等错误会让 HAL 结束接收并保持静默（只调用空的弱回调），
- *          之后不再有中断重挂；这里靠 RxState 回到 READY 发现并重挂，把永久失灵降为丢几个字节后自愈。
- *          正常收发时 READY 与重挂都发生在同一个中断里，主循环看不到。
- */
 void Receive_Loop(void)
 {
-    if (huart3.RxState != HAL_UART_STATE_READY)
-    {
-        return;
-    }
-
-    /* 与 HAL_UARTEx_RxEventCallback 中的重挂一致；DMA 还在收尾时会返回错误，下一圈自动重试 */
-    (void)HAL_UARTEx_ReceiveToIdle_DMA(&huart3, Feng.transceive.rx.buffer, sizeof(Feng.transceive.rx.buffer));
-    __HAL_DMA_DISABLE_IT(&hdma_usart3_rx, DMA_IT_HT);
+    Shell_Loop();
 }
