@@ -27,7 +27,6 @@ FengFOC_SYSTEM_Typedef_t Feng = {
     .Func_Set_TxData = Function_Set_TxData,
 }; // 系统全局结构体
 
-volatile uint8_t rx_buffer[CONFIG_RX_BUF_SIZE];
 volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
 
@@ -124,7 +123,7 @@ static void Function_Set_Target_MAngle(float Target_MAngle)
 
 static void Function_Set_TxData(uint8_t Channel, float Data)
 {
-    Feng.transmit.fdata[Channel] = Data;
+    Feng.transceive.tx.fdata[Channel] = Data;
 }
 
 // ============================= FengFOC版本代码(仅实现) ============================
@@ -654,7 +653,7 @@ static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Transmit_Loop(&feng->transmit);
+    Transmit_Loop(&feng->transceive.tx);
 }
 
 // ============================= FengFOC汇总函数(仅实现) ============================
@@ -774,7 +773,7 @@ void FengFOC_Main_Loop(void)
     static uint8_t count = 0;
     if (count == 0)
     {
-        Transmit_Init(&Feng.transmit);
+        Transmit_Init(&Feng.transceive.tx);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;

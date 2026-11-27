@@ -13,6 +13,7 @@
 #include "Feng_PID.h"
 #include "Feng_Feedforward.h"
 #include "Feng_Identify.h"
+#include "Feng_Shell.h"
 
 #define PWM_MODE_SPWM 0x00  // SPWM 调制
 #define PWM_MODE_SVPWM 0x01 // SVPWM 调制
@@ -162,7 +163,7 @@ typedef struct
     MOTOR_CURRENT_Typedef_t current; // 电流的参数
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
-    TRANSMIT_Typedef_t transmit;     // 发送数据
+    TRANSCEIVE_Typedef_t transceive; // 发送数据与接收数据
 
     void (*Func_MotorStart)(void);           // 控制接口->启动电机
     void (*Func_MotorStop)(void);            // 控制接口->停止电机

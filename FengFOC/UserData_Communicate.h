@@ -9,62 +9,62 @@
 static inline void User_USART_JustFloat_ChannelData(void)
 {
     /* 状态机编号 */
-    Feng.transmit.fdata[0] = (float)Feng.status;
+    Feng.transceive.tx.fdata[0] = (float)Feng.status;
 
     /* 位置环（外环，每组：目标 -> 实际 -> 输出 -> 积分） */
-    Feng.transmit.fdata[1] = Feng.foc.Target_MAngle;          // 目标机械角度，rad
-    Feng.transmit.fdata[2] = Feng.encoder.Real_MAngle;        // 实际机械角度，rad
-    Feng.transmit.fdata[3] = Feng.transfer.Position.output;   // 位置环 PID 原始输出，rad
-    Feng.transmit.fdata[4] = Feng.transfer.Position.integral; // 位置环积分项，rad（调 Ki、看抗饱和）
+    Feng.transceive.tx.fdata[1] = Feng.foc.Target_MAngle;          // 目标机械角度，rad
+    Feng.transceive.tx.fdata[2] = Feng.encoder.Real_MAngle;        // 实际机械角度，rad
+    Feng.transceive.tx.fdata[3] = Feng.transfer.Position.output;   // 位置环 PID 原始输出，rad
+    Feng.transceive.tx.fdata[4] = Feng.transfer.Position.integral; // 位置环积分项，rad（调 Ki、看抗饱和）
 
     /* 速度环 */
-    Feng.transmit.fdata[5] = Feng.foc.Target_MSpeed;          // 目标机械角速度，rad/s
-    Feng.transmit.fdata[6] = Feng.encoder.Real_MSpeed;        // 实际机械角速度，rad/s
-    Feng.transmit.fdata[7] = Feng.transfer.Velocity.output;   // 速度环 PID 原始输出，A
-    Feng.transmit.fdata[8] = Feng.transfer.Velocity.integral; // 速度环积分项，A（调 Ki、看抗饱和）
+    Feng.transceive.tx.fdata[5] = Feng.foc.Target_MSpeed;          // 目标机械角速度，rad/s
+    Feng.transceive.tx.fdata[6] = Feng.encoder.Real_MSpeed;        // 实际机械角速度，rad/s
+    Feng.transceive.tx.fdata[7] = Feng.transfer.Velocity.output;   // 速度环 PID 原始输出，A
+    Feng.transceive.tx.fdata[8] = Feng.transfer.Velocity.integral; // 速度环积分项，A（调 Ki、看抗饱和）
 
     /* 电流环 Q 轴（内环） */
-    Feng.transmit.fdata[9] = Feng.foc.Target_Iq;                // 目标 Q 轴电流，A
-    Feng.transmit.fdata[10] = Feng.current.Real_Iq;             // 实际 Q 轴电流，A
-    Feng.transmit.fdata[11] = Feng.transfer.Current_Q.output;   // 电流环 PID 原始输出，A
-    Feng.transmit.fdata[12] = Feng.transfer.Current_Q.integral; // 电流环积分项，A（调 Ki、看抗饱和）
+    Feng.transceive.tx.fdata[9] = Feng.foc.Target_Iq;                // 目标 Q 轴电流，A
+    Feng.transceive.tx.fdata[10] = Feng.current.Real_Iq;             // 实际 Q 轴电流，A
+    Feng.transceive.tx.fdata[11] = Feng.transfer.Current_Q.output;   // 电流环 PID 原始输出，A
+    Feng.transceive.tx.fdata[12] = Feng.transfer.Current_Q.integral; // 电流环积分项，A（调 Ki、看抗饱和）
 
     /* 电流环 D 轴 */
-    Feng.transmit.fdata[13] = Feng.foc.Target_Id;               // 目标 D 轴电流，A
-    Feng.transmit.fdata[14] = Feng.current.Real_Id;             // 实际 D 轴电流，A
-    Feng.transmit.fdata[15] = Feng.transfer.Current_D.output;   // 电流环 PID 原始输出，A
-    Feng.transmit.fdata[16] = Feng.transfer.Current_D.integral; // 电流环积分项，A（调 Ki、看抗饱和）
+    Feng.transceive.tx.fdata[13] = Feng.foc.Target_Id;               // 目标 D 轴电流，A
+    Feng.transceive.tx.fdata[14] = Feng.current.Real_Id;             // 实际 D 轴电流，A
+    Feng.transceive.tx.fdata[15] = Feng.transfer.Current_D.output;   // 电流环 PID 原始输出，A
+    Feng.transceive.tx.fdata[16] = Feng.transfer.Current_D.integral; // 电流环积分项，A（调 Ki、看抗饱和）
 
     /* 电压链 dq -> αβ */
-    Feng.transmit.fdata[17] = Feng.foc.Ud_in;  // 输入 D 轴电压，V
-    Feng.transmit.fdata[18] = Feng.foc.Uq_in;  // 输入 Q 轴电压，V
-    Feng.transmit.fdata[19] = Feng.foc.Ualpha; // α 轴电压，V
-    Feng.transmit.fdata[20] = Feng.foc.Ubeta;  // β 轴电压，V
+    Feng.transceive.tx.fdata[17] = Feng.foc.Ud_in;  // 输入 D 轴电压，V
+    Feng.transceive.tx.fdata[18] = Feng.foc.Uq_in;  // 输入 Q 轴电压，V
+    Feng.transceive.tx.fdata[19] = Feng.foc.Ualpha; // α 轴电压，V
+    Feng.transceive.tx.fdata[20] = Feng.foc.Ubeta;  // β 轴电压，V
 
     /* ADC 相电流采样与 Clark 中间量 */
-    Feng.transmit.fdata[21] = Feng.current.Real_Ia;     // A 相电流，A
-    Feng.transmit.fdata[22] = Feng.current.Real_Ib;     // B 相电流，A
-    Feng.transmit.fdata[23] = Feng.current.Real_Ic;     // C 相电流，A
-    Feng.transmit.fdata[24] = Feng.current.Real_Ialpha; // α 轴电流，A（Clark 中间量，调采样相序）
-    Feng.transmit.fdata[25] = Feng.current.Real_Ibeta;  // β 轴电流，A（Clark 中间量，调采样相序）
+    Feng.transceive.tx.fdata[21] = Feng.current.Real_Ia;     // A 相电流，A
+    Feng.transceive.tx.fdata[22] = Feng.current.Real_Ib;     // B 相电流，A
+    Feng.transceive.tx.fdata[23] = Feng.current.Real_Ic;     // C 相电流，A
+    Feng.transceive.tx.fdata[24] = Feng.current.Real_Ialpha; // α 轴电流，A（Clark 中间量，调采样相序）
+    Feng.transceive.tx.fdata[25] = Feng.current.Real_Ibeta;  // β 轴电流，A（Clark 中间量，调采样相序）
 
     /* 角度相位与标定记录 */
-    Feng.transmit.fdata[26] = Feng.encoder.Real_EAngle; // 电角度，rad（电流环相位/PLL 收敛判据）
-    Feng.transmit.fdata[27] = Feng.encoder.Real_ESpeed; // 电角速度，rad/s（电流前馈实际输入）
-    Feng.transmit.fdata[28] = Feng.encoder.Real_Offset; // 编码器零偏，rad（上电强拖标定结果）
+    Feng.transceive.tx.fdata[26] = Feng.encoder.Real_EAngle; // 电角度，rad（电流环相位/PLL 收敛判据）
+    Feng.transceive.tx.fdata[27] = Feng.encoder.Real_ESpeed; // 电角速度，rad/s（电流前馈实际输入）
+    Feng.transceive.tx.fdata[28] = Feng.encoder.Real_Offset; // 编码器零偏，rad（上电强拖标定结果）
 
     /* 调制与 PWM */
-    Feng.transmit.fdata[29] = Feng.foc.Da;                                    // A 相占空比，0~1
-    Feng.transmit.fdata[30] = Feng.foc.Db;                                    // B 相占空比，0~1
-    Feng.transmit.fdata[31] = Feng.foc.Dc;                                    // C 相占空比，0~1
-    Feng.transmit.fdata[32] = Feng.foc.Da - Feng.foc.Db;                      // AB 线电压，归一化（×VBUS 为实际电压）
-    Feng.transmit.fdata[33] = Feng.foc.Db - Feng.foc.Dc;                      // BC 线电压，归一化
-    Feng.transmit.fdata[34] = Feng.foc.Dc - Feng.foc.Da;                      // CA 线电压，归一化
-    Feng.transmit.fdata[35] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
-    Feng.transmit.fdata[36] = Feng.foc.Da + Feng.foc.Db + Feng.foc.Dc - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
+    Feng.transceive.tx.fdata[29] = Feng.foc.Da;                                    // A 相占空比，0~1
+    Feng.transceive.tx.fdata[30] = Feng.foc.Db;                                    // B 相占空比，0~1
+    Feng.transceive.tx.fdata[31] = Feng.foc.Dc;                                    // C 相占空比，0~1
+    Feng.transceive.tx.fdata[32] = Feng.foc.Da - Feng.foc.Db;                      // AB 线电压，归一化（×VBUS 为实际电压）
+    Feng.transceive.tx.fdata[33] = Feng.foc.Db - Feng.foc.Dc;                      // BC 线电压，归一化
+    Feng.transceive.tx.fdata[34] = Feng.foc.Dc - Feng.foc.Da;                      // CA 线电压，归一化
+    Feng.transceive.tx.fdata[35] = Feng.foc.Uq_in / Feng.motor.VBUS;               // 调制比
+    Feng.transceive.tx.fdata[36] = Feng.foc.Da + Feng.foc.Db + Feng.foc.Dc - 1.5f; // 零序分量，0=无注入，3倍频三角=注入，削平=过调制
 
     /* 电源 */
-    Feng.transmit.fdata[37] = Feng.foc.Real_Vbus; // 实时母线电压，V
+    Feng.transceive.tx.fdata[37] = Feng.foc.Real_Vbus; // 实时母线电压，V
 }
 
 #endif

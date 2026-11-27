@@ -30,3 +30,16 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
     /* 发送数据 */
     User_Transmit((uint8_t *)tx, sizeof(TRANSMIT_Typedef_t));
 }
+
+void Receive_Event(RECEIVE_Typedef_t *rx)
+{
+    static uint8_t rx_data[CONFIG_RX_BUF_SIZE];
+    /* 转存数据 */
+    for (uint16_t i = 0; i < CONFIG_RX_BUF_SIZE; i++)
+    {
+        rx_data[i] = Feng.transceive.rx.buffer[i];
+    }
+
+    /* 将接收到的数据发送回去 */
+    HAL_UART_Transmit_DMA(&huart3, rx_data, sizeof(rx_data));
+}
