@@ -28,6 +28,136 @@ static inline float User_Vbus_Get(void)
     return Feng.foc.Real_Vbus; // 访问 Feng 全局结构体的写法示例
 }
 
+/* ---------- PID 参数调节（4 环 × Kp/Ki/Kd） ----------
+ * 说明：Ki/Kd 参与运算的离散系数（I_num、D_b0/D_a1）由 PID_Init 预计算，
+ *       直接改 Feng.transfer.XXX.Ki 不会生效，所以设置后必须重调 PID_Init；
+ *       PID_Init 会顺带清零积分/微分历史（旧参数积出的积分本就该作废）。
+ */
+
+/* 电流 D 轴环 */
+static inline void User_CurDKp(float value)
+{
+    Feng.transfer.Current_D.Kp = value;
+    PID_Init(&Feng.transfer.Current_D); // 重算离散系数，新参数立即生效
+}
+static inline float User_CurDKp_Get(void)
+{
+    return Feng.transfer.Current_D.Kp;
+}
+
+static inline void User_CurDKi(float value)
+{
+    Feng.transfer.Current_D.Ki = value;
+    PID_Init(&Feng.transfer.Current_D);
+}
+static inline float User_CurDKi_Get(void)
+{
+    return Feng.transfer.Current_D.Ki;
+}
+
+static inline void User_CurDKd(float value)
+{
+    Feng.transfer.Current_D.Kd = value;
+    PID_Init(&Feng.transfer.Current_D);
+}
+static inline float User_CurDKd_Get(void)
+{
+    return Feng.transfer.Current_D.Kd;
+}
+
+/* 电流 Q 轴环 */
+static inline void User_CurQKp(float value)
+{
+    Feng.transfer.Current_Q.Kp = value;
+    PID_Init(&Feng.transfer.Current_Q);
+}
+static inline float User_CurQKp_Get(void)
+{
+    return Feng.transfer.Current_Q.Kp;
+}
+
+static inline void User_CurQKi(float value)
+{
+    Feng.transfer.Current_Q.Ki = value;
+    PID_Init(&Feng.transfer.Current_Q);
+}
+static inline float User_CurQKi_Get(void)
+{
+    return Feng.transfer.Current_Q.Ki;
+}
+
+static inline void User_CurQKd(float value)
+{
+    Feng.transfer.Current_Q.Kd = value;
+    PID_Init(&Feng.transfer.Current_Q);
+}
+static inline float User_CurQKd_Get(void)
+{
+    return Feng.transfer.Current_Q.Kd;
+}
+
+/* 速度环 */
+static inline void User_VelKp(float value)
+{
+    Feng.transfer.Velocity.Kp = value;
+    PID_Init(&Feng.transfer.Velocity);
+}
+static inline float User_VelKp_Get(void)
+{
+    return Feng.transfer.Velocity.Kp;
+}
+
+static inline void User_VelKi(float value)
+{
+    Feng.transfer.Velocity.Ki = value;
+    PID_Init(&Feng.transfer.Velocity);
+}
+static inline float User_VelKi_Get(void)
+{
+    return Feng.transfer.Velocity.Ki;
+}
+
+static inline void User_VelKd(float value)
+{
+    Feng.transfer.Velocity.Kd = value;
+    PID_Init(&Feng.transfer.Velocity);
+}
+static inline float User_VelKd_Get(void)
+{
+    return Feng.transfer.Velocity.Kd;
+}
+
+/* 位置环 */
+static inline void User_PosKp(float value)
+{
+    Feng.transfer.Position.Kp = value;
+    PID_Init(&Feng.transfer.Position);
+}
+static inline float User_PosKp_Get(void)
+{
+    return Feng.transfer.Position.Kp;
+}
+
+static inline void User_PosKi(float value)
+{
+    Feng.transfer.Position.Ki = value;
+    PID_Init(&Feng.transfer.Position);
+}
+static inline float User_PosKi_Get(void)
+{
+    return Feng.transfer.Position.Ki;
+}
+
+static inline void User_PosKd(float value)
+{
+    Feng.transfer.Position.Kd = value;
+    PID_Init(&Feng.transfer.Position);
+}
+static inline float User_PosKd_Get(void)
+{
+    return Feng.transfer.Position.Kd;
+}
+
 /* ===================== 用户命令登记表 ===================== */
 
 /**
@@ -36,6 +166,20 @@ static inline float User_Vbus_Get(void)
  */
 static SHELL_CMD_Typedef_t User_Cmd_Dict[] = {
     {"Vbus", 0, NULL, User_Vbus_Get, "(user)   bus voltage, V (read-only)"},
+
+    /* PID 参数调节（4 环 × Kp/Ki/Kd，设置后自动重算离散系数） */
+    {"CurDKp", 0, User_CurDKp, User_CurDKp_Get, "<value>  (user) current-d loop Kp"},
+    {"CurDKi", 0, User_CurDKi, User_CurDKi_Get, "<value>  (user) current-d loop Ki"},
+    {"CurDKd", 0, User_CurDKd, User_CurDKd_Get, "<value>  (user) current-d loop Kd"},
+    {"CurQKp", 0, User_CurQKp, User_CurQKp_Get, "<value>  (user) current-q loop Kp"},
+    {"CurQKi", 0, User_CurQKi, User_CurQKi_Get, "<value>  (user) current-q loop Ki"},
+    {"CurQKd", 0, User_CurQKd, User_CurQKd_Get, "<value>  (user) current-q loop Kd"},
+    {"VelKp", 0, User_VelKp, User_VelKp_Get, "<value>  (user) velocity loop Kp"},
+    {"VelKi", 0, User_VelKi, User_VelKi_Get, "<value>  (user) velocity loop Ki"},
+    {"VelKd", 0, User_VelKd, User_VelKd_Get, "<value>  (user) velocity loop Kd"},
+    {"PosKp", 0, User_PosKp, User_PosKp_Get, "<value>  (user) position loop Kp"},
+    {"PosKi", 0, User_PosKi, User_PosKi_Get, "<value>  (user) position loop Ki"},
+    {"PosKd", 0, User_PosKd, User_PosKd_Get, "<value>  (user) position loop Kd"},
 };
 
 #define USER_CMD_COUNT (sizeof(User_Cmd_Dict) / sizeof(User_Cmd_Dict[0]))
