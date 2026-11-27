@@ -21,14 +21,6 @@ void Transmit_Loop(TRANSMIT_Typedef_t *tx)
         return;
     }
 
-    /* 1ms 节流 */
-    static uint32_t last_tick = 0U;
-    uint32_t now = HAL_GetTick();
-    if (now == last_tick)
-    {
-        return;
-    }
-    last_tick = now;
 #if CONFIG_USART_TX_JUSTFLOAT
     /* 填充串口数据帧的各通道 */
     User_USART_JustFloat_ChannelData();
