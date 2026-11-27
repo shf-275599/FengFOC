@@ -40,8 +40,6 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
         /* 打开串口DMA空闲中断接收 */
         HAL_UARTEx_ReceiveToIdle_DMA(huart, Feng.transceive.rx.buffer, sizeof(Feng.transceive.rx.buffer));
-        /* 关闭串口半传输中断 */
-        __HAL_DMA_DISABLE_IT(&hdma_usart3_rx, DMA_IT_HT);
     }
 }
 
