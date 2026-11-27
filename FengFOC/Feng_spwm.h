@@ -1,7 +1,7 @@
 #ifndef __FENGFOC_SPWM_H__
 #define __FENGFOC_SPWM_H__
 
-#include "Feng_config.h"
+#include "Feng_Config.h"
 
 #define SPWM_NO_INJECT 0U              // 不注入
 #define SPWM_ZERO_INJECT 1U            // 零序注入

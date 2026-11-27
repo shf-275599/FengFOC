@@ -1,7 +1,7 @@
 #ifndef __FENGFOC_CONFIG_H__
 #define __FENGFOC_CONFIG_H__
 
-#include "Feng_math.h"
+#include "Feng_Math.h"
 #include "UserData_Config.h"
 
 #define CONFIG_MOTOR_MODE Switch_Motor_Mode // 选择电机运行模式

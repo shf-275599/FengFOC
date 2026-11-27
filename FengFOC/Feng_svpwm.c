@@ -1,4 +1,4 @@
-#include "Feng_svpwm.h"
+#include "Feng_SVPWM.h"
 
 #define SECTOR_1 1
 #define SECTOR_2 2

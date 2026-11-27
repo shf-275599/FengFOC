@@ -1,4 +1,4 @@
-#include "Feng_spwm.h"
+#include "Feng_SPWM.h"
 
 /**
  * @brief SPWM输出

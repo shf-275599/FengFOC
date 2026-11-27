@@ -4,9 +4,9 @@
 #include "main.h"
 
 #include "Feng_MotorStatus.h"
-#include "Feng_spwm.h"
-#include "Feng_svpwm.h"
-#include "Feng_transceive.h"
+#include "Feng_SPWM.h"
+#include "Feng_SVPWM.h"
+#include "Feng_Transceive.h"
 #include "Feng_LTD.h"
 #include "Feng_PLL.h"
 #include "Feng_Filter.h"

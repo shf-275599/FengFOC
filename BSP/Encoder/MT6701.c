@@ -21,7 +21,7 @@
  */
 #include "MT6701.h"
 #include "spi.h"
-#include "Feng_math.h"
+#include "Feng_Math.h"
 #include <string.h>
 
 /* MT6701传感器全局实例 */

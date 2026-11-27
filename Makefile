@@ -39,10 +39,10 @@ C_SOURCES =  \
 APP/Callback/app_callback.c \
 BSP/Encoder/MT6701.c \
 FengFOC/FengFOC.c \
-FengFOC/Feng_math.c \
-FengFOC/Feng_transceive.c \
-FengFOC/Feng_spwm.c \
-FengFOC/Feng_svpwm.c \
+FengFOC/Feng_Math.c \
+FengFOC/Feng_Transceive.c \
+FengFOC/Feng_SPWM.c \
+FengFOC/Feng_SVPWM.c \
 FengFOC/Feng_MotorStatus.c \
 FengFOC/Feng_LTD.c \
 FengFOC/Feng_PLL.c \
