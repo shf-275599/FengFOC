@@ -48,17 +48,14 @@ static inline void User_Peripheral_Init(void)
 
     /* ====== 片上外设初始化 ====== */
 
-    /* 打开串口DMA空闲中断接收 */
+    /* 打开串口DMA空闲中断接收，并关闭串口半传输中断 */
     HAL_UARTEx_ReceiveToIdle_DMA(&huart3, (uint8_t *)&rx_buffer, CONFIG_RX_BUF_SIZE);
-    /* 关闭串口半传输中断 */
     __HAL_DMA_DISABLE_IT(&hdma_usart3_rx, DMA_IT_HT); 
 
     /* 关闭 ADC2 的 DMA1 中断（不需要进 ADC2 的中断） */
     HAL_NVIC_DisableIRQ(DMA1_Channel3_IRQn);
-
     HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED); // ADC1 校准
     HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED); // ADC2 校准
-
     HAL_ADCEx_InjectedStart_IT(&hadc1);                         // ADC1 注入组启动中断
     HAL_ADC_Start_DMA(&hadc2, (uint32_t *)&adc2_raw_value, 1U); // ADC2 DMA 启动
 

@@ -34,7 +34,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    uint8_t rx_data[CONFIG_RX_BUF_SIZE];
+    static uint8_t rx_data[CONFIG_RX_BUF_SIZE];
     if (huart->Instance == USART3)
     {
         /* 转存数据 */
