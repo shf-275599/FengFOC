@@ -61,7 +61,7 @@
  * @reminder: 1->开启电流前馈
  * @return {*}
  */
-#define Enable_Current_Feedforward 0U
+#define Enable_Current_Feedforward 1U
 
 /**
  * @description: 宏定义决定“转速前馈”是否开启
