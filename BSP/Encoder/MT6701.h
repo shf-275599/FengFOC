@@ -28,17 +28,16 @@
 #define MT6701_COUNTER_MAX      (1U << MT6701_RESOLUTION_BITS)
 
 /*
- * MT6701 SSI 24位数据帧 (MSB先收到):
- *   raw[23]     = 错误/起始标志位 (正常=1)
- *   raw[22:9]   = 14位角度数据
- *   raw[8:5]    = 4位磁场状态
+ * MT6701 SSI 24位数据帧 (MSB先收到，Mode1 下降沿采样，无起始位):
+ *   raw[23:10]  = 14位角度数据 D[13:0] (第1个收到的位即D13)
+ *   raw[9:6]    = 4位磁场状态 Mg[3:0]
  *   raw[5:0]    = 6位CRC校验值
  */
 
 /* 从24位raw值提取各字段的掩码 */
 #define MT6701_CRC_MASK         0x0000003FU   /* raw[5:0]   CRC6 */
-#define MT6701_ANGLE_MASK       0x007FE000U   /* raw[22:9]  14位角度 */
-#define MT6701_ANGLE_SHIFT      9U
+#define MT6701_ANGLE_MASK       0x00FFFC00U   /* raw[23:10] 14位角度 */
+#define MT6701_ANGLE_SHIFT      10U
 
 /* 传感器状态 */
 typedef struct {

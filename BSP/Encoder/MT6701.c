@@ -6,14 +6,13 @@
  * @FilePath: \demo_CANopenMOTOR\Hardware\MT6701.c
  * @Description: MT6701CT-STD-R 磁编码器驱动，DMA+SPI读取SSI接口，CRC6校验+错误滤波
  *
- * SSI 24位数据帧 (MSB先收到):
- *   raw[23]     = 错误/起始标志位 (正常=1)
- *   raw[22:9]   = 14位角度数据
- *   raw[8:5]    = 4位磁场状态
+ * SSI 24位数据帧 (MSB先收到，Mode1 下降沿采样，无起始位):
+ *   raw[23:10]  = 14位角度数据 D[13:0] (第1个收到的位即D13)
+ *   raw[9:6]    = 4位磁场状态 Mg[3:0]
  *   raw[5:0]    = 6位CRC校验值
  *
  * 提取方式 (显式移位掩码):
- *   angle_data = (raw >> 9) & 0x3FFF    // 14-bit angle at [22:9]
+ *   angle_data = (raw >> 10) & 0x3FFF   // 14-bit angle at [23:10]
  *   crc_result = raw & 0x3F             // 6-bit CRC at [5:0]
  *   CRC输入    = raw >> 6               // 18-bit data input to CRC6
  *
