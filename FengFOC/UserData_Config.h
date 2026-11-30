@@ -12,7 +12,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 5U
+#define Switch_Motor_Mode 3U
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
@@ -61,7 +61,7 @@
  * @reminder: 1->开启电流前馈
  * @return {*}
  */
-#define Enable_Current_Feedforward 1U
+#define Enable_Current_Feedforward 0U
 
 /**
  * @description: 宏定义决定“转速前馈”是否开启
@@ -84,7 +84,7 @@
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 38U
+#define Define_TX_Channel_Count 50U
 
 /**
  * @description: 宏定义决定“串口接收缓冲区大小”

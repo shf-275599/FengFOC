@@ -65,6 +65,20 @@ static inline void User_USART_JustFloat_ChannelData(void)
 
     /* 电源 */
     Feng.transceive.tx.fdata[37] = Feng.foc.Real_Vbus; // 实时母线电压，V
+
+    /* 三环 PID 当前参数 */
+    Feng.transceive.tx.fdata[38] = Feng.transfer.Position.Kp;  // 位置环 Kp
+    Feng.transceive.tx.fdata[39] = Feng.transfer.Position.Ki;  // 位置环 Ki
+    Feng.transceive.tx.fdata[40] = Feng.transfer.Position.Kd;  // 位置环 Kd
+    Feng.transceive.tx.fdata[41] = Feng.transfer.Velocity.Kp;  // 速度环 Kp
+    Feng.transceive.tx.fdata[42] = Feng.transfer.Velocity.Ki;  // 速度环 Ki
+    Feng.transceive.tx.fdata[43] = Feng.transfer.Velocity.Kd;  // 速度环 Kd
+    Feng.transceive.tx.fdata[44] = Feng.transfer.Current_D.Kp; // 电流 D 轴环 Kp
+    Feng.transceive.tx.fdata[45] = Feng.transfer.Current_D.Ki; // 电流 D 轴环 Ki
+    Feng.transceive.tx.fdata[46] = Feng.transfer.Current_D.Kd; // 电流 D 轴环 Kd
+    Feng.transceive.tx.fdata[47] = Feng.transfer.Current_Q.Kp; // 电流 Q 轴环 Kp
+    Feng.transceive.tx.fdata[48] = Feng.transfer.Current_Q.Ki; // 电流 Q 轴环 Ki
+    Feng.transceive.tx.fdata[49] = Feng.transfer.Current_Q.Kd; // 电流 Q 轴环 Kd
 }
 
 #endif

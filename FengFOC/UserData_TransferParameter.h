@@ -6,8 +6,8 @@
 static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     /* 电流环参数 */
-    user->transfer.Current_D.Kp = 2.0f;
-    user->transfer.Current_D.Ki = 18800.0f;
+    user->transfer.Current_D.Kp = 4.5f;
+    user->transfer.Current_D.Ki = 10000.0f;
     user->transfer.Current_D.Kd = 0.0f;
     user->transfer.Current_D.Wc = 100.0f;
     user->transfer.Current_D.OutMax = 6.0f; // 12V 母线 SVPWM 线性区 ≈ 6.9V，取 ±6V
@@ -15,8 +15,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_D.IntMax = 8.0f; // 积分限幅略宽于输出限幅
     user->transfer.Current_D.IntMin = -8.0f;
 
-    user->transfer.Current_Q.Kp = 2.0f;
-    user->transfer.Current_Q.Ki = 18800.0f;
+    user->transfer.Current_Q.Kp = 4.5f;
+    user->transfer.Current_Q.Ki = 10000.0f;
     user->transfer.Current_Q.Kd = 0.0f;
     user->transfer.Current_Q.Wc = 100.0f;
     user->transfer.Current_Q.OutMax = 6.0f;
