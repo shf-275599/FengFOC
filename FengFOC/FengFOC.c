@@ -532,6 +532,21 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
 #endif
 }
 
+void Identify_Init_Task(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 电机DQ轴电感参数辨识 */
+    feng->motor.identify.go.Input_Id = feng->current.Real_Id;
+    feng->motor.identify.go.Input_Iq = feng->current.Real_Iq;
+    feng->motor.identify.go.Input_We = feng->encoder.Real_ESpeed;
+    Identify_ReadLs_Loop(&feng->motor.identify);
+    if ((feng->motor.identify.go.Step == 1) ||
+        (feng->motor.identify.go.Step == 2))
+    {
+        feng->foc.Ud_in = feng->motor.identify.go.Output_Ud;
+        feng->foc.Uq_in = feng->motor.identify.go.Output_Uq;
+    }
+}
+
 /**
  * @brief 通过 PWM 占空比驱动电机
  * @param feng 系统结构体指针
@@ -721,6 +736,12 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
         /* 电机零位钳制 */
         feng->foc.sine = 0.0f;
         feng->foc.cosine = 1.0f;
+    }
+
+    if ((feng->status >= MOTOR_STATUS_START) &&
+        (feng->status <= MOTOR_STATUS_CALIBRATING))
+    {
+        Identify_Init_Task(feng);
     }
 
     /* (编码器运算使能，控制器使能) */
