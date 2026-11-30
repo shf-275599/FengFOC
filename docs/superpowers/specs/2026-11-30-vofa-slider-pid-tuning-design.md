@@ -40,25 +40,23 @@
 USART3 DMA 空闲中断 (APP/Callback/app_callback.c HAL_UARTEx_RxEventCallback)
   ├─ Shell 处于终端模式? ──是──> 原路径 Receive_Event()（终端行编辑，零改动）
   └─ 波形流模式（上电默认，滑块调参全程所处模式，波形持续发送）:
-       ├─ 帧内容匹配 PID 命令名? ──是──> 旁路: 拷贝到滑块缓冲 + 置请求标志
-       │                                    （不调 Receive_Event → 无回显、不进 Shell）
+       ├─ 帧内容匹配 PID 命令名? ──是──> Slider_Parse() 直接解析执行:
+       │                                    strtof 取值 → 赋值 PID 参数 → PID_Init()
+       │                                    （静默：不回显、不打印、不进 shell，
+       │                                      JustFloat 波形持续输出不中断）
        └─ 不匹配（如 "shell"） ────> 原路径 Receive_Event()（切终端功能保留）
-
-主循环 (Core/Src/main.c USER CODE 区)
-  └─ Slider_Loop(): 请求标志置位 → strtof 解析数值 → 赋值 PID 参数
-       → PID_Init() 重算离散系数（静默：不回显、不打印，
-         JustFloat 波形持续输出不中断）
 ```
 
-分工原则：
+实现形态（按用户要求从简）：
 
-- **中断上下文只做**：12 个命令名的短前缀 `memcmp` 匹配 + 帧拷贝（微秒级，
-  不推迟 TIM2 10kHz 中断；不做 strtof、不做 PID_Init）。
-- **主循环做**：数值解析与参数执行，与现有 Shell 命令执行同上下文。
+- 命令表与解析函数 `Slider_Parse` 直接写在 `app_callback.c` 一个文件内
+  （命令表条目：命令名 + 参数成员指针 + 所属 PID 结构指针）。
+- 帧到达即在 USART3 回调内完成"匹配 → strtof → 赋值 → PID_Init"，
+  不引入独立模块、不加主循环调用、不改 Makefile。
 - **帧假设**：每帧一条命令。USART3 2M 波特率下一条命令行（约 11 字节）
   约 55 µs 内发完，DMA 空闲事件天然按行分隔；VOFA+ 滑块一次发送一行。
-  收到的帧按"整帧一行"处理（`buffer[0..Size-1]` 为一条命令，
-  结尾的 `\r`/`\n` 容忍）。
+  收到的帧按"整帧一行"处理（`buffer[0..Size-1]` 为
+  "命令名 数值\r\n"，`strtof` 解析到行尾自动停止）。
 
 ## 4. 旁路命令集（12 条，命名与终端命令严格一致）
 
@@ -98,13 +96,9 @@ USART3 DMA 空闲中断 (APP/Callback/app_callback.c HAL_UARTEx_RxEventCallback)
 
 | 文件 | 改动 | 说明 |
 |---|---|---|
-| `APP/Slider/app_slider.c` | 新建 | 旁路命令表、匹配函数、`Slider_Loop` |
-| `APP/Slider/app_slider.h` | 新建 | 对外接口：匹配/循环函数声明 |
-| `APP/Callback/app_callback.c` | 修改 | USART3 回调加分流判断（约 10 行） |
-| `Core/Src/main.c` | 修改 | 主循环 USER CODE 区加一行 `Slider_Loop()` |
-| `Makefile` | 修改 | `C_SOURCES` 加 `APP/Slider/app_slider.c` |
+| `APP/Callback/app_callback.c` | 修改 | 新增 `Slider_Cmd_Dict` 命令表与 `Slider_Parse` 解析函数（约 65 行）；USART3 回调加分流判断 |
 | `docs/VOFA+滑块调参配置.md` | 新建 | VOFA+ 滑块控件绑定命令模板的配置说明 + 12 命令一览 |
-| `FengFOC/` 库文件 | **零改动** | — |
+| 其他文件（main.c、Makefile、FengFOC/） | **零改动** | 单文件实现，无新增编译单元 |
 
 ## 7. 验证
 
