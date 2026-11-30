@@ -10,19 +10,19 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_D.Ki = 10000.0f;
     user->transfer.Current_D.Kd = 0.0f;
     user->transfer.Current_D.Wc = 100.0f;
-    user->transfer.Current_D.OutMax = 6.0f; // 12V 母线 SVPWM 线性区 ≈ 6.9V，取 ±6V
-    user->transfer.Current_D.OutMin = -6.0f;
-    user->transfer.Current_D.IntMax = 8.0f; // 积分限幅略宽于输出限幅
-    user->transfer.Current_D.IntMin = -8.0f;
+    user->transfer.Current_D.OutMax = 6.9f; // 12V 母线 SVPWM 线性区 ≈ 6.9V
+    user->transfer.Current_D.OutMin = -6.9f;
+    user->transfer.Current_D.IntMax = 12.0f; // 积分限幅略宽于输出限幅
+    user->transfer.Current_D.IntMin = -12.0f;
 
     user->transfer.Current_Q.Kp = 4.5f;
     user->transfer.Current_Q.Ki = 10000.0f;
     user->transfer.Current_Q.Kd = 0.0f;
     user->transfer.Current_Q.Wc = 100.0f;
-    user->transfer.Current_Q.OutMax = 6.0f;
-    user->transfer.Current_Q.OutMin = -6.0f;
-    user->transfer.Current_Q.IntMax = 10.0f; // Q 轴积分更宽：要扛负载和反电动势残余
-    user->transfer.Current_Q.IntMin = -10.0f;
+    user->transfer.Current_Q.OutMax = 6.9f;
+    user->transfer.Current_Q.OutMin = -6.9f;
+    user->transfer.Current_Q.IntMax = 18.0f; // Q 轴积分更宽：要扛负载和反电动势残余
+    user->transfer.Current_Q.IntMin = -18.0f;
 
     /* 转速环参数 */
     user->transfer.Velocity.Kp = 0.01f;
