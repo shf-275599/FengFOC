@@ -24,6 +24,8 @@
 
 #define CONFIG_RX_BUF_SIZE Define_RX_Buffer_Size // 接收缓冲区大小
 
+#define CONFIG_UPPER_ADJUST_PARAM Enable_Upper_Adjust_PARAM // 使能上位机调整参数
+
 #define CONFIG_SHELL Enable_Shell // 使能 shell 模式
 
 // ======================== 控制系统离散周期 宏定义 =========================

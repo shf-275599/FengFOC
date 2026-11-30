@@ -789,7 +789,7 @@ void FengFOC_Main_Loop(void)
     FengFOC_InitManage_Loop(&Feng);
 
     /* 发送数据 */
-    // Transmit_Normal_Loop(&Feng);
+    Transmit_Normal_Loop(&Feng);
     /* 接收数据 */
     Receive_Normal_Loop(&Feng);
 }

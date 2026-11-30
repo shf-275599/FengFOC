@@ -2,7 +2,6 @@
 #define __FENGFOC_TRANSCEIVE_H__
 
 #include "Feng_Config.h"
-#include <stdint.h>
 
 typedef struct
 {

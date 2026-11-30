@@ -94,6 +94,14 @@
 #define Define_RX_Buffer_Size 128U
 
 /**
+ * @description: 宏定义决定“使能上位机调整参数”是否开启
+ * @reminder: 0->不开启上位机调整参数
+ * @reminder: 1->开启上位机调整参数
+ * @return {*}
+ */
+#define Enable_Upper_Adjust_PARAM 1U
+
+/**
  * @description: 宏定义决定“使能 shell 模式”是否开启
  * @reminder: 0->不开启 shell 模式
  * @reminder: 1->开启 shell 模式
