@@ -23,17 +23,17 @@ static inline void User_USART_JustFloat_ChannelData(void)
     Feng.transceive.tx.fdata[7] = Feng.transfer.Velocity.output;   // 速度环 PID 原始输出，A
     Feng.transceive.tx.fdata[8] = Feng.transfer.Velocity.integral; // 速度环积分项，A（调 Ki、看抗饱和）
 
-    /* 电流环 Q 轴（内环） */
-    Feng.transceive.tx.fdata[9] = Feng.foc.Target_Iq;                // 目标 Q 轴电流，A
-    Feng.transceive.tx.fdata[10] = Feng.current.Real_Iq;             // 实际 Q 轴电流，A
-    Feng.transceive.tx.fdata[11] = Feng.transfer.Current_Q.output;   // 电流环 PID 原始输出，A
-    Feng.transceive.tx.fdata[12] = Feng.transfer.Current_Q.integral; // 电流环积分项，A（调 Ki、看抗饱和）
+    /* 电流环 D 轴（内环） */
+    Feng.transceive.tx.fdata[9] = Feng.foc.Target_Id;                // 目标 D 轴电流，A
+    Feng.transceive.tx.fdata[10] = Feng.current.Real_Id;             // 实际 D 轴电流，A
+    Feng.transceive.tx.fdata[11] = Feng.transfer.Current_D.output;   // 电流环 PID 原始输出，A
+    Feng.transceive.tx.fdata[12] = Feng.transfer.Current_D.integral; // 电流环积分项，A（调 Ki、看抗饱和）
 
-    /* 电流环 D 轴 */
-    Feng.transceive.tx.fdata[13] = Feng.foc.Target_Id;               // 目标 D 轴电流，A
-    Feng.transceive.tx.fdata[14] = Feng.current.Real_Id;             // 实际 D 轴电流，A
-    Feng.transceive.tx.fdata[15] = Feng.transfer.Current_D.output;   // 电流环 PID 原始输出，A
-    Feng.transceive.tx.fdata[16] = Feng.transfer.Current_D.integral; // 电流环积分项，A（调 Ki、看抗饱和）
+    /* 电流环 Q 轴 */
+    Feng.transceive.tx.fdata[13] = Feng.foc.Target_Iq;               // 目标 Q 轴电流，A
+    Feng.transceive.tx.fdata[14] = Feng.current.Real_Iq;             // 实际 Q 轴电流，A
+    Feng.transceive.tx.fdata[15] = Feng.transfer.Current_Q.output;   // 电流环 PID 原始输出，A
+    Feng.transceive.tx.fdata[16] = Feng.transfer.Current_Q.integral; // 电流环积分项，A（调 Ki、看抗饱和）
 
     /* 电压链 dq -> αβ */
     Feng.transceive.tx.fdata[17] = Feng.foc.Ud_in;  // 输入 D 轴电压，V
