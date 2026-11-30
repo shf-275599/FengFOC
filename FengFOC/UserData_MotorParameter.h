@@ -11,20 +11,17 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Target_MAngle = 20.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
+
     user->foc.Target_Vf_Uq = 0.0f;
     user->foc.Target_IF_Iq = 0.0f;
-    user->foc.Speed_in = 0.0f;
+
     user->foc.Ud_in = 0.0f;
     user->foc.Uq_in = 0.0f;
-    user->foc.Ualpha = 0.0f;
-    user->foc.Ubeta = 0.0f;
-    user->foc.Da = 0.0f;
-    user->foc.Db = 0.0f;
-    user->foc.Dc = 0.0f;
-    user->foc.sine = 0.0f;
-    user->foc.cosine = 0.0f;
-    user->foc.Real_Vbus = 0.0f; // 母线电压标称初值：强拖标定早于首次实测更新，防归一化除零；之后被 1ms 实测覆盖
-    user->foc.Real_Temp = 0.0f;
+
+    user->motor.identify.Rs = 5.9842254066f;   // 相线电阻
+    user->motor.identify.Ld = 0.00075569f;     // D轴电感
+    user->motor.identify.Lq = 0.00088331f;     // Q轴电感
+    user->motor.identify.Flux = 0.0080110757f; // 电机磁链
 
     /* motor 电机与硬件量化参数 */
     user->motor.Poles = 7;       // 极对数，2208/4006 云台电机

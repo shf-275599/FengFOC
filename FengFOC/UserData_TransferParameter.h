@@ -64,12 +64,6 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 #if CONFIG_VELOCITY_FF
     user->value.VelFF_Beta = 62.8f; // (float)转速环角频率(前馈补偿参数)
 #endif
-
-    /* 电机本体参数 */
-    user->motor.identify.Rs = 5.9842254066f;   // 相线电阻，Ω
-    user->motor.identify.Ld = 0.00075569f;     // D 轴电感，H
-    user->motor.identify.Lq = 0.00088331f;     // Q 轴电感，H
-    user->motor.identify.Flux = 0.0080110757f; // 磁链，Wb
 }
 
 #endif
