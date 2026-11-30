@@ -5,10 +5,10 @@
  * @description: 宏定义决定“电机运行模式”
  * @reminder: 0->MOTOR_MODE_VF_OPENLOOP  VF压频比开环        (开环强拖)
  * @reminder: 1->MOTOR_MODE_IF_OPENLOOP  IF流频比开环        (开环强拖)
- * @reminder: 2->MODE_Voltag_OPEN        电压开环            (高精度编码器提供Rad)
- * @reminder: 3->MODE_Current_SINGLE     电流单闭环          (高精度编码器提供Rad)
- * @reminder: 4->MODE_VelCur_DOUBLE      速度-电流串级闭环    (高精度编码器提供Rad)
- * @reminder: 5->MODE_PosVelCur_THREE    位置-速度-电流三环   (高精度编码器提供Rad)
+ * @reminder: 2->MODE_Voltag_OPEN        电压开环            (高精度编码器提供 Rad)
+ * @reminder: 3->MODE_Current_SINGLE     电流单闭环          (高精度编码器提供 Rad)
+ * @reminder: 4->MODE_VelCur_DOUBLE      速度-电流串级闭环    (高精度编码器提供 Rad)
+ * @reminder: 5->MODE_PosVelCur_THREE    位置-速度-电流三环   (高精度编码器提供 Rad)
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
@@ -43,14 +43,14 @@
 #define Switch_Velocity_Control_Mode 0U
 
 /**
- * @description: 宏定义0-2决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要1)
+ * @description: 宏定义 0-2 决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要 1)
  * @reminder: 0->不开启电机的参数辨识
- * @reminder: 1->开启辨识，只执行基础的Rs、Ls（适用于SPMSM表贴电机，实际测Ld）
- * @reminder: 2->开启辨识，只执行基础的Rs、Ld、Lq（需要电机与定位0度后，锁定电机测电感）
- * @reminder: 3->开启辨识，单独的Flux。J和B暂时还无法实现...
+ * @reminder: 1->开启辨识，只执行基础的 Rs、Ls（适用于 SPMSM 表贴电机，实际测 Ld）
+ * @reminder: 2->开启辨识，只执行基础的 Rs、Ld、Lq（需要电机与定位 0 度后，锁定电机测电感）
+ * @reminder: 3->开启辨识，单独的 Flux。J 和 B 暂时还无法实现...
  * @reminder: （所有任务之前，可提前填入粗略的参数，让电机勉强运行起来）
- * @reminder: （之所以单独测，是因为Flux想要电机空载旋转，而和锁定电机测电感相悖）
- * @reminder: （选择3号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间）
+ * @reminder: （之所以单独测，是因为 Flux 想要电机空载旋转，而和锁定电机测电感相悖）
+ * @reminder: （选择 3 号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间）
  * @return {*}
  */
 #define Switch_Motor_Identify_Mode 0U
