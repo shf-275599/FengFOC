@@ -360,10 +360,10 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
 #if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP
     /* VF 开环控制：U/F=K -> U=Uo+K*F，自行设定目标电压 Uq 和目标机械速度来计算并驱动电机 */
-    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *                                      // 目标电压 Uq
-                      (1.0f * (1.0f / 3.0f) +                                       // 起始电压（补偿低速电阻压降）
-                       ((1.0f / 1316.0f) * (2.0f / 3.0f)) *                         // 压频比 K：满压基准电角速度 1316 rad/s
-                           (feng->encoder.Real_MSpeed * (float)feng->motor.Poles)); // 真实机械角速度 × 极对数（电角速度）
+    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *             // 目标电压 Uq
+                      (1.0f * (1.0f / 3.0f) +              // 起始电压（补偿低速电阻压降）
+                       ((1.0f / 188.0f) * (2.0f / 3.0f)) * // 压频比 K：满压基准机械角速度 188 rad/s
+                           feng->encoder.Real_MSpeed);     // 真实机械角速度
 
     /* 输入目标机械速度 ，输出速度环输入值，将其约束到渐近至目标值 */
     Transfer_LTD_Loop(&feng->transfer.LTD,
