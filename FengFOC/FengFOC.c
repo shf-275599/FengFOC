@@ -404,7 +404,9 @@ static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     feng->encoder.Real_ESpeed = feng->encoder.Real_MSpeed * feng->motor.Poles;
     feng->encoder.Real_EAngle = Value_Normalize(feng->encoder.Real_MAngle * feng->motor.Poles);
 
-    /* 速度环输入值进行 LTD 渐近控制，不可突变 */
+    /* 速度输入值更新 */
+    /* 若为普通速度控制不是“无感模式”，所以没有LTD */
+    /* 若不是，速度环输入值等于由LTD渐进，不可阶跃 */
     feng->foc.Speed_in = feng->foc.Target_MSpeed;
 }
 
