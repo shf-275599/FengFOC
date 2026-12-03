@@ -543,6 +543,9 @@ void Identify_Init_Task(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
+    /* 限幅：矢量模长超 1/√3（SVPWM 线性区内切圆）时等比例缩放，保角度截幅 */
+    Value_Vector_Limit(&u_alpha, &u_beta, Value_INV_SQRT3);
+
 #if CONFIG_PWM_MODE == PWM_MODE_SPWM
     /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SPWM(u_alpha, u_beta,

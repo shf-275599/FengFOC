@@ -106,6 +106,21 @@ void Value_Limit(float *val, float max, float min)
         *val = min;
 }
 
+void Value_Vector_Limit(float *u_alpha, float *u_beta, float max)
+{
+    /* 矢量模长超上限时等比例缩放，保角度截幅 */
+    /* if (mag > max) => max : mag = k, u_α' : u_α = k */
+    /* => u_α' = u_α * (max / mag) */
+    /* => 限幅后 √(u_α'^2 + u_β'^2) = max，矢量角不变 */
+    float mag = sqrtf((*u_alpha) * (*u_alpha) + (*u_beta) * (*u_beta));
+    if (mag > max)
+    {
+        float scale = max / mag; // 缩放比例
+        *u_alpha *= scale;
+        *u_beta *= scale;
+    }
+}
+
 int8_t Value_Set(int8_t val, int8_t max, int8_t min)
 {
     if (val > max)
