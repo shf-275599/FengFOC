@@ -84,7 +84,7 @@
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 50U
+#define Define_TX_Channel_Count 54U
 
 /**
  * @description: 宏定义决定“串口接收缓冲区大小”
