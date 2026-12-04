@@ -5,7 +5,11 @@ void DeadZone_Task(float *Da, float *Db, float *Dc,
 {
     /* 斜坡过渡半宽 θt：|sin(φz-θi)| ≥ sin(θt) 为满补偿区，带内线性过渡 */
     /* θt 编译期常量，不得为 0 */
-    const float sin_t = Value_Sin(CONFIG_DEADZONE_THETA_T);
+    static float sin_t = 0.0f;
+    if (sin_t == 0.0f)
+    {
+        sin_t = Value_Sin(CONFIG_DEADZONE_THETA_T); // 只算一次
+    }
 
     float Theta_I = Theta_E + Value_Atan2(Iq, Id);
     float Compensate = Define_DeadZone_Td / (float)PMSM_RUN_T;
