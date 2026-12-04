@@ -249,7 +249,7 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     /* 由于只能获取到转了多少°，无法知道初始的电气角度 */
     /* 绝对式编码器：带有记忆功能，例如当前测得 30°，下次上电仍然是 30°（下电时机械不偏移的情况下） */
     /* 增量式编码器：无记忆功能，每次上电后，都是从零开始。因为不知道每次上电后转子处于什么角度，所以需要进行零位标定 */
-    
+
     /* Q 轴强拖：转子拉到 q 轴对齐位置，记录此时的编码器角 */
     feng->foc.Ud_in = 0.0f;
     feng->foc.Uq_in = 1.0f; // 2208 电机强拖电压，吸不动就加大，抖过头就减小
@@ -559,6 +559,13 @@ static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_be
     /* SVPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SVPWM(u_alpha, u_beta,
                   &feng->foc.Da, &feng->foc.Db, &feng->foc.Dc);
+#endif
+
+#if CONFIG_ENABLE_DEADZONE
+    /* 死区补偿（梯形波·角度域）：θi 与 Δd 在函数内计算 */
+    DeadZone_Task(&feng->foc.Da, &feng->foc.Db, &feng->foc.Dc,
+                  feng->current.Real_Id, feng->current.Real_Iq,
+                  feng->encoder.Real_EAngle);
 #endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */

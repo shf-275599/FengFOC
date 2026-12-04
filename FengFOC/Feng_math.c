@@ -78,6 +78,26 @@ void FastSinCos(float theta, float *sine, float *cosine)
     *cosine = cosf(theta);
 }
 
+float Value_Sin(float theta)
+{
+    return sinf(theta);
+}
+
+float Value_Cos(float theta)
+{
+    return cosf(theta);
+}
+
+float Value_Tan(float theta)
+{
+    return tanf(theta);
+}
+
+float Value_Atan2(float y, float x)
+{
+    return atan2f(y, x);
+}
+
 float Value_Normalize(float angle)
 {
     while (1)

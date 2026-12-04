@@ -28,8 +28,16 @@
 
 #define CONFIG_SHELL Enable_Shell // 使能 shell 模式
 
-// ======================== 控制系统离散周期 宏定义 =========================
-// 离散控制周期大小
-#define PMSM_RUN_T TIM_T // 系统离散运行时间
+/* ======================== 死区配置 宏定义 ========================= */
+/* 使能死区 */
+#define CONFIG_ENABLE_DEADZONE Enable_DeadZone
+/* 死区时间 */
+#define CONFIG_DEADZONE_T Define_DeadZone_Td
+/* 死区零点附近斜坡角度 */
+#define CONFIG_DEADZONE_THETA_T Define_DeadZone_Theta_T
+
+/* ======================== 控制系统离散周期 宏定义 ========================= */
+/* 离散控制周期大小 */
+#define PMSM_RUN_T TIM_T
 
 #endif

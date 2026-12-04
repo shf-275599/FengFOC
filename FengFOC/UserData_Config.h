@@ -110,6 +110,28 @@
 #define Enable_Shell 1U
 
 /**
+ * @description: 宏定义决定“使能死区”是否开启
+ * @reminder: 0->不开启死区
+ * @reminder: 1->开启死区
+ * @return {*}
+ */
+#define Enable_DeadZone 1U
+
+/**
+ * @description: 宏定义决定“死区时间”
+ * @reminder: DeadZone_T->死区时间，单位 s
+ * @return {*}
+ */
+#define Define_DeadZone_Td 0.5e-6f
+
+/**
+ * @description: 宏定义决定“死区零点附近斜坡角度”
+ * @reminder: DeadZone_Theta_T->死区零点附近斜坡角度，单位 rad
+ * @return {*}
+ */
+#define Define_DeadZone_Theta_T 0.2f
+
+/**
  * @description: 宏定义决定“定时器中断频率周期”
  * @reminder: TIM_T->定时器中断周期，单位 s（最大频率的控制周期）
  * @return {*}
