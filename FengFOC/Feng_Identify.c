@@ -74,7 +74,7 @@ void Identify_ReadFlux_Init(IDENTIFY_Typedef_t *identify){
  * @param {IDENTIFY_Typedef_t} *identify
  * @return {*}
  */
-void Identify_ReadLs_Loop(IDENTIFY_Typedef_t *identify){
+void Identify_ReadLs_Task(IDENTIFY_Typedef_t *identify){
     // 1.如果无电机极性辨识进程则直接不参与下面计算
     if ((identify->go.Step >= 3) || (!CONFIG_IDENTIFY_MODE)){
         return;

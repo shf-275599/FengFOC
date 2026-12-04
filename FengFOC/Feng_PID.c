@@ -22,7 +22,7 @@ void PID_Init(PID_Typedef_t *pid)
     pid->target = pid->feedback = pid->output = 0.0f;
 }
 
-void PID_Loop(PID_Typedef_t *pid)
+void PID_Task(PID_Typedef_t *pid)
 {
     /* 计算误差：e(k) = 目标 − 反馈 */
     float e = pid->target - pid->feedback;

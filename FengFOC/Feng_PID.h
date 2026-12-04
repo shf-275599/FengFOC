@@ -28,6 +28,6 @@ typedef struct
 } PID_Typedef_t;
 
 void PID_Init(PID_Typedef_t *pid);
-void PID_Loop(PID_Typedef_t *pid);
+void PID_Task(PID_Typedef_t *pid);
 
 #endif

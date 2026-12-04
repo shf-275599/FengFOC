@@ -22,7 +22,7 @@ void FastSinCos(float theta, float *sine, float *cosine);
 
 void Value_Rad_Integral(float Input, float Last_in, float T, float *Output);
 float Value_Normalize(float angle);
-void Value_Rad_Loop(float Input, float Last_in, float T, float *Output);
+void Value_Rad_Task(float Input, float Last_in, float T, float *Output);
 void Value_Limit(float *val, float max, float min);
 void Value_Vector_Limit(float *u_alpha, float *u_beta, float max); // 矢量模长限幅，保角度截幅
 int8_t Value_Set(int8_t val, int8_t max, int8_t min); // 参数顺序 (值, 上限, 下限)，越界返回 0

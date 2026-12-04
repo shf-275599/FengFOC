@@ -122,7 +122,7 @@ static void Shell_PrintPrompt(SHELL_Typedef_t *shell)
 }
 
 // =============================== 串口模式切换(互斥) =============================
-/* 切到波形流模式：之后的 JustFloat 帧由 Transmit_Loop 恢复发送 */
+/* 切到波形流模式：之后的 JustFloat 帧由 Transmit_Task 恢复发送 */
 static void Shell_EnterStream(SHELL_Typedef_t *shell)
 {
     shell->mode = SHELL_MODE_STREAM;
@@ -503,7 +503,7 @@ void Shell_Init(void)
 }
 
 /**
- * @brief   将串口收到的字节压入接收环形缓冲区，由 Shell_Loop 取出处理
+ * @brief   将串口收到的字节压入接收环形缓冲区，由 Shell_Task 取出处理
  * @param   data    本次收到的数据起始地址
  * @param   size    本次收到的字节数
  * @note    仅在中断上下文调用；缓冲区满时丢弃多出的字节
@@ -526,7 +526,7 @@ void Shell_PushBytes(const uint8_t *data, uint16_t size)
  * @brief   shell 主循环：取出接收缓冲区的字节，按当前串口模式逐个处理
  * @note    仅在主循环调用，内部使用 printf，不可重入
  */
-void Shell_Loop(void)
+void Shell_Task(void)
 {
     while (rx_tail != rx_head)
     {

@@ -11,7 +11,7 @@ static volatile uint8_t adjust_pending;              // 1 = 收到调参帧待�
 static uint8_t adjust_frame[CONFIG_RX_BUF_SIZE + 1]; // 帧转存区（尾字节存 '\0'）
 
 /* 主循环：最简单解析——strtof 取值、赋值；PID 命令补一次 PID_Init */
-static void Adjust_Param_Loop(void)
+static void Adjust_Param_Task(void)
 {
     if (adjust_pending == 0U)
     {
@@ -166,7 +166,7 @@ void Transmit_Init(TRANSMIT_Typedef_t *tx)
 #endif
 }
 
-void Transmit_Loop(TRANSMIT_Typedef_t *tx)
+void Transmit_Task(TRANSMIT_Typedef_t *tx)
 {
     /* 终端模式下串口让给 shell，暂停发送波形帧 */
     if (Shell.mode != SHELL_MODE_STREAM)
@@ -216,17 +216,17 @@ void Receive_Event(RECEIVE_Typedef_t *rx)
 #endif
 }
 
-void Receive_Loop(RECEIVE_Typedef_t *rx)
+void Receive_Task(RECEIVE_Typedef_t *rx)
 {
 #if CONFIG_SHELL
     /* 按当前模式消费接收字节：波形流只识别 "shell"，终端做行编辑 */
-    Shell_Loop();
+    Shell_Task();
 #endif
 
 #if CONFIG_UPPER_ADJUST_PARAM
     if (Shell.mode == SHELL_MODE_STREAM)
     {
-        Adjust_Param_Loop();
+        Adjust_Param_Task();
     }
 #endif
 

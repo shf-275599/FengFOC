@@ -23,6 +23,6 @@ typedef struct
 } LTD_Typedef_t;
 
 void LTD_Init(LTD_Typedef_t *ltd);
-void LTD_Loop(LTD_Typedef_t *ltd);
+void LTD_Task(LTD_Typedef_t *ltd);
 
 #endif

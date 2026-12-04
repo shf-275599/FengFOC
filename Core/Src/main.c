@@ -108,7 +108,7 @@ int main(void)
   while (1)
   {
     
-    FengFOC_Main_Loop();
+    FengFOC_Main_Task();
     
     /* USER CODE END WHILE */
 

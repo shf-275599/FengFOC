@@ -39,7 +39,7 @@ void LTD_Init(LTD_Typedef_t *ltd)
  * @param {LTD_Typedef_t} *ltd
  * @return {*}
  */
-void LTD_Loop(LTD_Typedef_t *ltd)
+void LTD_Task(LTD_Typedef_t *ltd)
 {
     // 1.带入差分方程，计算输出
     ltd->go.Output = ltd->go.num * (ltd->go.Input + ltd->go.Last_i) -

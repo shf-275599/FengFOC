@@ -30,7 +30,7 @@ void PLL_Init(PLL_Typedef_t *pll)
  * @param {PLL_Typedef_t} *pll
  * @return {*}
  */
-void PLL_Loop(PLL_Typedef_t *pll)
+void PLL_Task(PLL_Typedef_t *pll)
 {
     // 1.计算PI控制器(并输出We)
     pll->go.OutWe += pll->go.X_num[0] * pll->go.Error +

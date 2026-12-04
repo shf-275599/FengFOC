@@ -49,7 +49,7 @@ void LPF_Init(LPF_Typedef_t *lpf)
  * @param {LPF_Typedef_t} *lpf
  * @return {*}
  */
-void LPF_Loop(LPF_Typedef_t *lpf)
+void LPF_Task(LPF_Typedef_t *lpf)
 {
     // 1.带入差分方程，计算输出
     lpf->filter.Output = lpf->filter.num[0] * (lpf->filter.Input + lpf->filter.i[1]) +
@@ -95,7 +95,7 @@ void TPNF_Init(TPNF_Typedef_t *tpnf)
  * @param {TPNF_Typedef_t} *tpnf
  * @return {*}
  */
-void TPNF_Loop(TPNF_Typedef_t *tpnf)
+void TPNF_Task(TPNF_Typedef_t *tpnf)
 {
     // 1.计算传递函数分子分母系数
     float temp0 = tpnf->filter.Gain0 * tpnf->Wo;

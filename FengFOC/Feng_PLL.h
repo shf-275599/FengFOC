@@ -29,6 +29,6 @@ typedef struct
 } PLL_Typedef_t;
 
 void PLL_Init(PLL_Typedef_t *pll);
-void PLL_Loop(PLL_Typedef_t *pll);
+void PLL_Task(PLL_Typedef_t *pll);
 
 #endif // SGUAN_PLL_H

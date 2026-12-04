@@ -40,6 +40,6 @@
 #define MOTOR_STATUS_EMERGENCY_STOP         0x16    // 急停(立即关闭PWM,会立即锁定->手动解除进待机)
 #define MOTOR_STATUS_DISABLED               0x17    // 已失能(软关闭,会缓慢进入待机->自动进待机)
 
-void MotorStatus_Loop(uint8_t *status);
+void MotorStatus_Task(uint8_t *status);
 
 #endif

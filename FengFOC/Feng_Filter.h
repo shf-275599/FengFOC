@@ -26,7 +26,7 @@ typedef struct
 } LPF_Typedef_t;
 
 void LPF_Init(LPF_Typedef_t *lpf);
-void LPF_Loop(LPF_Typedef_t *lpf);
+void LPF_Task(LPF_Typedef_t *lpf);
 
 // ======================== TPNF三参数陷波滤波器 =======================
 typedef struct
@@ -54,6 +54,6 @@ typedef struct
 } TPNF_Typedef_t;
 
 void TPNF_Init(TPNF_Typedef_t *tpnf);
-void TPNF_Loop(TPNF_Typedef_t *tpnf);
+void TPNF_Task(TPNF_Typedef_t *tpnf);
 
 #endif // SGUAN_FILTER_H

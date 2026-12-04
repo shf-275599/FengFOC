@@ -35,7 +35,7 @@ typedef struct{
 
 void Identify_ReadRs_Init(IDENTIFY_Typedef_t *identify);
 void Identify_ReadFlux_Init(IDENTIFY_Typedef_t *identify);
-void Identify_ReadLs_Loop(IDENTIFY_Typedef_t *identify);
+void Identify_ReadLs_Task(IDENTIFY_Typedef_t *identify);
 
 
 #endif // FENG_IDENTIFY_H

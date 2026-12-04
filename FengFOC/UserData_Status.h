@@ -50,99 +50,99 @@ static inline uint8_t DISABLED_Signal(void){
 }
 
 /* =================== 状态机任务处理(执行) ================== */
-static inline void STANDBY_Loop(void){
+static inline void STANDBY_Task(void){
     // Your code for 待机(未初始化，准备中) here
 }
 
-static inline void START_Loop(void){
+static inline void START_Task(void){
     // Your code for 开始初始化 here
 }
 
-static inline void INITIALIZING_Loop(void){
+static inline void INITIALIZING_Task(void){
     // Your code for 初始化中(参数加载、外设初始化) here
 }
 
-static inline void CALIBRATING_Loop(void){
+static inline void CALIBRATING_Task(void){
     // Your code for 校准中(电阻、电感、编码器零位) here
 }
 
-static inline void IDLE_Loop(void){
+static inline void IDLE_Task(void){
     // Your code for 空闲(已初始化，使能但零指令) here
 }
 
-static inline void TORQUE_INCREASING_Loop(void){
+static inline void TORQUE_INCREASING_Task(void){
     // Your code for 力矩增大中~电流模式(下时刻->力矩保持) here
 }
 
-static inline void TORQUE_DECREASING_Loop(void){
+static inline void TORQUE_DECREASING_Task(void){
     // Your code for 力矩减小中~电流模式(下时刻->力矩保持) here
 }
 
-static inline void TORQUE_CONTROL_Loop(void){
+static inline void TORQUE_CONTROL_Task(void){
     // Your code for 力矩保持~电流模式(稳态) here
 }
 
-static inline void ACCELERATING_Loop(void){
+static inline void ACCELERATING_Task(void){
     // Your code for 加速中~速度模式(下时刻->恒速保持) here
 }
 
-static inline void DECELERATING_Loop(void){
+static inline void DECELERATING_Task(void){
     // Your code for 减速中~速度模式(下时刻->恒速保持) here
 }
 
-static inline void CONST_SPEED_Loop(void){
+static inline void CONST_SPEED_Task(void){
     // Your code for 恒速保持~速度模式(稳态) here
 }
 
-static inline void POSITION_INCREASING_Loop(void){
+static inline void POSITION_INCREASING_Task(void){
     // Your code for 位置增加中~位置模式(下时刻->位置保持) here
 }
 
-static inline void POSITION_DECREASING_Loop(void){
+static inline void POSITION_DECREASING_Task(void){
     // Your code for 位置减少中~位置模式(下时刻->位置保持) here
 }
 
-static inline void POSITION_HOLD_Loop(void){
+static inline void POSITION_HOLD_Task(void){
     // Your code for 位置保持~位置模式(稳态) here
 }
 
-static inline void OVERVOLTAGE_Loop(void){
+static inline void OVERVOLTAGE_Task(void){
     // Your code for 过压保护(锁定->手动解除进待机) here
 }
 
-static inline void UNDERVOLTAGE_Loop(void){
+static inline void UNDERVOLTAGE_Task(void){
     // Your code for 欠压保护(锁定->手动解除进待机) here
 }
 
-static inline void OVERTEMPERATURE_Loop(void){
+static inline void OVERTEMPERATURE_Task(void){
     // Your code for 过温保护(锁定->手动解除进待机) here
 }
 
-static inline void UNDERTEMPERATURE_Loop(void){
+static inline void UNDERTEMPERATURE_Task(void){
     // Your code for 低温保护(锁定->手动解除进待机) here
 }
 
-static inline void OVERCURRENT_Loop(void){
+static inline void OVERCURRENT_Task(void){
     // Your code for 过流保护(稳态->电机电流限幅) here
 }
 
-static inline void ENCODER_ERROR_Loop(void){
+static inline void ENCODER_ERROR_Task(void){
     // Your code for 编码器故障(锁定->手动解除进待机) here
 }
 
-static inline void SENSOR_ERROR_Loop(void){
+static inline void SENSOR_ERROR_Task(void){
     // Your code for 传感器故障(锁定->手动解除进待机) here
 }
 
-static inline void PWM_CALC_FAULT_Loop(void){
+static inline void PWM_CALC_FAULT_Task(void){
     // Your code for PWM计算错误(锁定->手动解除进待机) here
 }
 
-static inline void EMERGENCY_STOP_Loop(void){
+static inline void EMERGENCY_STOP_Task(void){
     // Your code for 急停(立即关闭PWM,会立即锁定->手动解除进待机) here
 }
 
-static inline void DISABLED_Loop(void){
+static inline void DISABLED_Task(void){
     // Your code for 已失能(软关闭,会缓慢进入待机->自动进待机) here
 }
 

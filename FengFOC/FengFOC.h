@@ -178,8 +178,8 @@ typedef struct
 
 extern FengFOC_SYSTEM_Typedef_t Feng; // 系统全局结构体
 
-void FengFOC_HighPriority_Loop(void);
-void FengFOC_LowPriority_Loop(void);
-void FengFOC_Main_Loop(void);
+void FengFOC_HighPriority_Task(void);
+void FengFOC_LowPriority_Task(void);
+void FengFOC_Main_Task(void);
 
 #endif

@@ -43,6 +43,6 @@ extern SHELL_Typedef_t Shell; // 系统全局结构体
 
 void Shell_Init(void);
 void Shell_PushBytes(const uint8_t *data, uint16_t size);
-void Shell_Loop(void);
+void Shell_Task(void);
 
 #endif

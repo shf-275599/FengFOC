@@ -31,10 +31,10 @@ volatile uint16_t adc1_raw_value[3];
 volatile uint16_t adc2_raw_value;
 
 // ============================= FengFOC版本代码(仅声明) ============================
-static void Transfer_PID_Loop(void *pid, float target, float feedback);
-static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input);
-static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input);
-static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad);
+static void Transfer_PID_Task(void *pid, float target, float feedback);
+static void Transfer_LTD_Task(LTD_Typedef_t *ltd, float *output, float input);
+static void Transfer_LPF_Task(LPF_Typedef_t *lpf, float input);
+static void Transfer_PLL_Task(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad);
 static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Transfer_Null(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
@@ -43,10 +43,10 @@ static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void (*const Control_Function[])(void *, float, float) = {
-    Transfer_PID_Loop, // PID
-    // Transfer_Ladrc_Loop, // Ladrc-线性自抗扰控制
-    // Transfer_SMC_Loop,   // SMC-传统滑模控制
-    // Transfer_STA_Loop    // STA-超螺旋算法
+    Transfer_PID_Task, // PID
+    // Transfer_Ladrc_Task, // Ladrc-线性自抗扰控制
+    // Transfer_SMC_Task,   // SMC-传统滑模控制
+    // Transfer_STA_Task    // STA-超螺旋算法
 };
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng);
@@ -74,10 +74,10 @@ static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng);
 static void ErrStatus_Handle(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng);
-static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng);
-static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
-static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
-static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng);
+static void Transmit_Normal_Task(FengFOC_SYSTEM_Typedef_t *feng);
+static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng);
+static void FengFOC_StatusManage_Task(FengFOC_SYSTEM_Typedef_t *feng);
+static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng);
 
 // =============================== 电机控制函数(接口) =============================
 static void Function_Motor_Start(void)
@@ -127,30 +127,30 @@ static void Function_Set_TxData(uint8_t Channel, float Data)
 }
 
 // ============================= FengFOC版本代码(仅实现) ============================
-static void Transfer_PID_Loop(void *pid, float target, float feedback)
+static void Transfer_PID_Task(void *pid, float target, float feedback)
 {
     PID_Typedef_t *PID = (PID_Typedef_t *)pid;
     PID->target = target;
     PID->feedback = feedback;
     /* 输出 PID->output */
-    PID_Loop(PID);
+    PID_Task(PID);
 }
 
-static void Transfer_LTD_Loop(LTD_Typedef_t *ltd, float *output, float input)
+static void Transfer_LTD_Task(LTD_Typedef_t *ltd, float *output, float input)
 {
     ltd->go.Input = input;
-    LTD_Loop(ltd);
+    LTD_Task(ltd);
     *output = ltd->go.Output;
 }
 
-static void Transfer_LPF_Loop(LPF_Typedef_t *lpf, float input)
+static void Transfer_LPF_Task(LPF_Typedef_t *lpf, float input)
 {
     lpf->filter.Input = input;
     /* 输出 lpf->filter.Output */
-    LPF_Loop(lpf);
+    LPF_Task(lpf);
 }
 
-static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad)
+static void Transfer_PLL_Task(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, float input_Rad)
 {
     if (mode == MOTOR_MODE_PosVelCur_THREE)
     {
@@ -169,7 +169,7 @@ static void Transfer_PLL_Loop(PLL_Typedef_t *pll, uint8_t mode, uint8_t Poles, f
 
     /* 输出 pll->go.OutWe */
     /* 输出 pll->go.OutRe */
-    PLL_Loop(pll);
+    PLL_Task(pll);
 }
 
 static void Transfer_Init(FengFOC_SYSTEM_Typedef_t *feng)
@@ -336,8 +336,8 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
          &Iq_Raw);
 
     /* DQ 轴电流低通滤波 */
-    Transfer_LPF_Loop(&feng->transfer.LPF_D, Id_Raw);
-    Transfer_LPF_Loop(&feng->transfer.LPF_Q, Iq_Raw);
+    Transfer_LPF_Task(&feng->transfer.LPF_D, Id_Raw);
+    Transfer_LPF_Task(&feng->transfer.LPF_Q, Iq_Raw);
     feng->current.Real_Id = feng->transfer.LPF_D.filter.Output;
     feng->current.Real_Iq = feng->transfer.LPF_Q.filter.Output;
 }
@@ -357,7 +357,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
                            feng->encoder.Real_MSpeed);     // 真实机械角速度
 
     /* 输入目标机械速度 ，输出速度环输入值，将其约束到渐近至目标值 */
-    Transfer_LTD_Loop(&feng->transfer.LTD,
+    Transfer_LTD_Task(&feng->transfer.LTD,
                       &feng->foc.Speed_in,
                       feng->foc.Target_MSpeed);
     feng->encoder.Real_MSpeed = feng->foc.Speed_in; // 速度环输入值赋值给真实机械角速度
@@ -366,7 +366,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Target_Iq = feng->foc.Target_IF_Iq;
 
     /* 输入目标机械速度 ，输出速度环输入值，将其约束到渐近至目标值 */
-    Transfer_LTD_Loop(&feng->transfer.LTD,
+    Transfer_LTD_Task(&feng->transfer.LTD,
                       &feng->foc.Speed_in,
                       feng->foc.Target_MSpeed);
     feng->encoder.Real_MSpeed = feng->foc.Speed_in; // 速度环输入值赋值给真实机械角速度
@@ -392,13 +392,13 @@ static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
     Encoder_Read(feng);
 
     /* 锁相环运算机械角度 */
-    Transfer_PLL_Loop(&feng->transfer.PLL_encoder,
+    Transfer_PLL_Task(&feng->transfer.PLL_encoder,
                       CONFIG_MOTOR_MODE, 1,
                       (feng->encoder.Real_MAngle - feng->encoder.Real_Offset) *
                           feng->motor.Encoder_Dir);
 
     /* 低通滤波 */
-    Transfer_LPF_Loop(&feng->transfer.LPF_encoder,
+    Transfer_LPF_Task(&feng->transfer.LPF_encoder,
                       feng->transfer.PLL_encoder.go.OutWe);
 
     /* 电机角度相关数值更新 */
@@ -416,8 +416,8 @@ static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 static void Control_Current_SINGLE(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* 电流环PI控制器计算 */
-    Transfer_PID_Loop(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
-    Transfer_PID_Loop(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
+    Transfer_PID_Task(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
+    Transfer_PID_Task(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
 
     /* 电流环输出 */
     feng->foc.Ud_in = feng->transfer.Current_D.output;
@@ -460,8 +460,8 @@ static void Control_VelCur_DOUBLE(FengFOC_SYSTEM_Typedef_t *feng)
 #endif
 
     /* 电流环 PI 控制器计算 */
-    Transfer_PID_Loop(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
-    Transfer_PID_Loop(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
+    Transfer_PID_Task(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
+    Transfer_PID_Task(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
     /* 电流环输出 */
     feng->foc.Ud_in = feng->transfer.Current_D.output;
     feng->foc.Uq_in = feng->transfer.Current_Q.output;
@@ -507,8 +507,8 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
     }
 
     /* 电流环 PI 控制器计算 */
-    Transfer_PID_Loop(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
-    Transfer_PID_Loop(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
+    Transfer_PID_Task(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
+    Transfer_PID_Task(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
     /* 电流环输出 */
     feng->foc.Ud_in = feng->transfer.Current_D.output;
     feng->foc.Uq_in = feng->transfer.Current_Q.output;
@@ -531,7 +531,7 @@ void Identify_Init_Task(FengFOC_SYSTEM_Typedef_t *feng)
     feng->motor.identify.go.Input_Id = feng->current.Real_Id;
     feng->motor.identify.go.Input_Iq = feng->current.Real_Iq;
     feng->motor.identify.go.Input_We = feng->encoder.Real_ESpeed;
-    Identify_ReadLs_Loop(&feng->motor.identify);
+    Identify_ReadLs_Task(&feng->motor.identify);
     if ((feng->motor.identify.go.Step == 1) ||
         (feng->motor.identify.go.Step == 2))
     {
@@ -620,7 +620,7 @@ static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void ErrStatus_Handle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    MotorStatus_Loop(&feng->status);
+    MotorStatus_Task(&feng->status);
 }
 
 static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
@@ -662,18 +662,18 @@ static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
     }
 }
 
-static void Transmit_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void Transmit_Normal_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Transmit_Loop(&feng->transceive.tx);
+    Transmit_Task(&feng->transceive.tx);
 }
 
-static void Receive_Normal_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void Receive_Normal_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    Receive_Loop(&feng->transceive.rx);
+    Receive_Task(&feng->transceive.rx);
 }
 
 // ============================= FengFOC汇总函数(仅实现) ============================
-static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
@@ -701,7 +701,7 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     }
 }
 
-static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_StatusManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     Vbus_and_Temp_Data_Get(feng); // 更新母线电压和驱动器温度
 
@@ -710,7 +710,7 @@ static void FengFOC_StatusManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     ErrStatus_Handle(feng); // 处理错误状态
 }
 
-static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
+static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
     if (feng->status >= MOTOR_STATUS_INITIALIZING)
@@ -764,14 +764,14 @@ static void FengFOC_CalculateManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
 /**
  * @brief 高优先级环入口，由定时器中断回调调用
  */
-void FengFOC_HighPriority_Loop(void)
+void FengFOC_HighPriority_Task(void)
 {
     /* 如果在初始化完成，进入函数 */
     /* (如果计算超时，会更新错误状态并停用此线程) */
     if (Feng.status < MOTOR_STATUS_ENCODER_ERROR)
     {
         /* 计算编码器和电流，运算 PID 并执行 PWM 调制 */
-        FengFOC_CalculateManage_Loop(&Feng);
+        FengFOC_CalculateManage_Task(&Feng);
     }
 
     /* 如果出现错误状态，在此清零参数 */
@@ -781,15 +781,15 @@ void FengFOC_HighPriority_Loop(void)
 /**
  * @brief 低优先级环入口，由 TIM2 中断回调调用（见 app_callback.c），主循环不调用
  */
-void FengFOC_LowPriority_Loop(void)
+void FengFOC_LowPriority_Task(void)
 {
-    FengFOC_StatusManage_Loop(&Feng);
+    FengFOC_StatusManage_Task(&Feng);
 }
 
 /**
  * @brief FOC 主循环，轮询调用：上电首圈初始化，之后按标志位触发打印
  */
-void FengFOC_Main_Loop(void)
+void FengFOC_Main_Task(void)
 {
     /* 上电即初始化的函数 */
     static uint8_t count = 0;
@@ -803,10 +803,10 @@ void FengFOC_Main_Loop(void)
     }
 
     /* 接收到开启电机才初始化的函数 */
-    FengFOC_InitManage_Loop(&Feng);
+    FengFOC_InitManage_Task(&Feng);
 
     /* 发送数据 */
-    Transmit_Normal_Loop(&Feng);
+    Transmit_Normal_Task(&Feng);
     /* 接收数据 */
-    Receive_Normal_Loop(&Feng);
+    Receive_Normal_Task(&Feng);
 }

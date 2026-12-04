@@ -14,7 +14,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     }
     else if (htim->Instance == TIM2)
     {
-        FengFOC_LowPriority_Loop();
+        FengFOC_LowPriority_Task();
     }
 }
 
@@ -27,7 +27,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
         adc1_raw_value[2] = ADC1->JDR3; // A 相 (IN3)
 
         // FengFOC电机控制实现函数
-        FengFOC_HighPriority_Loop();
+        FengFOC_HighPriority_Task();
     }
 }
 
