@@ -246,6 +246,10 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
+    /* 由于只能获取到转了多少°，无法知道初始的电气角度 */
+    /* 绝对式编码器：带有记忆功能，例如当前测得 30°，下次上电仍然是 30°（下电时机械不偏移的情况下） */
+    /* 增量式编码器：无记忆功能，每次上电后，都是从零开始。因为不知道每次上电后转子处于什么角度，所以需要进行零位标定 */
+    
     /* Q 轴强拖：转子拉到 q 轴对齐位置，记录此时的编码器角 */
     feng->foc.Ud_in = 0.0f;
     feng->foc.Uq_in = 1.0f; // 2208 电机强拖电压，吸不动就加大，抖过头就减小
@@ -256,7 +260,6 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Ud_in = 1.0f;
     feng->foc.Uq_in = 0.0f;
     User_Delay(500);
-
     /* 读 10 次编码器取平均 = 零偏 */
     feng->encoder.Real_Offset = 0.0f;
     for (uint8_t i = 0; i < 10; i++)
@@ -676,7 +679,7 @@ static void FengFOC_InitManage_Loop(FengFOC_SYSTEM_Typedef_t *feng)
     {
         Transfer_Init(feng);       // 初始化传递函数
         Current_Offset_Init(feng); // 初始化电流偏移
-        Encoder_Offset_Init(feng); // 初始化编码器偏移
+        Encoder_Offset_Init(feng); // 初始化编码器偏移，零位标定
 
         /* MOTOR_STATUS_INITIALIZING，部分权限开启 */
         /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
