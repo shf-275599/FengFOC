@@ -5,9 +5,11 @@
 
 static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
+    float Bandwidth = Value_2PI / PMSM_RUN_T / 20;
+
     /* 电流环参数 */
-    user->transfer.Current_D.Kp = 4.5f;
-    user->transfer.Current_D.Ki = 10000.0f;
+    user->transfer.Current_D.Kp = user->motor.identify.Ld * Bandwidth;
+    user->transfer.Current_D.Ki = user->motor.identify.Rs * Bandwidth;
     user->transfer.Current_D.Kd = 0.0f;
     user->transfer.Current_D.Wc = 100.0f;
     user->transfer.Current_D.OutMax = 6.9f; // 12V 母线 SVPWM 线性区 ≈ 6.9V
@@ -15,8 +17,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_D.IntMax = 12.0f; // 积分限幅略宽于输出限幅
     user->transfer.Current_D.IntMin = -12.0f;
 
-    user->transfer.Current_Q.Kp = 4.5f;
-    user->transfer.Current_Q.Ki = 10000.0f;
+    user->transfer.Current_Q.Kp = user->motor.identify.Lq * Bandwidth;
+    user->transfer.Current_Q.Ki = user->motor.identify.Rs * Bandwidth;
     user->transfer.Current_Q.Kd = 0.0f;
     user->transfer.Current_Q.Wc = 100.0f;
     user->transfer.Current_Q.OutMax = 6.9f;
