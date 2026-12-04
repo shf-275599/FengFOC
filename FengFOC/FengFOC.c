@@ -640,7 +640,7 @@ static void Status_Reset(FengFOC_SYSTEM_Typedef_t *feng)
             feng->current.Current_offset0 = 0.0f;
             feng->current.Current_offset1 = 0.0f;
 
-            /* 清零Target数值 */
+            /* 清零 Target 数值 */
             feng->foc.Target_Id = 0.0f;
             feng->foc.Target_Iq = 0.0f;
             feng->foc.Target_MSpeed = 0.0f;
