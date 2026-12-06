@@ -1,20 +1,20 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
+ ******************************************************************************
+ * @file           : main.c
+ * @brief          : Main program body
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright (c) 2026 STMicroelectronics.
+ * All rights reserved.
+ *
+ * This software is licensed under terms that can be found in the LICENSE file
+ * in the root directory of this software component.
+ * If no LICENSE file comes with this software, it is provided AS-IS.
+ *
+ ******************************************************************************
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -60,13 +60,43 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* ===== 临时测试：位置环匀速连续旋转（同向不回绕），验证完整体删除 =====
+ * 目标角从 0 起持续增长，电机同向匀速旋转（默认 0.5 rad/s）
+ * 验证点：VOFA 通道 5（位置环积分项）稳态应顶在 ≈ scan_speed，即稳态速度偏置
+ * 删除方法：删掉本函数 + USER CODE 3 区的调用行
+ * 注意：目标角与 PLL 反馈角均为 float 连续累加，约 10~20 分钟后
+ *       精度耗尽开始抖动（速度越低越早），单次测试请控制在此时间内 */
+static void Test_Scan_Task(float scan_speed)
+{
+  static uint32_t last_tick = 0U;
+  static uint8_t started = 0U;
 
+  if (Feng.status < MOTOR_STATUS_IDLE)
+  {
+    return; /* 等初始化校准完成，期间 MotorParameter_Init 会重写目标角 */
+  }
+
+  if (started == 0U)
+  {
+    Feng.Func_Set_Target_MAngle(0.0f); /* 目标归零：电机先回零位，再开始匀速旋转 */
+    last_tick = HAL_GetTick();
+    started = 1U;
+    return;
+  }
+
+  /* 按 tick 差分匀速推进目标角（主循环快慢不影响速度） */
+  uint32_t now = HAL_GetTick();
+  float dt = (float)(now - last_tick) * 0.001f;
+  last_tick = now;
+  Feng.Func_Set_Target_MAngle(Feng.foc.Target_MAngle + scan_speed * dt);
+}
+/* ===== 临时测试结束 ===== */
 /* USER CODE END 0 */
 
 /**
-  * @brief  The application entry point.
-  * @retval int
-  */
+ * @brief  The application entry point.
+ * @retval int
+ */
 int main(void)
 {
 
@@ -107,32 +137,34 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    
+
     FengFOC_Main_Task();
-    
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    /* 扫描角速度 rad/s（改此值或调试器在线改，负值=反向） */
+    Test_Scan_Task(0.1f);
   }
   /* USER CODE END 3 */
 }
 
 /**
-  * @brief System Clock Configuration
-  * @retval None
-  */
+ * @brief System Clock Configuration
+ * @retval None
+ */
 void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
   /** Configure the main internal regulator output voltage
-  */
+   */
   HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1_BOOST);
 
   /** Initializes the RCC Oscillators according to the specified parameters
-  * in the RCC_OscInitTypeDef structure.
-  */
+   * in the RCC_OscInitTypeDef structure.
+   */
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
@@ -148,9 +180,8 @@ void SystemClock_Config(void)
   }
 
   /** Initializes the CPU, AHB and APB buses clocks
-  */
-  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
-                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+   */
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
@@ -167,9 +198,9 @@ void SystemClock_Config(void)
 /* USER CODE END 4 */
 
 /**
-  * @brief  This function is executed in case of error occurrence.
-  * @retval None
-  */
+ * @brief  This function is executed in case of error occurrence.
+ * @retval None
+ */
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
@@ -182,12 +213,12 @@ void Error_Handler(void)
 }
 #ifdef USE_FULL_ASSERT
 /**
-  * @brief  Reports the name of the source file and the source line number
-  *         where the assert_param error has occurred.
-  * @param  file: pointer to the source file name
-  * @param  line: assert_param error line source number
-  * @retval None
-  */
+ * @brief  Reports the name of the source file and the source line number
+ *         where the assert_param error has occurred.
+ * @param  file: pointer to the source file name
+ * @param  line: assert_param error line source number
+ * @retval None
+ */
 void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
