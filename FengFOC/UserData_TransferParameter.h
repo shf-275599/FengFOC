@@ -27,8 +27,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_Q.IntMin = -18.0f;
 
     /* 转速环参数 */
-    user->transfer.Velocity.Kp = 0.01f;
-    user->transfer.Velocity.Ki = 0.5f;
+    user->transfer.Velocity.Kp = 0.0095f;
+    user->transfer.Velocity.Ki = 1.6f;
     user->transfer.Velocity.Kd = 0.0f;
     user->transfer.Velocity.Wc = 100.0f;
     user->transfer.Velocity.OutMax = 1.6f;

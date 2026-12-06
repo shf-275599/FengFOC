@@ -46,6 +46,7 @@ typedef struct {
     uint8_t  error_raw;                 /* 当前错误标志 (1=错误) */
     uint8_t  error_valid;               /* 滤波后的错误标志 */
     uint16_t error_filter_cnt;          /* 错误滤波计数器 */
+    uint32_t crc_fail_cnt;              /* CRC校验失败累计次数(诊断用) */
     float    mech_angle;                /* 机械角度 [0, 2π] 弧度 */
 } MT6701_SensorType;
 
@@ -57,5 +58,6 @@ void  MT6701_Init(void);
 void  MT6701_TriggerRead(void);         /* 拉低CS + 启动DMA读取，由TIM1 ISR调用 */
 void  MT6701_ProcessDMA(void);          /* DMA完成后处理数据，由SPI回调调用 */
 float MT6701_GetAngle(void);
+uint32_t MT6701_GetCrcFailCnt(void);    /* 查询CRC失败累计次数(诊断用) */
 
 #endif /* __MT6701_H */

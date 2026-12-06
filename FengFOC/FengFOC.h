@@ -155,6 +155,13 @@ typedef struct
 
 typedef struct
 {
+    uint8_t PWM_Calc;           // PWM计算“标志位”
+    uint8_t PWM_watchdog_limit; // PWM错误限幅（PWM计算不能中断错误太多次）
+    uint8_t in_PWM_Calc_ISR;    // （互斥锁） 标记是否在PWM计算中断中
+} MOTOR_FLAG_Typedef_t;
+
+typedef struct
+{
     uint8_t status; // 存储电机运行状态
 
     MOTOR_TRANSFER_Typedef_t transfer; // 传输参数
@@ -165,6 +172,7 @@ typedef struct
     MOTOR_FOC_Typedef_t foc;         // FOC 控制的参数与状态
     MOTOR_QUANTIZE_Typedef_t motor;  // 电机与硬件量化参数
     TRANSCEIVE_Typedef_t transceive; // 发送数据与接收数据
+    MOTOR_FLAG_Typedef_t flag;       // 电机状态标志位
 
     void (*Func_MotorStart)(void);           // 控制接口->启动电机
     void (*Func_MotorStop)(void);            // 控制接口->停止电机

@@ -773,8 +773,10 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
  */
 void FengFOC_HighPriority_Task(void)
 {
-    /* 如果在初始化完成，进入函数 */
-    /* (如果计算超时，会更新错误状态并停用此线程) */
+    /* ISR标志位开启，代表 High_Loop 正在执行 */
+    /* 如果 Low_Loop 抢断控制权，则对方会退出 */
+    Feng.flag.in_PWM_Calc_ISR = 1;
+
     if (Feng.status < MOTOR_STATUS_ENCODER_ERROR)
     {
         /* 计算编码器和电流，运算 PID 并执行 PWM 调制 */
@@ -783,6 +785,9 @@ void FengFOC_HighPriority_Task(void)
 
     /* 如果出现错误状态，在此清零参数 */
     Status_Reset(&Feng);
+
+    /* 计算正常计算结束赋值为 0 */
+    Feng.flag.in_PWM_Calc_ISR = 0;
 }
 
 /**
@@ -790,6 +795,14 @@ void FengFOC_HighPriority_Task(void)
  */
 void FengFOC_LowPriority_Task(void)
 {
+
+    /* ISR 标志位开启，PWM 计算中断正在执行 */
+    /* 则会在此时跳过当前 Low_Loop 函数 */
+    if (Feng.flag.in_PWM_Calc_ISR)
+    {
+        return;
+    }
+
     FengFOC_StatusManage_Task(&Feng);
 }
 
