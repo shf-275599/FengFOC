@@ -12,10 +12,10 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_D.Ki = user->motor.identify.Rs * Bandwidth;
     user->transfer.Current_D.Kd = 0.0f;
     user->transfer.Current_D.Wc = 100.0f;
-    user->transfer.Current_D.OutMax = 6.9f; // 12V 母线 SVPWM 线性区 ≈ 6.9V
+    user->transfer.Current_D.OutMax = 6.9f; // 影响电机电压 -> 转矩
     user->transfer.Current_D.OutMin = -6.9f;
-    user->transfer.Current_D.IntMax = 12.0f; // 积分限幅略宽于输出限幅
-    user->transfer.Current_D.IntMin = -12.0f;
+    user->transfer.Current_D.IntMax = 6.9f; // 影响稳态电压 -> 稳态电流维持能力
+    user->transfer.Current_D.IntMin = -6.9f;
 
     user->transfer.Current_Q.Kp = user->motor.identify.Lq * Bandwidth;
     user->transfer.Current_Q.Ki = user->motor.identify.Rs * Bandwidth;
@@ -23,28 +23,28 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Current_Q.Wc = 100.0f;
     user->transfer.Current_Q.OutMax = 6.9f;
     user->transfer.Current_Q.OutMin = -6.9f;
-    user->transfer.Current_Q.IntMax = 18.0f; // Q 轴积分更宽：要扛负载和反电动势残余
-    user->transfer.Current_Q.IntMin = -18.0f;
+    user->transfer.Current_Q.IntMax = 6.9f;
+    user->transfer.Current_Q.IntMin = -6.9f;
 
     /* 转速环参数 */
-    user->transfer.Velocity.Kp = 0.0095f;
-    user->transfer.Velocity.Ki = 1.6f;
+    user->transfer.Velocity.Kp = 0.01f;
+    user->transfer.Velocity.Ki = 0.95f;
     user->transfer.Velocity.Kd = 0.0f;
     user->transfer.Velocity.Wc = 100.0f;
-    user->transfer.Velocity.OutMax = 1.6f;
-    user->transfer.Velocity.OutMin = -1.6f;
-    user->transfer.Velocity.IntMax = 2.0f;
-    user->transfer.Velocity.IntMin = -2.0f;
+    user->transfer.Velocity.OutMax = 1.2f; // 转矩命令 → 加速度、带载能力
+    user->transfer.Velocity.OutMin = -1.2f;
+    user->transfer.Velocity.IntMax = 1.2f; // 稳态负载电流 → 恒速精度
+    user->transfer.Velocity.IntMin = -1.2f;
 
     /* 位置环参数 */
-    user->transfer.Position.Kp = 80.0f;
-    user->transfer.Position.Ki = 0.0f;
-    user->transfer.Position.Kd = 0.0f;
+    user->transfer.Position.Kp = 50.0f;
+    user->transfer.Position.Ki = 5.0f;
+    user->transfer.Position.Kd = 0.1f;
     user->transfer.Position.Wc = 100.0f;
-    user->transfer.Position.OutMax = 10.0f;
-    user->transfer.Position.OutMin = -10.0f;
-    user->transfer.Position.IntMax = 10.0f;
-    user->transfer.Position.IntMin = -10.0f;
+    user->transfer.Position.OutMax = Value_2PI * 5; // 巡航速度 → 到位时间
+    user->transfer.Position.OutMin = -Value_2PI * 5;
+    user->transfer.Position.IntMax = Value_2PI; // 稳态速度偏置 → 定位残差
+    user->transfer.Position.IntMin = -Value_2PI;
 
     /* 响应倍数参数 */
     user->value.Response = 5; // 响应带宽倍数(核心参数)
