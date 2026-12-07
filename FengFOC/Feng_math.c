@@ -98,16 +98,17 @@ float Value_Atan2(float y, float x)
     return atan2f(y, x);
 }
 
+/**
+ * @brief   将角度归一化到 [0, 2π)
+ * @note    用 fmodf 替代逐圈循环：角度异常增大时循环次数与角度成正比，
+ *          会拖慢 20kHz 高环（极端值/inf 会死循环锁死 CPU）；fmodf 恒为 O(1)
+ */
 float Value_Normalize(float angle)
 {
-    while (1)
+    angle = fmodf(angle, Value_2PI);
+    if (angle < 0.0f)
     {
-        if (angle > Value_2PI)
-            angle -= Value_2PI;
-        else if (angle < 0)
-            angle += Value_2PI;
-        else
-            break;
+        angle += Value_2PI;
     }
     return angle;
 }
