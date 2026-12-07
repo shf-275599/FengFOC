@@ -8,16 +8,17 @@ extern volatile uint16_t adc1_raw_value[3];
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    if (htim->Instance == TIM1)
+    if (htim->Instance == TIM1) // 20kHz
     {
         MT6701_TriggerRead();
     }
-    else if (htim->Instance == TIM2)
+    else if (htim->Instance == TIM2) // 10kHz
     {
         FengFOC_LowPriority_Task();
     }
 }
 
+/* 定时器 1 触发 ADC 转换完成中断 */
 void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
     if (hadc->Instance == ADC1)
@@ -26,7 +27,7 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
         adc1_raw_value[1] = ADC1->JDR2; // B 相 (IN2)
         adc1_raw_value[2] = ADC1->JDR3; // A 相 (IN3)
 
-        // FengFOC电机控制实现函数
+        /* FengFOC电机控制实现函数 */
         FengFOC_HighPriority_Task();
     }
 }
