@@ -35,6 +35,9 @@ void PLL_Task(PLL_Typedef_t *pll)
     // 1.计算PI控制器(并输出We)
     pll->go.OutWe += pll->go.X_num[0] * pll->go.Error +
                      pll->go.X_num[1] * pll->go.We_i;
+    /* 速度输出限幅：异常误差会使积分发散，输出爆炸后电角度每拍增量变大，
+       sinf/cosf 走大参数慢路径拖垮 20kHz 高环（中断风暴→整机卡死的自激源头） */
+    Value_Limit(&pll->go.OutWe, 500.0f, -500.0f);
 
     // 2.计算积分器(并输出Re)
     pll->go.OutRe += pll->go.Y_num * (pll->go.OutWe + pll->go.Re_i);
