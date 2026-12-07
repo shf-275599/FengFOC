@@ -822,6 +822,10 @@ void FengFOC_Main_Task(void)
         count ^= 1;
     }
 
+    /* 喂独立看门狗（MX_IWDG_Init 于 main 已启动，约 512ms 超时）：
+       主循环活着即续命；高环风暴饿死主循环或系统锁死时无人喂狗，超时复位自愈 */
+    HAL_IWDG_Refresh(&hiwdg);
+
     /* 接收到开启电机才初始化的函数 */
     FengFOC_InitManage_Task(&Feng);
 

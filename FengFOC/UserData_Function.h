@@ -5,6 +5,7 @@
 
 #include "FengFOC.h"
 #include "MT6701.h"
+#include "iwdg.h"
 
 extern TIM_HandleTypeDef htim1, htim2;
 extern UART_HandleTypeDef huart3;
@@ -60,6 +61,9 @@ static inline void User_Peripheral_Init(void)
 
     HAL_TIM_Base_Start_IT(&htim1); // 启动定时器 1 中断
     HAL_TIM_Base_Start_IT(&htim2); // 启动定时器 2 中断
+
+    /* 调试器 halt 时冻结 IWDG：OpenOCD/GDB 取证停核不会触发看门狗复位 */
+    __HAL_DBGMCU_FREEZE_IWDG();
 }
 
 static inline void User_Motor_Pwm_Init(void)
