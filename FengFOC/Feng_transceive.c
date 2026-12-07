@@ -168,12 +168,6 @@ void Transmit_Init(TRANSMIT_Typedef_t *tx)
 
 void Transmit_Task(TRANSMIT_Typedef_t *tx)
 {
-    /* 终端模式下串口让给 shell，暂停发送波形帧 */
-    if (Shell.mode != SHELL_MODE_STREAM)
-    {
-        return;
-    }
-
     /* 1ms 节流 */
     static uint32_t last_tick = 0U;
     uint32_t now = HAL_GetTick();
@@ -191,43 +185,20 @@ void Transmit_Task(TRANSMIT_Typedef_t *tx)
     User_Transmit((uint8_t *)tx, sizeof(TRANSMIT_Typedef_t));
 }
 
-void Receive_Init(RECEIVE_Typedef_t *rx)
-{
-#if CONFIG_SHELL
-    Shell_Init();
-#endif
-}
-
 void Receive_Event(RECEIVE_Typedef_t *rx)
 {
-#if CONFIG_SHELL
-    /* 交给 shell 按当前模式处理（波形流只识别 "shell"，终端做行编辑） */
-    Shell_PushBytes(rx->buffer, rx->size);
-#endif
-
 #if CONFIG_UPPER_ADJUST_PARAM
-    if (Shell.mode == SHELL_MODE_STREAM)
-    {
-        /* 波形流模式：转存调参帧并置标志（新帧覆盖未消费旧帧），主循环解析 */
-        memcpy(adjust_frame, rx->buffer, rx->size);
-        adjust_frame[rx->size] = '\0';
-        adjust_pending = 1U;
-    }
+    /* 转存调参帧并置标志（新帧覆盖未消费旧帧），主循环解析 */
+    memcpy(adjust_frame, rx->buffer, rx->size);
+    adjust_frame[rx->size] = '\0';
+    adjust_pending = 1U;
 #endif
 }
 
 void Receive_Task(RECEIVE_Typedef_t *rx)
 {
-#if CONFIG_SHELL
-    /* 按当前模式消费接收字节：波形流只识别 "shell"，终端做行编辑 */
-    Shell_Task();
-#endif
-
 #if CONFIG_UPPER_ADJUST_PARAM
-    if (Shell.mode == SHELL_MODE_STREAM)
-    {
-        Adjust_Param_Task();
-    }
+    Adjust_Param_Task();
 #endif
 
     /* 接收自愈兜底（仅在主循环调用） */

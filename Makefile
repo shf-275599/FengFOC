@@ -50,7 +50,6 @@ FengFOC/Feng_Filter.c \
 FengFOC/Feng_PID.c \
 FengFOC/Feng_Feedforward.c \
 FengFOC/Feng_Identify.c \
-FengFOC/Feng_Shell.c \
 FengFOC/Feng_Optimize.c \
 Common/Src/mylog.c \
 Core/Src/main.c \

@@ -816,7 +816,6 @@ void FengFOC_Main_Task(void)
     if (count == 0)
     {
         Transmit_Init(&Feng.transceive.tx);
-        Receive_Init(&Feng.transceive.rx);
         User_Peripheral_Init();
         Feng.Func_MotorStart();
         count ^= 1;

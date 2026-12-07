@@ -26,8 +26,6 @@
 
 #define CONFIG_UPPER_ADJUST_PARAM Enable_Upper_Adjust_PARAM // 使能上位机调整参数
 
-#define CONFIG_SHELL Enable_Shell // 使能 shell 模式
-
 /* ======================== 死区配置 宏定义 ========================= */
 /* 使能死区 */
 #define CONFIG_ENABLE_DEADZONE Enable_DeadZone

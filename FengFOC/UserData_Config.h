@@ -102,14 +102,6 @@
 #define Enable_Upper_Adjust_PARAM 1U
 
 /**
- * @description: 宏定义决定“使能 shell 模式”是否开启
- * @reminder: 0->不开启 shell 模式
- * @reminder: 1->开启 shell 模式
- * @return {*}
- */
-#define Enable_Shell 1U
-
-/**
  * @description: 宏定义决定“使能死区”是否开启
  * @reminder: 0->不开启死区
  * @reminder: 1->开启死区

@@ -13,7 +13,6 @@
 #include "Feng_PID.h"
 #include "Feng_Feedforward.h"
 #include "Feng_Identify.h"
-#include "Feng_Shell.h"
 #include "Feng_Optimize.h"
 
 #define PWM_MODE_SPWM 0x00  // SPWM 调制
