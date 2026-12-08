@@ -20,6 +20,7 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
+#include "fdcan.h"
 #include "iwdg.h"
 #include "spi.h"
 #include "tim.h"
@@ -131,6 +132,7 @@ int main(void)
   MX_ADC1_Init();
   MX_ADC2_Init();
   MX_IWDG_Init();
+  MX_FDCAN2_Init();
   /* USER CODE BEGIN 2 */
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
   /* USER CODE END 2 */
