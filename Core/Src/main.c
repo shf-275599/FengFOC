@@ -149,7 +149,7 @@ int main(void)
 
     FengFOC_Main_Task();
 
-    /* CANopen 通信（无主站时数据桥静默，电机仍由 Test_Scan_Task 驱动） */
+    /* CANopen 通信 */
     CANOpen_CAN_CallBack();
     CiA402_MainLoop();
 
