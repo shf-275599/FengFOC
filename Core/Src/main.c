@@ -31,6 +31,9 @@
 /* USER CODE BEGIN Includes */
 #include "mylog.h"
 #include "FengFOC.h"
+#include "canfestival.h"
+#include "cia402appl.h"
+extern void CANopen_Init(void);
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -135,6 +138,8 @@ int main(void)
   MX_FDCAN2_Init();
   /* USER CODE BEGIN 2 */
   LOG_INFO("APP", "G474 BaseProject boot OK, SYSCLK=170MHz");
+  CANopen_Init();
+  CiA402_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -143,6 +148,10 @@ int main(void)
   {
 
     FengFOC_Main_Task();
+
+    /* CANopen 通信（无主站时数据桥静默，电机仍由 Test_Scan_Task 驱动） */
+    CANOpen_CAN_CallBack();
+    CiA402_MainLoop();
 
     /* USER CODE END WHILE */
 

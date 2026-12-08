@@ -8,7 +8,7 @@
 #include "stdio.h"
 #include "string.h"
 #include "cia402appl.h"
-#include "SguanFOC.h"
+#include "FengFOC.h"
 //#include "bsp_led.h"
 
 const CiA402Objects DefCiA402ObjectValues=
@@ -347,8 +347,8 @@ void CiA402_MotionControl(TCiA402Axis *pCiA402Axis)
         switch(pCiA402Axis->Objects.objModesOfOperationDisplay)
         {
         case CYCLIC_SYNC_POSITION_MODE:
-            Sguan.foc.Target_Pos = (float)pCiA402Axis->Objects.objTargetPosition*0.017453f;//angle to rad
-            pCiA402Axis->Objects.objPositionActualValue= (uint32)(Sguan.encoder.Real_Pos*57.2957795f);  
+            Feng.foc.Target_MAngle = (float)pCiA402Axis->Objects.objTargetPosition*0.017453f;//angle to rad
+            pCiA402Axis->Objects.objPositionActualValue= (uint32)(Feng.encoder.Real_MAngle*57.2957795f);  
             break;
         case CYCLIC_SYNC_VELOCITY_MODE:
             //Motor_swtMode_C = 2;

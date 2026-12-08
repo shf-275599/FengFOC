@@ -6,6 +6,8 @@ extern DMA_HandleTypeDef hdma_usart3_rx;
 
 extern volatile uint16_t adc1_raw_value[3];
 
+extern void CANOpen_TIM_CallBack(void);
+
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if (htim->Instance == TIM1) // 20kHz
@@ -15,6 +17,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     else if (htim->Instance == TIM2) // 10kHz
     {
         FengFOC_LowPriority_Task();
+        CANOpen_TIM_CallBack(); // CANopen 时基 100µs tick
     }
 }
 
