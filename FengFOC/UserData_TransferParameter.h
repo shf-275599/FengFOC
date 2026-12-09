@@ -31,10 +31,10 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Velocity.Ki = 0.95f;
     user->transfer.Velocity.Kd = 0.0f;
     user->transfer.Velocity.Wc = 100.0f;
-    user->transfer.Velocity.OutMax = 1.2f; // 转矩命令 → 加速度、带载能力
-    user->transfer.Velocity.OutMin = -1.2f;
-    user->transfer.Velocity.IntMax = 1.2f; // 稳态负载电流 → 恒速精度
-    user->transfer.Velocity.IntMin = -1.2f;
+    user->transfer.Velocity.OutMax = 1.6f; // 转矩命令 → 加速度、带载能力
+    user->transfer.Velocity.OutMin = -1.6f;
+    user->transfer.Velocity.IntMax = 1.6f; // 稳态负载电流 → 恒速精度
+    user->transfer.Velocity.IntMin = -1.6f;
 
     /* 位置环参数 */
     user->transfer.Position.Kp = 50.0f;
