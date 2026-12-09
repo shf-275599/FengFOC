@@ -116,8 +116,8 @@ void startTimerLoop(UNS32 id, TimerCallback_t _init_callback)
   */
 void CANopen_Init(void)
 {
-    //设置当前开发版为节点 NODE_ID=0x01
-    Canopen_NodeId = 0x01;
+    //设置当前开发版为节点 NODE_ID=0x03
+    Canopen_NodeId = 0x03;
     //Canopen_NodeId = bsp_flash_read_canid();//读取flash中存储的节点ID
     if(Canopen_NodeId == 0xFF)
     {
