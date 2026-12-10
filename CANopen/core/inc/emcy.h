@@ -34,7 +34,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *  Emergency Object is used to communicate device and application failures.
  *  @ingroup comobj
  */
-                     
+					 
 #ifndef __emcy_h__
 #define __emcy_h__
 
@@ -44,21 +44,21 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /* The error states 
  * ----------------- */
 typedef enum enum_errorState {
-  Error_free        = 0x00, 
-  Error_occurred    = 0x01
+  Error_free		= 0x00, 
+  Error_occurred	= 0x01
 } e_errorState;
 
 typedef struct {
-    UNS16 errCode;
-    UNS8 errRegMask;
-    UNS8 active;
+	UNS16 errCode;
+	UNS8 errRegMask;
+	UNS8 active;
 } s_errors;
 
 #include "data.h"
 
 
-typedef void (*post_emcy_t)(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5]);
-void _post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg, const UNS8 errSpec[5]);
+typedef void (*post_emcy_t)(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg);
+void _post_emcy(CO_Data* d, UNS8 nodeID, UNS16 errCode, UNS8 errReg);
 
 /*************************************************************************
  * Functions

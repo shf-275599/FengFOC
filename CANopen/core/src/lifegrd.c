@@ -143,7 +143,7 @@ void proceedNODE_GUARD(CO_Data* d, Message* m )
           */
           MSG_WAR(0x3100, "The NMT is a bootup from node : ", nodeId);
           /* call post SlaveBootup with NodeId */
-          (*d->post_SlaveBootup)(d, nodeId);
+		  (*d->post_SlaveBootup)(d, nodeId);
       }
 
       if( d->NMTable[nodeId] != Unknown_state ) {
@@ -172,7 +172,6 @@ void proceedNODE_GUARD(CO_Data* d, Message* m )
 **/
 void ProducerHeartbeatAlarm(CO_Data* d, UNS32 id)
 {
-  (void)id;
   if(*d->ProducerHeartBeatTime)
     {
       Message msg;
@@ -204,13 +203,12 @@ void ProducerHeartbeatAlarm(CO_Data* d, UNS32 id)
  * not responded within the lifetime, the nodeguardError function is called and
  * the status of this node is set to "Disconnected"
  *
- * @param d     Pointer on a CAN object data structure 
+ * @param d 	Pointer on a CAN object data structure 
  * @param id
  * @ingroup nodeguardo
  */
 void GuardTimeAlarm(CO_Data* d, UNS32 id)
 {
-  (void)id;
   if (*d->GuardTime) {
     UNS8 i;
 
@@ -257,15 +255,13 @@ void GuardTimeAlarm(CO_Data* d, UNS32 id)
  * This function is called, if index 0x100C or 0x100D is updated to
  * restart the node-guarding service with the new parameters
  *
- * @param d     Pointer on a CAN object data structure 
+ * @param d 	Pointer on a CAN object data structure 
  * @param unused_indextable
  * @param unused_bSubindex
  * @ingroup nodeguardo
  */
 UNS32 OnNodeGuardUpdate(CO_Data* d, const indextable * unused_indextable, UNS8 unused_bSubindex)
 {
-  (void)unused_indextable;
-  (void)unused_bSubindex;
   nodeguardStop(d);
   nodeguardInit(d);
   return 0;
@@ -284,14 +280,8 @@ UNS32 OnNodeGuardUpdate(CO_Data* d, const indextable * unused_indextable, UNS8 u
 **/
 UNS32 OnHeartbeatProducerUpdate(CO_Data* d, const indextable * unused_indextable, UNS8 unused_bSubindex)
 {
-  (void)unused_indextable;
-  (void)unused_bSubindex;
-  d->ProducerHeartBeatTimer = DelAlarm(d->ProducerHeartBeatTimer);
-  if ( *d->ProducerHeartBeatTime )
-    {
-      TIMEVAL time = *d->ProducerHeartBeatTime;
-      d->ProducerHeartBeatTimer = SetAlarm(d, 0, &ProducerHeartbeatAlarm, 0, MS_TO_TIMEVAL(time));
-    }
+  heartbeatStop(d);
+  heartbeatInit(d);
   return 0;
 }
 
@@ -376,8 +366,8 @@ void lifeGuardStop(CO_Data* d)
 }
 
 
-void _heartbeatError(CO_Data* d, UNS8 heartbeatID){(void)d;(void)heartbeatID;}
-void _post_SlaveBootup(CO_Data* d, UNS8 SlaveID){(void)d;(void)SlaveID;}
-void _post_SlaveStateChange(CO_Data* d, UNS8 nodeId, e_nodeState newNodeState){(void)d;(void)nodeId;(void)newNodeState;}
-void _nodeguardError(CO_Data* d, UNS8 id){(void)d;(void)id;}
+void _heartbeatError(CO_Data* d, UNS8 heartbeatID){}
+void _post_SlaveBootup(CO_Data* d, UNS8 SlaveID){}
+void _post_SlaveStateChange(CO_Data* d, UNS8 nodeId, e_nodeState newNodeState){}
+void _nodeguardError(CO_Data* d, UNS8 id){}
 

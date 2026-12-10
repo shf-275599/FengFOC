@@ -40,8 +40,8 @@
 **
 **
 ** @param d
-** @param numPdo The PDO index
-** @param pdo pointer to can message to be filled
+** @param TPDO_com TPDO communication parameters OD entry
+** @param TPDO_map TPDO mapping parameters OD entry
 **
 ** @return
 **/
@@ -82,7 +82,7 @@ UNS8 buildPDO (CO_Data * d, UNS8 numPdo, Message * pdo)
 
           MSG_WAR (0x300F, "  got mapping parameter : ", *pMappingParameter);
           MSG_WAR (0x3050, "    at index : ", TPDO_map->index);
-          MSG_WAR (0x3051, "    sub-index : ", (prp_j + 1));
+          MSG_WAR (0x3051, "    sub-index : ", prp_j + 1);
 
           if (getODentry (d, index, subIndex, tmp, &ByteSize, &dataType, 0) !=
               OD_SUCCESSFUL)
@@ -113,14 +113,14 @@ UNS8 buildPDO (CO_Data * d, UNS8 numPdo, Message * pdo)
 **
 **
 ** @param d
-** @param RPDOIndex
+** @param cobId
 **
 ** @return
 **/
 UNS8
 sendPDOrequest (CO_Data * d, UNS16 RPDOIndex)
 {
-  UNS32 *pwCobId;
+  UNS16 *pwCobId;
   UNS16 offset = d->firstIndex->PDO_RCV;
   UNS16 lastIndex = d->lastIndex->PDO_RCV;
 
@@ -146,7 +146,7 @@ sendPDOrequest (CO_Data * d, UNS16 RPDOIndex)
           MSG_WAR (0x3930, "sendPDOrequest cobId is : ", *pwCobId);
           {
             Message pdo;
-            pdo.cob_id = UNS16_LE(((unsigned short)*pwCobId));
+            pdo.cob_id = UNS16_LE(*pwCobId);
             pdo.rtr = REQUEST;
             pdo.len = 0;
             return canSend (d->canHandle, &pdo);
@@ -179,7 +179,7 @@ proceedPDO (CO_Data * d, Message * m)
   UNS32 *pMappingParameter = NULL;
   UNS8 *pTransmissionType = NULL;       /* pointer to the transmission
                                            type */
-  UNS32 *pwCobId = NULL;
+  UNS16 *pwCobId = NULL;
   UNS8 Size;
   UNS8 offset;
   UNS8 status;
@@ -210,7 +210,8 @@ proceedPDO (CO_Data * d, Message * m)
                   {
                     /* The cobId is recognized */
                     status = state4;
-                    MSG_WAR (0x3936, "cobId found at index ", (0x1400 + numPdo));
+                    MSG_WAR (0x3936, "cobId found at index ",
+                             0x1400 + numPdo);
                     break;
                   }
                 else
@@ -240,7 +241,8 @@ proceedPDO (CO_Data * d, Message * m)
                                  numPdo)->pSubindex[numMap + 1].pObject;
                     if (pMappingParameter == NULL)
                       {
-                        MSG_ERR (0x1937, "Couldn't get mapping parameter : ", numMap + 1);
+                        MSG_ERR (0x1937, "Couldn't get mapping parameter : ",
+                                 numMap + 1);
                         return 0xFF;
                       }
                     /* Get the addresse of the mapped variable. */
@@ -269,15 +271,23 @@ proceedPDO (CO_Data * d, Message * m)
 
                         if (objDict != OD_SUCCESSFUL)
                           {
-                            MSG_ERR (0x1938, "error accessing to the mapped var : ",  (numMap + 1));
-                            MSG_WAR (0x2939, "         Mapped at index : ",   ((*pMappingParameter) >> 16));
-                            MSG_WAR (0x2940, "                subindex : ",   (((*pMappingParameter) >> 8) & 0xFF));
+                            MSG_ERR (0x1938,
+                                     "error accessing to the mapped var : ",
+                                     numMap + 1);
+                            MSG_WAR (0x2939, "         Mapped at index : ",
+                                     (*pMappingParameter) >> 16);
+                            MSG_WAR (0x2940, "                subindex : ",
+                                     ((*pMappingParameter) >> 8) & 0xFF);
                             return 0xFF;
                           }
 
-                        MSG_WAR (0x3942, "Variable updated by PDO cobid : ", UNS16_LE(m->cob_id));
-                        MSG_WAR (0x3943, "         Mapped at index : ",  ((*pMappingParameter) >> 16));
-                        MSG_WAR (0x3944, "                subindex : ",  (((*pMappingParameter) >> 8) & 0xFF));
+                        MSG_WAR (0x3942,
+                                 "Variable updated by PDO cobid : ",
+                                 UNS16_LE(m->cob_id));
+                        MSG_WAR (0x3943, "         Mapped at index : ",
+                                 (*pMappingParameter) >> 16);
+                        MSG_WAR (0x3944, "                subindex : ",
+                                 ((*pMappingParameter) >> 8) & 0xFF);
                         offset += Size;
                       }
                     numMap++;
@@ -429,19 +439,19 @@ CopyBits (UNS8 NbBits, UNS8 * SrcByteIndex, UNS8 SrcBitIndex,
 
       /* We can now get src and align it to dest */
       UNS8 Aligned =
-          (UNS8)(Vect > 0 ? *SrcByteIndex << Vect : *SrcByteIndex >> -Vect);
+        Vect > 0 ? *SrcByteIndex << Vect : *SrcByteIndex >> -Vect;
 
       /* Compute the nb of bit we will be able to copy */
       UNS8 BoudaryLimit = (Vect > 0 ? 8 - DestBitIndex : 8 - SrcBitIndex);
       UNS8 BitsToCopy = BoudaryLimit > NbBits ? NbBits : BoudaryLimit;
 
       /* Create a mask that will serve in: */
-      UNS8 Mask = (UNS8)
+      UNS8 Mask =
         ((0xff << (DestBitIndex + BitsToCopy)) |
          (0xff >> (8 - DestBitIndex)));
 
       /* - Filtering src */
-      UNS8 Filtered = (UNS8)(Aligned & ~Mask);
+      UNS8 Filtered = Aligned & ~Mask;
 
       /* - and erase bits where we write, preserve where we don't */
       *DestByteIndex &= Mask;
@@ -509,11 +519,6 @@ sendOnePDOevent (CO_Data * d, UNS8 pdoNum)
 
   offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
 
-  if (*(UNS32 *) d->objdict[offsetObjdict].pSubindex[1].pObject & 0x80000000)
-    {
-      return 0;
-    }
- 
   MSG_WAR (0x3968, "  PDO is on EVENT. Trans type : ",
            *((UNS8 *) d->objdict[offsetObjdict].pSubindex[2].pObject));
   
@@ -529,7 +534,7 @@ sendOnePDOevent (CO_Data * d, UNS8 pdoNum)
   if (d->PDO_status[pdoNum].last_message.cob_id == pdo.cob_id
       && d->PDO_status[pdoNum].last_message.len == pdo.len
       && memcmp(d->PDO_status[pdoNum].last_message.data,
-                    pdo.data, 8) == 0
+					pdo.data, 8) == 0
     )
     {
       /* No changes -> go to next pdo */
@@ -599,8 +604,6 @@ PDOInhibitTimerAlarm (CO_Data * d, UNS32 pdoNum)
 void
 _RxPDO_EventTimers_Handler(CO_Data *d, UNS32 pdoNum)
 {
-    (void)d;
-    (void)pdoNum;
 }
 
 /*!
@@ -791,23 +794,25 @@ PDOInit (CO_Data * d)
   UNS16 lastIndex = d->lastIndex->PDO_TRS;
   if (offsetObjdict)
     while (offsetObjdict <= lastIndex)
-    {
+      {
         /* Assign callbacks to sensible TPDO mapping subindexes */
         UNS32 errorCode;
-        const indextable *ptrTable = (*d->scanIndexOD)(d, pdoIndex, &errorCode);
-        if (errorCode == OD_SUCCESSFUL)
-        {
+        ODCallback_t *CallbackList;
+        /* Find callback list */
+        scanIndexOD (d, pdoIndex, &errorCode, &CallbackList);
+        if (errorCode == OD_SUCCESSFUL && CallbackList)
+          {
             /*Assign callbacks to corresponding subindex */
             /* Transmission type */
-            ptrTable->pSubindex[2].callback = &TPDO_Communication_Parameter_Callback;
+            CallbackList[2] = &TPDO_Communication_Parameter_Callback;
             /* Inhibit time */
-            ptrTable->pSubindex[3].callback = &TPDO_Communication_Parameter_Callback;
+            CallbackList[3] = &TPDO_Communication_Parameter_Callback;
             /* Event timer */
-            ptrTable->pSubindex[5].callback = &TPDO_Communication_Parameter_Callback;
-        }
+            CallbackList[5] = &TPDO_Communication_Parameter_Callback;
+          }
         pdoIndex++;
         offsetObjdict++;
-    }
+      }
 
   /* Trigger a non-sync event */
   _sendPDOevent (d, 0);
@@ -835,24 +840,3 @@ PDOStop (CO_Data * d)
         offsetObjdict++;
       }
 }
-
-void
-PDOEnable (CO_Data * d, UNS8 pdoNum)
-{
-  UNS16 offsetObjdict;
-  if(!d->firstIndex->PDO_TRS)
-      return;
-  offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
-  *(UNS32 *) d->objdict[offsetObjdict].pSubindex[1].pObject &= ~0x80000000;
-}
-
-void
-PDODisable (CO_Data * d, UNS8 pdoNum)
-{
-  UNS16 offsetObjdict;
-  if(!d->firstIndex->PDO_TRS)
-      return;
-  offsetObjdict = (UNS16) (d->firstIndex->PDO_TRS + pdoNum);
-  *(UNS32 *) d->objdict[offsetObjdict].pSubindex[1].pObject |= 0x80000000;
-}
-

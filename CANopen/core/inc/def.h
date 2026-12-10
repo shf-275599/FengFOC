@@ -24,18 +24,17 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #ifndef __def_h__
 #define __def_h__
 
-#include "config.h"
+#include <config.h>
 
 /** definitions used for object dictionary access. ie SDO Abort codes . (See DS 301 v.4.02 p.48)
  */
-#define OD_SUCCESSFUL                0x00000000
+#define OD_SUCCESSFUL 	             0x00000000
 #define OD_READ_NOT_ALLOWED          0x06010001
 #define OD_WRITE_NOT_ALLOWED         0x06010002
 #define OD_NO_SUCH_OBJECT            0x06020000
 #define OD_NOT_MAPPABLE              0x06040041
-#define OD_ACCES_FAILED              0x06060000
 #define OD_LENGTH_DATA_INVALID       0x06070010
-#define OD_NO_SUCH_SUBINDEX          0x06090011
+#define OD_NO_SUCH_SUBINDEX 	     0x06090011
 #define OD_VALUE_RANGE_EXCEEDED      0x06090030 /* Value range test result */
 #define OD_VALUE_TOO_LOW             0x06090031 /* Value range test result */
 #define OD_VALUE_TOO_HIGH            0x06090032 /* Value range test result */
@@ -43,8 +42,6 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #define SDOABT_TOGGLE_NOT_ALTERNED   0x05030000
 #define SDOABT_TIMED_OUT             0x05040000
-#define SDOABT_CS_NOT_VALID          0x05040001
-#define SDOABT_INVALID_BLOCK_SIZE    0x05040002
 #define SDOABT_OUT_OF_MEMORY         0x05040005 /* Size data exceed SDO_MAX_LENGTH_TRANSFER */
 #define SDOABT_GENERAL_ERROR         0x08000000 /* Error size of SDO message */
 #define SDOABT_LOCAL_CTRL_ERROR      0x08000021 
@@ -74,12 +71,12 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #define SDO_RESET                0x0      /* Transmission not started. Init state. */
 #define SDO_FINISHED             0x1      /* data are available */                          
-#define SDO_ABORTED_RCV          0x80     /* Received an abort message. Data not available */
-#define SDO_ABORTED_INTERNAL     0x85     /* Aborted but not because of an abort message. */
-#define SDO_DOWNLOAD_IN_PROGRESS 0x2 
-#define SDO_UPLOAD_IN_PROGRESS   0x3   
-#define SDO_BLOCK_DOWNLOAD_IN_PROGRESS 0x4 
-#define SDO_BLOCK_UPLOAD_IN_PROGRESS   0x5
+#define	SDO_ABORTED_RCV          0x80     /* Received an abort message. Data not available */
+#define	SDO_ABORTED_INTERNAL     0x85     /* Aborted but not because of an abort message. */
+#define	SDO_DOWNLOAD_IN_PROGRESS 0x2 
+#define	SDO_UPLOAD_IN_PROGRESS   0x3   
+#define	SDO_BLOCK_DOWNLOAD_IN_PROGRESS 0x4 
+#define	SDO_BLOCK_UPLOAD_IN_PROGRESS   0x5
 
 /** getReadResultNetworkDict may return any of above status value or this one
  */
@@ -105,7 +102,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define INITIATE_DOWNLOAD_RESPONSE   3
 #define INITIATE_UPLOAD_RESPONSE     2
 #define ABORT_TRANSFER_REQUEST       4
-#define BLOCK_DOWNLOAD_RESPONSE      5
+#define BLOCK_DOWNLOAD_RESPONSE    	 5
 #define BLOCK_UPLOAD_RESPONSE        6
 
 /* SDO block upload client subcommand */
@@ -131,7 +128,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
    ---------------
   defined in the canopen DS301 
 */
-#define NMT    0x0
+#define NMT	   0x0
 #define SYNC       0x1
 #define TIME_STAMP 0x2
 #define PDO1tx     0x3
@@ -145,7 +142,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define SDOtx      0xB
 #define SDOrx      0xC
 #define NODE_GUARD 0xE
-#define LSS        0xF
+#define LSS 	   0xF
 
 /* NMT Command Specifier, sent by master to change a slave state */
 /* ------------------------------------------------------------- */
@@ -160,8 +157,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #define LSS_RESET                0x0      /* Transmission not started. Init state. */
 #define LSS_FINISHED             0x1      /* data are available */                          
-#define LSS_ABORTED_INTERNAL     0x2     /* Aborted but not because of an abort message. */
-#define LSS_TRANS_IN_PROGRESS    0x3    
+#define	LSS_ABORTED_INTERNAL     0x2     /* Aborted but not because of an abort message. */
+#define	LSS_TRANS_IN_PROGRESS 	 0x3    
 
 /* constantes used in the different state machines */
 /* ----------------------------------------------- */

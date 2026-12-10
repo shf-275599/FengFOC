@@ -52,35 +52,33 @@ void proceedNMTstateChange(CO_Data* d, Message *m)
     /* Check if this NMT-message is for this node */
     /* byte 1 = 0 : all the nodes are concerned (broadcast) */
 
-    if( ( (*m).data[1] == 0 ) || ( (*m).data[1] == *d->bDeviceNodeId ) )
-    {
+    if( ( (*m).data[1] == 0 ) || ( (*m).data[1] == *d->bDeviceNodeId ) ){
 
-      switch( (*m).data[0])/* command specifier (cs) */
-      { 
-      case NMT_Start_Node://0x01
+      switch( (*m).data[0]){ /* command specifier (cs) */
+      case NMT_Start_Node:
         if ( (d->nodeState == Pre_operational) || (d->nodeState == Stopped) )
           setState(d,Operational);
         break;
 
-      case NMT_Stop_Node://0x02
+      case NMT_Stop_Node:
         if ( d->nodeState == Pre_operational ||
              d->nodeState == Operational )
           setState(d,Stopped);
         break;
 
-      case NMT_Enter_PreOperational://0x80
+      case NMT_Enter_PreOperational:
         if ( d->nodeState == Operational ||
              d->nodeState == Stopped )
           setState(d,Pre_operational);
         break;
 
-      case NMT_Reset_Node://0x81
+      case NMT_Reset_Node:
          if(d->NMT_Slave_Node_Reset_Callback != NULL)
             d->NMT_Slave_Node_Reset_Callback(d);
         setState(d,Initialisation);
         break;
 
-      case NMT_Reset_Comunication://0x82
+      case NMT_Reset_Comunication:
          {
          UNS8 currentNodeId = getNodeId(d);
          
@@ -129,8 +127,8 @@ UNS8 slaveSendBootUp(CO_Data* d)
 
   /* message configuration */
   {
-      UNS16 tmp = NODE_GUARD << 7 | *d->bDeviceNodeId; 
-      m.cob_id = UNS16_LE(tmp);
+	  UNS16 tmp = NODE_GUARD << 7 | *d->bDeviceNodeId; 
+	  m.cob_id = UNS16_LE(tmp);
   }
   m.rtr = NOT_A_REQUEST;
   m.len = 1;

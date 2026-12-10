@@ -48,8 +48,8 @@ extern "C" {
 
 
 typedef UNS32 (*valueRangeTest_t)(UNS8 typeValue, void *Value);
-typedef UNS32 (* storeODSubIndex_t)(CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
-UNS32 _storeODSubIndex (CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
+typedef void (* storeODSubIndex_t)(CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
+void _storeODSubIndex (CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
 
 /**
  * @brief Print MSG_WAR (s) if error to the access to the object dictionary occurs.
@@ -69,7 +69,7 @@ UNS32 _storeODSubIndex (CO_Data* d, UNS16 wIndex, UNS8 bSubindex);
  * @return
  */ 
 UNS8 accessDictionaryError(UNS16 index, UNS8 subIndex, 
-               UNS32 sizeDataDict, UNS32 sizeDataGiven, UNS32 code);
+			   UNS32 sizeDataDict, UNS32 sizeDataGiven, UNS32 code);
 
 
 /* _getODentry() Reads an entry from the object dictionary.\n
@@ -136,14 +136,15 @@ UNS32 _getODentry( CO_Data* d,
  *                      into this variable.
  * @param *pDataType Pointer to the type of the data. See objdictdef.h
  * @param checkAccess Flag that indicate if a check rights must be perfomed (0 : no , other than 0 : yes)
+ * @param endianize  Set to 1 : endianized into network byte order 
  * @return 
  * - OD_SUCCESSFUL is returned upon success. 
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
 #define getODentry( OD, wIndex, bSubindex, pDestData, pExpectedSize, \
-                  pDataType,  checkAccess)                         \
+		          pDataType,  checkAccess)                         \
        _getODentry( OD, wIndex, bSubindex, pDestData, pExpectedSize, \
-                  pDataType,  checkAccess, 1)            
+		          pDataType,  checkAccess, 1)            
 
 /** 
  * @ingroup od
@@ -164,14 +165,16 @@ UNS32 _getODentry( CO_Data* d,
  * @param *pDataType Pointer to the type of the data. See objdictdef.h
  * @param checkAccess if other than 0, do not read if the data is Write Only
  *                    [Not used today. Put always 0].
+ * @param endianize Set to 0, data is not endianized and copied in machine native
+ *                  endianness 
  * @return 
  * - OD_SUCCESSFUL is returned upon success. 
  * - SDO abort code is returned if error occurs . (See file def.h)
  */
 #define readLocalDict( OD, wIndex, bSubindex, pDestData, pExpectedSize, \
-                  pDataType,  checkAccess)                         \
+		          pDataType,  checkAccess)                         \
        _getODentry( OD, wIndex, bSubindex, pDestData, pExpectedSize, \
-                  pDataType,  checkAccess, 0)
+		          pDataType,  checkAccess, 0)
 
 /* By this function you can write an entry into the object dictionary
  * @param *d Pointer to a CAN object data structure
@@ -222,6 +225,7 @@ UNS32 _setODentry( CO_Data* d,
  *                     be copied into the object dictionary
  * @param *pExpectedSize The size of the value (in Byte).
  * @param checkAccess Flag that indicate if a check rights must be perfomed (0 : no , other than 0 : yes)
+ * @param endianize Set to 1 : endianized into network byte order
  * @return 
  * - OD_SUCCESSFUL is returned upon success. 
  * - SDO abort code is returned if error occurs . (See file def.h)
@@ -246,6 +250,7 @@ UNS32 _setODentry( CO_Data* d,
  *                     be copied into the object dictionary
  * @param *pExpectedSize The size of the value (in Byte).
  * @param checkAccess Flag that indicate if a check rights must be perfomed (0 : no , other than 0 : yes)
+ * @param endianize Data is not endianized and copied in machine native endianness 
  * @return 
  * - OD_SUCCESSFUL is returned upon success. 
  * - SDO abort code is returned if error occurs . (See file def.h)
@@ -260,6 +265,18 @@ UNS32 _setODentry( CO_Data* d,
  */
 #define writeLocalDict( d, wIndex, bSubindex, pSourceData, pExpectedSize, checkAccess) \
        _setODentry( d, wIndex, bSubindex, pSourceData, pExpectedSize, checkAccess, 0)
+
+
+
+/**
+ * @brief Scan the index of object dictionary. Used only by setODentry and getODentry.
+ * @param *d Pointer to a CAN object data structure
+ * @param wIndex
+ * @param *errorCode :  OD_SUCCESSFUL if index foundor SDO abort code. (See file def.h)
+ * @param **Callback
+ * @return NULL if index not found. Else : return the table part of the object dictionary.
+ */
+ const indextable * scanIndexOD (CO_Data* d, UNS16 wIndex, UNS32 *errorCode, ODCallback_t **Callback);
 
 UNS32 RegisterSetODentryCallBack(CO_Data* d, UNS16 wIndex, UNS8 bSubindex, ODCallback_t Callback);
 

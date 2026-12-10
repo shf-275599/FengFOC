@@ -51,13 +51,13 @@ typedef enum enum_nodeState e_nodeState;
 
 typedef struct
 {
-    INTEGER8 csBoot_Up;
-    INTEGER8 csSDO;
-    INTEGER8 csEmergency;
-    INTEGER8 csSYNC;
-    INTEGER8 csLifeGuard;
-    INTEGER8 csPDO;
-    INTEGER8 csLSS;
+	INTEGER8 csBoot_Up;
+	INTEGER8 csSDO;
+	INTEGER8 csEmergency;
+	INTEGER8 csSYNC;
+	INTEGER8 csLifeGuard;
+	INTEGER8 csPDO;
+	INTEGER8 csLSS;
 } s_state_communication;
 
 /** 

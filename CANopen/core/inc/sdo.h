@@ -26,8 +26,8 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  
 /** @defgroup sdo Service Data Object (SDO)
  *  SDOs provide the access to entries in the CANopen Object Dictionary.
- *  An SDO is made up of at least two CAN messages with different identifiers.
- *  SDO s are always confirmed point-to-point communications services. 
+ * 	An SDO is made up of at least two CAN messages with different identifiers.
+ * 	SDO s are always confirmed point-to-point communications services. 
  *  @ingroup comobj
  */
  
@@ -36,7 +36,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 struct struct_s_transfer;
 
-#include "timer.h"
+#include "timers.h"
 
 /* Block mode : Data consumer receive step 
  * - set to RXSTEP_STARTED when client receive initiate upload response 
@@ -58,7 +58,7 @@ struct struct_s_transfer {
 
   UNS8           whoami;     /**< Takes the values SDO_CLIENT or SDO_SERVER */
   UNS8           state;      /**< state of the transmission : Takes the values SDO_... */
-  UNS8           toggle;    
+  UNS8           toggle;	
   UNS32          abortCode;  /**< Sent or received */
   /**< index and subindex of the dictionary where to store */
   /**< (for a received SDO) or to read (for a transmit SDO) */
@@ -81,13 +81,13 @@ struct struct_s_transfer {
   UNS8           blksize;           /**< Number of segments per block with 0 < blksize < 128 */
   UNS8           ackseq;            /**< sequence number of last segment that was received successfully */
   UNS32          objsize;           /**< Size in bytes of the object provided by data producer */
-  UNS32          lastblockoffset;   /**< Value of offset before last block */
+  UNS8           lastblockoffset;   /**< Value of offset before last block */
   UNS8           seqno;             /**< Last sequence number received OK or transmitted */   
   UNS8           endfield;          /**< nbr of bytes in last segment of last block that do not contain data */
   rxStep_t       rxstep;            /**< data consumer receive step - set to true when last segment of a block received */
   UNS8           tmpData[8];        /**< temporary segment storage */
 
-  UNS8           dataType;   /**< Defined in objdictdef.h Value is visible_string_dt
+  UNS8           dataType;   /**< Defined in objdictdef.h Value is visible_string
                               * if it is a string, any other value if it is not a string,
                               * like 0. In fact, it is used only if client.
                               */
@@ -287,20 +287,11 @@ UNS8 sendSDOabort (CO_Data* d, UNS8 whoami, UNS8 CliServNbr, UNS16 index, UNS8 s
  * @param *d Pointer on a CAN object data structure
  * @param *m Pointer on a CAN message structure 
  * @return code : 
- *         - 0xFF if error
+ * 		   - 0xFF if error
  *         - 0x80 if transfer aborted by the server
  *         - 0x0  ok
  */
 UNS8 proceedSDO (CO_Data* d, Message *m);
-
-/**
- * @ingroup sdo
- * @brief Reset the SDO client line used to communicate with the server nodeId
- *        Mustbe called after getRead/WriteResultNetworkDict in case of error
- * @param d
- * @param nodeId
- */
-void resetClientSDOLineFromNodeId(CO_Data* d, UNS8 nodeId);
 
 /** 
  * @ingroup sdo
@@ -310,7 +301,7 @@ void resetClientSDOLineFromNodeId(CO_Data* d, UNS8 nodeId);
  * @param index At index indicated
  * @param subIndex At subIndex indicated
  * @param count number of bytes to write in the dictionnary.
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param *data Pointer to data
  * @return 
  * - 0 is returned upon success.
@@ -318,7 +309,7 @@ void resetClientSDOLineFromNodeId(CO_Data* d, UNS8 nodeId);
  * - 0xFF is returned when error occurs.
  */
 UNS8 writeNetworkDict (CO_Data* d, UNS8 nodeId, UNS16 index,
-               UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, UNS8 useBlockMode);
+		       UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, UNS8 useBlockMode);
 
 /** 
  * @ingroup sdo
@@ -330,7 +321,7 @@ UNS8 writeNetworkDict (CO_Data* d, UNS8 nodeId, UNS16 index,
  * @param index At index indicated
  * @param subIndex At subIndex indicated
  * @param count number of bytes to write in the dictionnary.
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param *data Pointer to data
  * @param Callback Callback function
  * @return 
@@ -339,7 +330,7 @@ UNS8 writeNetworkDict (CO_Data* d, UNS8 nodeId, UNS16 index,
  * - 0xFF is returned when error occurs.
  */
 UNS8 writeNetworkDictCallBack (CO_Data* d, UNS8 nodeId, UNS16 index,
-               UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 useBlockMode);
+		       UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 useBlockMode);
 
 /**
  * @ingroup sdo 
@@ -352,19 +343,18 @@ UNS8 writeNetworkDictCallBack (CO_Data* d, UNS8 nodeId, UNS16 index,
  * @param index At index indicated
  * @param subIndex At subIndex indicated
  * @param count number of bytes to write in the dictionnary.
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param *data Pointer to data
  * @param Callback Callback function
  * @param endianize When not 0, data is endianized into network byte order
  *                  when 0, data is not endianized and copied in machine native
  *                  endianness
- * @param useBlockMode true if block mode transfer is used
  * @return 
  * - 0 is returned upon success.
  * - 0xFF is returned when error occurs.
  */
 UNS8 writeNetworkDictCallBackAI (CO_Data* d, UNS8 nodeId, UNS16 index,
-               UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode);
+		       UNS8 subIndex, UNS32 count, UNS8 dataType, void *data, SDOCallback_t Callback, UNS8 endianize, UNS8 useBlockMode);
 
 /**
  * @ingroup sdo 
@@ -373,7 +363,7 @@ UNS8 writeNetworkDictCallBackAI (CO_Data* d, UNS8 nodeId, UNS16 index,
  * @param nodeId Node Id of the slave
  * @param index At index indicated
  * @param subIndex At subIndex indicated
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @return 
  * - 0 is returned upon success.
  * - 0xFE is returned when no sdo client to communicate with node.
@@ -390,7 +380,7 @@ UNS8 readNetworkDict (CO_Data* d, UNS8 nodeId, UNS16 index, UNS8 subIndex, UNS8 
  * @param nodeId Node Id of the slave
  * @param index At index indicated
  * @param subIndex At subIndex indicated
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param Callback Callback function
  * @return 
  * - 0 is returned upon success.
@@ -409,9 +399,8 @@ UNS8 readNetworkDictCallback (CO_Data* d, UNS8 nodeId, UNS16 index, UNS8 subInde
  * @param nodeId Node Id of the slave
  * @param index At index indicated
  * @param subIndex At subIndex indicated
- * @param dataType (defined in objdictdef.h) : put "visible_string_dt" for strings, 0 for integers or reals or other value.
+ * @param dataType (defined in objdictdef.h) : put "visible_string" for strings, 0 for integers or reals or other value.
  * @param Callback Callback function
- * @param useBlockMode use block mode transfer
  * @return 
  * - 0 is returned upon success.
  * - 0xFF is returned when error occurs.

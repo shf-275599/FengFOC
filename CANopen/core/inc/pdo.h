@@ -32,7 +32,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #include <applicfg.h>
 #include <def.h>
 
-#include "can_driver.h"
+#include "can.h"
 
 typedef struct struct_s_PDO_status s_PDO_status;
 
@@ -111,20 +111,6 @@ UNS8 proceedPDO (CO_Data* d, Message *m);
  */
 UNS8 sendPDOevent (CO_Data* d);
 UNS8 sendOnePDOevent (CO_Data* d, UNS8 pdoNum);
-
-/** 
- * @brief Enable a PDO by setting to 0 the bit 32 of the COB-ID parameter
- * @param *d Pointer on a CAN object data structure
- * @param pdoNum The PDO number
- */
-void PDOEnable (CO_Data * d, UNS8 pdoNum);
-
-/** 
- * @brief Disable a PDO by setting to 1 the bit 32 of the COB-ID parameter
- * @param *d Pointer on a CAN object data structure
- * @param pdoNum The PDO number
- */
-void PDODisable (CO_Data * d, UNS8 pdoNum);
 
 /** 
  * @ingroup pdo

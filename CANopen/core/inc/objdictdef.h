@@ -29,33 +29,33 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *  are in the object dictionary for definition purpose only. a device does not
  *  to support all of this datatypes.
  */
-#define boolean_dt         0x01
-#define int8_dt            0x02
-#define int16_dt           0x03
-#define int32_dt           0x04
-#define uint8_dt           0x05
-#define uint16_dt          0x06
-#define uint32_dt          0x07
-#define real32_dt          0x08
-#define visible_string_dt  0x09
-#define octet_string_dt    0x0A
-#define unicode_string_dt  0x0B
-#define time_of_day_dt     0x0C
-#define time_difference_dt 0x0D
+#define boolean         0x01
+#define int8            0x02
+#define int16           0x03
+#define int32           0x04
+#define uint8           0x05
+#define uint16          0x06
+#define uint32          0x07
+#define real32          0x08
+#define visible_string  0x09
+#define octet_string    0x0A
+#define unicode_string  0x0B
+#define time_of_day     0x0C
+#define time_difference 0x0D
 
-#define domain_dt          0x0F
-#define int24_dt           0x10
-#define real64_dt          0x11
-#define int40_dt           0x12
-#define int48_dt           0x13
-#define int56_dt           0x14
-#define int64_dt           0x15
-#define uint24_dt          0x16
+#define domain          0x0F
+#define int24           0x10
+#define real64          0x11
+#define int40           0x12
+#define int48           0x13
+#define int56           0x14
+#define int64           0x15
+#define uint24          0x16
 
-#define uint40_dt          0x18
-#define uint48_dt          0x19
-#define uint56_dt          0x1A
-#define uint64_dt          0x1B
+#define uint40          0x18
+#define uint48          0x19
+#define uint56          0x1A
+#define uint64          0x1B
 
 #define pdo_communication_parameter 0x20
 #define pdo_mapping                 0x21
@@ -81,43 +81,39 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 /** This are some structs which are neccessary for creating the entries
  *  of the object dictionary.
  */
-typedef struct td_indextable indextable;
-
-typedef UNS32 (*ODCallback_t)(CO_Data* d, const indextable *, UNS8 bSubindex);
-
 typedef struct td_subindex
 {
     UNS8                    bAccessType;
     UNS8                    bDataType; /* Defines of what datatype the entry is */
     UNS32                   size;      /* The size (in Byte) of the variable */
     void*                   pObject;   /* This is the pointer of the Variable */
-    ODCallback_t            callback;  /* Callback function on write event */
 } subindex;
 
 /** Struct for creating entries in the communictaion profile
  */
-struct td_indextable
+typedef struct td_indextable
 {
     subindex*   pSubindex;   /* Pointer to the subindex */
-    UNS8        bSubCount;   /* the count of valid entries for this subindex
-                             * This counst here defines how many memory has been
-                             * allocated. this memory does not have to be used.
-                             */
-    UNS16       index;
-};
+    UNS8   bSubCount;   /* the count of valid entries for this subindex
+                         * This count here defines how many memory has been
+                         * allocated. this memory does not have to be used.
+                         */
+    UNS16   index;
+} indextable;
 
-typedef struct s_quick_index
-{
-    UNS16 SDO_SVR;
-    UNS16 SDO_CLT;
-    UNS16 PDO_RCV;
-    UNS16 PDO_RCV_MAP;
-    UNS16 PDO_TRS;
-    UNS16 PDO_TRS_MAP;
+typedef struct s_quick_index{
+	UNS16 SDO_SVR;
+	UNS16 SDO_CLT;
+	UNS16 PDO_RCV;
+	UNS16 PDO_RCV_MAP;
+	UNS16 PDO_TRS;
+	UNS16 PDO_TRS_MAP;
 }quick_index;
 
 
-typedef const indextable * (*scanIndexOD_t)(CO_Data* d, UNS16 wIndex, UNS32 * errorCode);
+/*typedef struct struct_CO_Data CO_Data; */
+typedef UNS32 (*ODCallback_t)(CO_Data* d, const indextable *, UNS8 bSubindex);
+typedef const indextable * (*scanIndexOD_t)(UNS16 wIndex, UNS32 * errorCode, ODCallback_t **Callback);
 
 /************************** MACROS *********************************/
 

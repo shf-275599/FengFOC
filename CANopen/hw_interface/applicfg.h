@@ -54,13 +54,10 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #define REAL64 double
 #endif
 
-typedef unsigned char boolean;
+// boolean、uint8、uint16、uint32 在官方 objdictdef.h 中是数据类型码宏，这里不能再定义成类型
 typedef signed char sint8;
-typedef unsigned char uint8;
 typedef signed short sint16;
-typedef unsigned short uint16;
 typedef signed int sint32;
-typedef unsigned int uint32;
 
 //#include "can_driver.h"
 

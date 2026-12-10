@@ -8,10 +8,25 @@
 
 /* Prototypes of function provided by object dictionnary */
 UNS32 objDict_SingleAxis_valueRangeTest (UNS8 typeValue, void * value);
+const indextable * objDict_SingleAxis_scanIndexOD (UNS16 wIndex, UNS32 * errorCode, ODCallback_t **callbacks);
 
-const indextable * objDict_SingleAxis_scanIndexOD (CO_Data *d,UNS16 wIndex, UNS32 * errorCode);
-
+/* Master node data struct */
 extern CO_Data objDict_SingleAxis_Data;
+extern UNS8 DigitalInput;		/* Mapped at index 0x2000, subindex 0x00*/
+extern UNS8 DigitalOutput;		/* Mapped at index 0x2001, subindex 0x00*/
+extern UNS16 Error_code;		/* Mapped at index 0x603F, subindex 0x00*/
+extern UNS16 Controlword;		/* Mapped at index 0x6040, subindex 0x00*/
+extern UNS16 Statusword;		/* Mapped at index 0x6041, subindex 0x00*/
+extern INTEGER8 Modes_of_operation;		/* Mapped at index 0x6060, subindex 0x00*/
+extern INTEGER8 Modes_of_operation_display;		/* Mapped at index 0x6061, subindex 0x00*/
+extern INTEGER32 Position_actual_value;		/* Mapped at index 0x6064, subindex 0x00*/
+extern INTEGER32 Velocity_actual_value;		/* Mapped at index 0x606C, subindex 0x00*/
+extern INTEGER32 Target_position;		/* Mapped at index 0x607A, subindex 0x00*/
+extern INTEGER32 Software_position_limit_Minimal_position_limit;		/* Mapped at index 0x607D, subindex 0x01 */
+extern INTEGER32 Software_position_limit_Maximal_position_limit;		/* Mapped at index 0x607D, subindex 0x02 */
+extern UNS32 Quick_stop_deceleration;		/* Mapped at index 0x6085, subindex 0x00*/
+extern INTEGER32 Target_velocity;		/* Mapped at index 0x60FF, subindex 0x00*/
+extern UNS32 Supported_drive_modes;		/* Mapped at index 0x6502, subindex 0x00*/
 
 extern const indextable objDict_SingleAxis_objdict[];
 extern const UNS16 objDict_SingleAxis_ObjdictSize;
@@ -19,4 +34,4 @@ extern const UNS16 objDict_SingleAxis_ObjdictSize;
 #define NODE_ID 3
 
 
-#endif // OBJDICT_SingleAxis_H
+#endif // OBJDICT_SINGLEAXIS_H
