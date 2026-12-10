@@ -8,7 +8,7 @@ extern TIM_HandleTypeDef htim1, htim2;
 static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
     user->foc.Target_MSpeed = 5.0f;
-    user->foc.Target_MAngle = 20.0f;
+    user->foc.Target_MAngle = 0.0f;
     user->foc.Target_Id = 0.0f;
     user->foc.Target_Iq = 0.0f;
 

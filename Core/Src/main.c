@@ -154,7 +154,7 @@ int main(void)
     CiA402_MainLoop();
 
     /* 扫描角速度 rad/s（改此值或调试器在线改，负值=反向） */
-    Test_Scan_Task(0.1f);
+    // Test_Scan_Task(0.1f);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

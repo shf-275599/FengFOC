@@ -49,7 +49,7 @@ V5.01 : Start file change log
 #define QUICKSTOP_RAMP                   2 /**< \brief Quick stop ramp (options: 0x605E)*/
 #define STOP_ON_CURRENT_LIMIT            3 /**< \brief Stop on current limit (options: 0x605E)*/
 #define STOP_ON_VOLTAGE_LIMIT            4 /**< \brief Stop on voltage limit (options: 0x605E)*/
-//5 reserved                          
+//5 reserved
 #define HOMING_MODE                      6 /**< \brief Homing mode*/
 #define INTERPOLATION_POSITION_MODE      7 /**< \brief Interpolation Position mode*/
 #define CYCLIC_SYNC_POSITION_MODE        8 /**< \brief Cyclic Synchronous Position mode*/

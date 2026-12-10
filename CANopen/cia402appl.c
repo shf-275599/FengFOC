@@ -495,7 +495,7 @@ void Multiple_Axis_Application(void)/*isr run*/
         if(LocalAxes[i].bAxisIsActive)
         {
             CiA402_Application(&LocalAxes[i]);
-        }    
+        }
     }
 }
 
