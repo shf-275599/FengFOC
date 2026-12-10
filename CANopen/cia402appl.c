@@ -35,13 +35,13 @@ const CiA402Objects DefCiA402ObjectValues=
 
 TCiA402Axis  LocalAxes[MAX_AXES];
 
-uint16 CiA402_Init(void)
+UNS16 CiA402_Init(void)
 {
-    uint16 result = 0;
-    uint16 AxisCnt = 0;
-    uint32 ObjectIndex = 0;
+    UNS16 result = 0;
+    UNS16 AxisCnt = 0;
+    UNS32 ObjectIndex = 0;
 
-    for(uint16 i=0; i<objDict_SingleAxis_ObjdictSize; i++)
+    for(UNS16 i=0; i<objDict_SingleAxis_ObjdictSize; i++)
     {
         if(objDict_SingleAxis_objdict[i].index==0x603F)
         {
@@ -106,9 +106,9 @@ void CiA402_DeallocateAxis(void)
     
 }
 
-void CiA402_LocalError(uint16 ErrorCode)
+void CiA402_LocalError(UNS16 ErrorCode)
 {
-    uint16 counter = 0;
+    UNS16 counter = 0;
     for(counter = 0; counter < MAX_AXES; counter++)
     {
         if(LocalAxes[counter].bAxisIsActive)
@@ -123,9 +123,9 @@ void CiA402_StateMachine(void)/*called by main function*/
 {
 	TCiA402Axis *pCiA402Axis;
 	
-    uint16 StatusWord = 0;
-    uint16 ControlWord6040 = 0;
-    uint16 counter = 0;
+    UNS16 StatusWord = 0;
+    UNS16 ControlWord6040 = 0;
+    UNS16 counter = 0;
 
     for(counter = 0; counter < MAX_AXES;counter++)
     {
@@ -348,12 +348,12 @@ void CiA402_MotionControl(TCiA402Axis *pCiA402Axis)
         {
         case CYCLIC_SYNC_POSITION_MODE:
             Feng.foc.Target_MAngle = (float)pCiA402Axis->Objects.objTargetPosition*0.017453f;//angle to rad
-            pCiA402Axis->Objects.objPositionActualValue= (uint32)(Feng.encoder.Real_MAngle*57.2957795f);  
+            pCiA402Axis->Objects.objPositionActualValue= (UNS32)(Feng.encoder.Real_MAngle*57.2957795f);  
             break;
         case CYCLIC_SYNC_VELOCITY_MODE:
             //Motor_swtMode_C = 2;
             //Speed_nSetPoint_C = (float)pCiA402Axis->Objects.objTargetVelocity;
-            //pCiA402Axis->Objects.objVelocityActualValue= (uint32)Speed_nMeas_S;  
+            //pCiA402Axis->Objects.objVelocityActualValue= (UNS32)Speed_nMeas_S;  
             break;        
         default:
             break;
@@ -368,9 +368,9 @@ void CiA402_MotionControl(TCiA402Axis *pCiA402Axis)
 
 }
 
-boolean CiA402_TransitionAction(sint16 Characteristic,TCiA402Axis *pCiA402Axis)
+UNS8 CiA402_TransitionAction(sint16 Characteristic,TCiA402Axis *pCiA402Axis)
 {
-   boolean ret = FALSE;
+   UNS8 ret = FALSE;
    switch(Characteristic)
    {
 
@@ -416,7 +416,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         case 0x605A:
             /*state transition 11 is pending analyse quick stop option code (0x605A)*/
             {
-                uint16 ramp = pCiA402Axis->Objects.objQuickStopOptionCode;
+                UNS16 ramp = pCiA402Axis->Objects.objQuickStopOptionCode;
                 /*masked and execute specified quick stop ramp characteristic */
                 if(pCiA402Axis->Objects.objQuickStopOptionCode > 4 && pCiA402Axis->Objects.objQuickStopOptionCode <9)
                 {
@@ -488,7 +488,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
 
 void Multiple_Axis_Application(void)/*isr run*/
 {
-    uint16 i;
+    UNS16 i;
 
     for(i = 0; i < MAX_AXES;i++)
     {

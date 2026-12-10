@@ -137,7 +137,7 @@ typedef struct {
 
 /** \brief Object 0x60C2 (Interpolation Time Period) data structure*/
 typedef struct {
-   uint8    u8InterpolationPeriod; /**< \brief Interpolation period*/
+   UNS8    u8InterpolationPeriod; /**< \brief Interpolation period*/
    sint8    i8InterpolationIndex; /**< \brief Interpolation index*/
 }TOBJ60C2;
 /** @}*/
@@ -155,9 +155,9 @@ typedef struct {
 /** \brief Data structure to handle the axis specific object data*/
 typedef struct 
 {
-    uint16   objErrorCode; /**< \brief Error Code (0x603F)*/
-    uint16   objControlWord; /**< \brief Control Word (0x6040)*/
-    uint16   objStatusWord; /**< \brief Status Word (0x6041)*/
+    UNS16   objErrorCode; /**< \brief Error Code (0x603F)*/
+    UNS16   objControlWord; /**< \brief Control Word (0x6040)*/
+    UNS16   objStatusWord; /**< \brief Status Word (0x6041)*/
     sint16   objQuickStopOptionCode; /**< \brief Quick Stop Option Code (0x605A)*/
     sint16   objShutdownOptionCode; /**< \brief Shutdown Option Code (0x605B)*/
     sint16   objDisableOperationOptionCode; /**< \brief Disable Operation Option Code (0x605C)*/
@@ -169,29 +169,29 @@ typedef struct
     sint16   objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
     sint32   objTargetPosition; /**< \brief Target Position (0x607A)*/
     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
-    uint32   objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
+    UNS32   objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
     TOBJ60C2 objInterpolationTimePeriod; /**< \brief Interpolation Time Period (0x60C2)*/
     sint32   objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
-    uint32   objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
+    UNS32   objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
 }CiA402Objects;
 
 /** \brief Data structure to handle an Cia402 axis(single axis information)*/
 typedef struct
 {
-    boolean         bAxisIsActive; /**< \brief Indicates if active is active*/
-    boolean         bBrakeApplied; /**< \brief Motor break is applied*/
-    boolean         bLowLevelPowerApplied; /**< \brief Low Level Power applied*/
-    boolean         bHighLevelPowerApplied; /**< \brief High Level Power applied*/
-    boolean         bAxisFunctionEnabled; /**< \brief Axis functions enabled*/
-    boolean         bConfigurationAllowed; /**< \brief Configuration allowed*/
+    UNS8         bAxisIsActive; /**< \brief Indicates if active is active*/
+    UNS8         bBrakeApplied; /**< \brief Motor break is applied*/
+    UNS8         bLowLevelPowerApplied; /**< \brief Low Level Power applied*/
+    UNS8         bHighLevelPowerApplied; /**< \brief High Level Power applied*/
+    UNS8         bAxisFunctionEnabled; /**< \brief Axis functions enabled*/
+    UNS8         bConfigurationAllowed; /**< \brief Configuration allowed*/
 
-    uint16          i16State; /**< \brief Axis state*/
-    uint16          u16PendingOptionCode; /**< \brief Pending operation code*/
+    UNS16          i16State; /**< \brief Axis state*/
+    UNS16          u16PendingOptionCode; /**< \brief Pending operation code*/
     double          fCurPosition; /**< \brief Current position within control loop*/
-    uint32          u32CycleTime; /**< \brief Motion controller cycletime in us*/
+    UNS32          u32CycleTime; /**< \brief Motion controller cycletime in us*/
 
-    uint16          objDigitalInput;
-    uint16          objDigitalOutput;
+    UNS16          objDigitalInput;
+    UNS16          objDigitalOutput;
     CiA402Objects   Objects; /**< \brief CiA402 Axis object variable*/
 }TCiA402Axis, *pTCiA402Axis;
 
@@ -201,7 +201,7 @@ typedef struct
 
 
 
-uint16 CiA402_Init(void);
+UNS16 CiA402_Init(void);
 void CiA402_MainLoop(void);
 
 
