@@ -1,142 +1,139 @@
 #include "Feng_Identify.h"
-
-/* UserData配置文件声明 */
 #include "UserData_Function.h"
 
 /**
- * @description: 电机参数辨识放到初始化中运行的函数
- * @reminder: (读取电机相电阻(Rs = ΔU / ΔI))
- * @param {IDENTIFY_Typedef_t} *identify
- * @return {*}
+ * @brief 离线读取电机相电阻 Rs = ΔU / ΔI，放到初始化中运行
+ * @note 需要 SPWM/SVPWM、电流计算、编码器使能
+ * @note 需提前定位好电机角度到零位
  */
-void Identify_ReadRs_Init(IDENTIFY_Typedef_t *identify){
-    // 电机相电阻参数辨识
-    // (需要SVPWM/SPWM使能，电流计算使能)
-    // (需要编码器使能，Init_Tick()运行会刷新掉角度值)
-    if ((CONFIG_IDENTIFY_MODE == 1) || (CONFIG_IDENTIFY_MODE == 2)){
-        // 1.D轴注入一半Uh并等待电机稳定
-        // （需提前定位好电机角度到零位）
-        identify->go.Step = 1;
-        identify->go.Output_Ud = identify->go.Set_Uh/2.0f;
-        User_Delay((uint32_t)identify->go.Set_Delay);
+void Identify_Rs_Offline(IDENTIFY_Typedef_t *identify)
+{
+    if ((CONFIG_IDENTIFY_MODE == 1) || (CONFIG_IDENTIFY_MODE == 2))
+    {
+        /* D 轴注入一半 Uh 并等待电机稳定 */
+        identify->run.Step = 1;
+        identify->run.Output_Ud = identify->run.Set_Uh / 2.0f;
+        User_Delay((uint32_t)identify->run.Set_Delay);
 
-        // 2.采集此时的D轴电流
-        float Current = identify->go.Input_Id;
+        /* 采集此时的 D 轴电流 */
+        float Current = identify->run.Input_Id;
 
-        // 3.D轴注入全部Uh并等待电机稳定
-        identify->go.Output_Ud = identify->go.Set_Uh;
-        User_Delay((uint32_t)identify->go.Set_Delay);
+        /* D 轴注入全部 Uh 并等待电机稳定 */
+        identify->run.Output_Ud = identify->run.Set_Uh;
+        User_Delay((uint32_t)identify->run.Set_Delay);
 
-        // 4.采集此时的D轴电流
-        identify->go.Current_h = identify->go.Input_Id;
+        /* 采集此时的 D 轴电流 */
+        identify->run.Current_h = identify->run.Input_Id;
 
-        // 5.计算电机相电阻并切换Step标志位
-        identify->Rs = identify->go.Set_Uh/
-            (2.0f*(identify->go.Current_h - Current));
-        identify->go.Output_Ud = 0.0f;
-        identify->go.Step = 2;
+        /* 计算电机相电阻 */
+        identify->Rs = identify->run.Set_Uh /
+                       (2.0f * (identify->run.Current_h - Current));
+        identify->run.Output_Ud = 0.0f;
+        identify->run.Step = 2;
 
-        // 6.延时为电感参数辨识提高时间
-        User_Delay((uint32_t)(identify->go.Set_Delay*10.0f));
+        /* 延时为电感参数辨识提高时间 */
+        User_Delay((uint32_t)(identify->run.Set_Delay * 10.0f));
     }
 }
 
 /**
- * @description: 电机参数辨识放到初始化中运行的函数
- * @reminder: (读取电机磁链(空载测E0/We,E0=Uq-Iq*Rs))
- * @param {IDENTIFY_Typedef_t} *identify
- * @return {*}
+ * @brief 离线读取电机磁链，空载测 E0 / We，E0 = Uq - Iq * Rs，放到初始化中运行
+ * @note 需要 SPWM/SVPWM、电流计算、编码器使能
  */
-void Identify_ReadFlux_Init(IDENTIFY_Typedef_t *identify){
-    // 电机Flux磁链参数
-    // (需要SVPWM/SPWM使能，电流计算使能)
-    // (需要编码器使能，Init_Tick()运行不刷新角度值)
-    if (CONFIG_IDENTIFY_MODE == 3){
-        // 1.Q轴注入全部Us并等待电机稳定
-        identify->go.Output_Uq = identify->go.Set_Us;
+void Identify_Flux_Offline(IDENTIFY_Typedef_t *identify)
+{
+    if (CONFIG_IDENTIFY_MODE == 3)
+    {
+        identify->run.Step = 1;
+        /* Q 轴注入全部 Us 并等待电机稳定 */
+        identify->run.Output_Uq = identify->run.Set_Us;
 
-        // 2.延时10倍的Set_Delay的时间
-        User_Delay((uint32_t)(identify->go.Set_Delay*10.0f));
+        /* 延时 10 倍的 Set_Delay 的时间 */
+        User_Delay((uint32_t)(identify->run.Set_Delay * 10.0f));
 
-        // 3.此时计算磁链大小
-        // （此时电机稳定）
-        // （辨识途中需要保持PWM计算使能，控制器失能）
-        identify->Flux = 
-            (identify->go.Output_Uq - 
-            identify->go.Input_Iq*identify->Rs)/
-            identify->go.Input_We;
+        /* 此时计算磁链大小 */
+        /* 此时电机稳定 */
+        /* 辨识途中需要保持 PWM 计算使能，控制器失能 */
+        identify->Flux = (identify->run.Output_Uq -
+                          identify->run.Input_Iq * identify->Rs) /
+                         identify->run.Input_We;
+        identify->run.Step = 3;
     }
 }
 
 /**
- * @description: 电机参数辨识放到离散周期中运行的函数
- * @reminder: (读取电机相电感(L = R * t / ln(20)))
- * @param {IDENTIFY_Typedef_t} *identify
- * @return {*}
+ * @brief 离线读取电机相电感 L = R * t / ln(20)，放到离散周期中运行
+ * @note 需要 SVPWM/SPWM、电流计算、编码器使能
  */
-void Identify_ReadLs_Task(IDENTIFY_Typedef_t *identify){
-    // 1.如果无电机极性辨识进程则直接不参与下面计算
-    if ((identify->go.Step >= 3) || (!CONFIG_IDENTIFY_MODE)){
+void Identify_Ls_Offline(IDENTIFY_Typedef_t *identify)
+{
+    /* 如果无电机极性辨识进程则直接不参与下面计算 */
+    if ((identify->run.Step >= 3) || (!CONFIG_IDENTIFY_MODE))
+    {
         return;
     }
 
-    // 2.电机电感参数辨识
-    // (需要SVPWM/SPWM使能，电流计算使能)
-    // (需要编码器使能，Init_Tick()运行会刷新掉角度值)
-    if (identify->go.Step == 2){
-        if (CONFIG_IDENTIFY_MODE == 1){
-            // 1.D轴注入全部Uh并记录电流达到时间
-            identify->go.Output_Ud = identify->go.Set_Uh;
-            identify->go.Time++;
+    if (identify->run.Step == 2)
+    {
+        if (CONFIG_IDENTIFY_MODE == 1)
+        {
+            /* D 轴注入全部 Uh 并记录电流达到时间 */
+            identify->run.Output_Ud = identify->run.Set_Uh;
+            identify->run.Time++;
 
-            // 2.若达95%预定电流则计算Ls
-            if (identify->go.Input_Id >= identify->go.Current_h*0.95f){
-                identify->Ld = identify->Rs*
-                            identify->go.Time*
-                            (float)PMSM_RUN_T*
-                            (float)Value_INV_ln20;
+            /* 若达95%预定电流则计算 Ls */
+            if (identify->run.Input_Id >= identify->run.Current_h * 0.95f)
+            {
+                identify->Ld = identify->Rs *
+                               identify->run.Time *
+                               (float)PMSM_RUN_T *
+                               (float)Value_INV_ln20;
                 identify->Lq = identify->Ld;
-                identify->go.Output_Ud = 0.0f;
-                identify->go.Time = 0;
-                identify->go.Step = 3;
+                identify->run.Output_Ud = 0.0f;
+                identify->run.Time = 0;
+                identify->run.Step = 3;
             }
         }
-        else{
+        else
+        {
             static uint8_t Ls_Flag = 0;
-            if (Ls_Flag == 0){
-                // 1.D轴注入全部Uh并记录电流达到时间
-                identify->go.Output_Ud = identify->go.Set_Uh;
-                identify->go.Time++;
+            if (Ls_Flag == 0)
+            {
+                /* D 轴注入全部 Uh 并记录电流达到时间 */
+                identify->run.Output_Ud = identify->run.Set_Uh;
+                identify->run.Time++;
 
-                // 2.若达95%预定电流则计算Ld
-                if (identify->go.Input_Id >= identify->go.Current_h*0.95f){
-                    identify->Ld = identify->Rs*
-                                identify->go.Time*
-                                (float)PMSM_RUN_T*
-                                (float)Value_INV_ln20;
-                    identify->go.Output_Ud = 0.0f;
-                    identify->go.Time = 0;
+                /* 若达95%预定电流则计算 Ld */
+                if (identify->run.Input_Id >= identify->run.Current_h * 0.95f)
+                {
+                    identify->Ld = identify->Rs *
+                                   identify->run.Time *
+                                   (float)PMSM_RUN_T *
+                                   (float)Value_INV_ln20;
+                    identify->run.Output_Ud = 0.0f;
+                    identify->run.Time = 0;
                     Ls_Flag = !Ls_Flag;
                 }
             }
-            else{
-                // 3.Q轴注入全部Uh并记录电流达到时间
-                // （使用当前锁定的位置记录电流）
-                identify->go.Output_Uq = identify->go.Set_Uh;
-                identify->go.Time++;
+            else
+            {
+                /* Q 轴注入全部 Uh 并记录电流达到时间 */
+                /* 使用当前锁定的位置记录电流 */
+                identify->run.Output_Uq = identify->run.Set_Uh;
+                identify->run.Time++;
 
-                // 4.若达95%预定电流则计算Lq
-                if (identify->go.Input_Iq >= identify->go.Current_h*0.95f){
-                    identify->Lq = identify->Rs*
-                                identify->go.Time*
-                                (float)PMSM_RUN_T*
-                                (float)Value_INV_ln20;
-                    identify->go.Output_Uq = 0.0f;
-                    identify->go.Time = 0;
-                    identify->go.Step = 3;
+                /* 若达 95% 预定电流则计算 Lq */
+                if (identify->run.Input_Iq >= identify->run.Current_h * 0.95f)
+                {
+                    identify->Lq = identify->Rs *
+                                   identify->run.Time *
+                                   (float)PMSM_RUN_T *
+                                   (float)Value_INV_ln20;
+                    identify->run.Output_Uq = 0.0f;
+                    identify->run.Time = 0;
+                    identify->run.Step = 3;
                 }
             }
         }
     }
 }
-

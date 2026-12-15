@@ -69,6 +69,9 @@ static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
     Control_VelCur_DOUBLE,  // MOTOR_MODE_VelCur_DOUBLE  = 4
     Control_PosVelCur_THREE // MOTOR_MODE_PosVelCur_THREE = 5
 };
+void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
+void Identify_Ls_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
+void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta);
 static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng);
@@ -529,19 +532,28 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
 #endif
 }
 
-void Identify_Init_Task(FengFOC_SYSTEM_Typedef_t *feng)
+void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    /* 电机DQ轴电感参数辨识 */
-    feng->motor.identify.go.Input_Id = feng->current.Real_Id;
-    feng->motor.identify.go.Input_Iq = feng->current.Real_Iq;
-    feng->motor.identify.go.Input_We = feng->encoder.Real_ESpeed;
-    Identify_ReadLs_Task(&feng->motor.identify);
-    if ((feng->motor.identify.go.Step == 1) ||
-        (feng->motor.identify.go.Step == 2))
+    Identify_Rs_Offline(&feng->motor.identify);
+}
+
+void Identify_Ls_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    /* 电机 DQ 轴电感参数辨识 */
+    feng->motor.identify.run.Input_Id = feng->current.Real_Id;
+    feng->motor.identify.run.Input_Iq = feng->current.Real_Iq;
+    feng->motor.identify.run.Input_We = feng->encoder.Real_ESpeed;
+    Identify_Ls_Offline(&feng->motor.identify);
+    if ((feng->motor.identify.run.Step == 1) || (feng->motor.identify.run.Step == 2))
     {
-        feng->foc.Ud_in = feng->motor.identify.go.Output_Ud;
-        feng->foc.Uq_in = feng->motor.identify.go.Output_Uq;
+        feng->foc.Ud_in = feng->motor.identify.run.Output_Ud;
+        feng->foc.Uq_in = feng->motor.identify.run.Output_Uq;
     }
+}
+
+void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    Identify_Flux_Offline(&feng->motor.identify);
 }
 
 /**
@@ -688,27 +700,27 @@ static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
-        Transfer_Init(feng);       // 初始化传递函数
-        Current_Offset_Init(feng); // 初始化电流偏移
-        Encoder_Offset_Init(feng); // 初始化编码器偏移，零位标定
+        Transfer_Init(feng);              // 初始化传递函数
+        Current_Offset_Init(feng);        // 初始化电流偏移
+        Encoder_Offset_Init(feng);        // 初始化编码器偏移，零位标定
 
         /* MOTOR_STATUS_INITIALIZING，部分权限开启 */
-        /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
-        /* (此时，用户无电机控制权) */
-        feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中状态
+        /* SVPWM/SPWM使能，电流计算使能，编码器运算使能 */
+        /* 此时，用户无电机控制权 */
+        feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中
 
         /* MOTOR_STATUS_CALIBRATING，所有权限开启 */
-        /* (SVPWM/SPWM使能，电流计算使能) */
-        /* (编码器运算使能) */
-        /* (电机零位钳制关闭) */
-        /* (此时，用户无电机控制权) */
-        feng->status = MOTOR_STATUS_CALIBRATING; // 校准中状态
+        /* SVPWM/SPWM使能，电流计算使能，编码器运算使能，电机零位钳制关闭 */
+        /* 此时，用户无电机控制权 */
+        feng->status = MOTOR_STATUS_CALIBRATING; // 校准中
+
+        Identify_Rs_Offline_Task(feng);   // 电机定子电阻辨识
+        Identify_Flux_Offline_Task(feng); // 电机磁链辨识
 
         /* MOTOR_STATUS_IDLE，所有权限开启 */
-        /* (SVPWM/SPWM使能，电流计算使能) */
-        /* (编码器运算使能，控制器使能) */
-        /* (此时，用户交接...拿到电机控制权) */
-        feng->status = MOTOR_STATUS_IDLE; // 空闲状态
+        /* SVPWM/SPWM使能，电流计算使能，编码器运算使能，控制器使能 */
+        /* 此时，用户交接...拿到电机控制权 */
+        feng->status = MOTOR_STATUS_IDLE; // 空闲
     }
 }
 
@@ -723,7 +735,7 @@ static void FengFOC_StatusManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    /* (SVPWM/SPWM使能，电流计算使能，编码器运算使能) */
+    /* SVPWM/SPWM使能，电流计算使能，编码器运算使能 */
     if (feng->status >= MOTOR_STATUS_INITIALIZING)
     {
         /* 电机相线和各轴电流计算 */
@@ -745,13 +757,14 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
         feng->foc.cosine = 1.0f;
     }
 
+    /* 电机 DQ 轴电感参数辨识 */
     if ((feng->status >= MOTOR_STATUS_START) &&
         (feng->status <= MOTOR_STATUS_CALIBRATING))
     {
-        Identify_Init_Task(feng);
+        Identify_Ls_Offline_Task(feng);
     }
 
-    /* (编码器运算使能，控制器使能) */
+    /* 编码器运算使能，控制器使能 */
     if (feng->status >= MOTOR_STATUS_IDLE)
     {
         Control_Calculate[Value_Set(CONFIG_MOTOR_MODE,
@@ -759,7 +772,7 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
                                     MOTOR_MODE_VF_OPENLOOP)](feng);
     }
 
-    /* (SVPWM/SPWM 使能) */
+    /* SVPWM/SPWM 使能 */
     if (feng->status >= MOTOR_STATUS_START)
     {
         /* 帕克逆变换，将 d-q 坐标系转换为 alpha-beta 坐标系 */
@@ -825,8 +838,7 @@ void FengFOC_Main_Task(void)
         count ^= 1;
     }
 
-    /* 喂独立看门狗（MX_IWDG_Init 于 main 已启动，约 512ms 超时）：
-       主循环活着即续命；高环风暴饿死主循环或系统锁死时无人喂狗，超时复位自愈 */
+    /* 喂狗，主循环活着即续命；高环风暴饿死主循环或系统锁死时无人喂狗，超时复位自愈 */
     HAL_IWDG_Refresh(&hiwdg);
 
     /* 接收到开启电机才初始化的函数 */

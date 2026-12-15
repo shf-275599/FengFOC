@@ -7,6 +7,9 @@ extern TIM_HandleTypeDef htim1, htim2;
 
 static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
+    // +---------------------------------------------------------+
+    // |                  电机实体参数 Motor 填写                 |
+    // +---------------------------------------------------------+
     user->foc.Target_MSpeed = 5.0f;
     user->foc.Target_MAngle = 0.0f;
     user->foc.Target_Id = 0.0f;
@@ -18,10 +21,11 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Ud_in = 0.0f;
     user->foc.Uq_in = 0.0f;
 
-    user->motor.identify.Rs = 5.7f;        // 相线电阻
-    user->motor.identify.Ld = 0.00075569f; // D轴电感
-    user->motor.identify.Lq = 0.00088331f; // Q轴电感
-    user->motor.identify.Flux = 0.005264f; // 电机磁链
+    /* */
+    user->motor.identify.Rs = 5.74336f;     // 相线电阻
+    user->motor.identify.Ld = 0.000095198f; // D轴电感
+    user->motor.identify.Lq = 0.000095198f; // Q轴电感
+    user->motor.identify.Flux = 0.00526f;   // 电机磁链
 
     /* motor 电机与硬件量化参数 */
     user->motor.Poles = 7;       // 极对数，2208/4006 云台电机
