@@ -5,9 +5,8 @@
 
 static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
 {
-    float Bandwidth = Value_2PI / PMSM_RUN_T / 10;
-
     /* 电流环参数 */
+    float Bandwidth = Value_2PI / PMSM_RUN_T / 20; // 电流环带宽 ωc = 2π · fs / N（rad/s），下游 Kp = L · ωc、Ki = R · ωc 零极点对消
     user->transfer.Current_D.Kp = user->motor.identify.Ld * Bandwidth;
     user->transfer.Current_D.Ki = user->motor.identify.Rs * Bandwidth;
     user->transfer.Current_D.Kd = 0.0f;
@@ -71,8 +70,8 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     // |                电机参数辨识Parameter设计                   |
     // +---------------------------------------------------------+
     /* 电机参数辨识设计的参数变量 */
-    user->motor.identify.run.Set_Uh = 2.0f;      // 电阻电感辨识注入电压幅值
-    user->motor.identify.run.Set_Us = 3.8f;      // 磁链辨识注入电压幅值
+    user->motor.identify.run.Set_Uh = 2.0f;     // 电阻电感辨识注入电压幅值
+    user->motor.identify.run.Set_Us = 3.8f;     // 磁链辨识注入电压幅值
     user->motor.identify.run.Set_Delay = 25.0f; // 辨识中途延时的单位时间
 }
 

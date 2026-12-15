@@ -12,7 +12,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 5U
+#define Switch_Motor_Mode 4U
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
@@ -62,7 +62,7 @@
  * @reminder: 选择 3 号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间
  * @return {*}
  */
-#define Switch_Motor_Identify_Mode 1U
+#define Switch_Motor_Identify_Mode 0U
 
 /**
  * @description: 宏定义决定“电流前馈”是否开启
