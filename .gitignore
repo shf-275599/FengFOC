@@ -1,0 +1,14 @@
+# Build outputs
+build/
+
+.agents/
+
+# CubeMX generated state & temp files
+.mxproject
+MXTmpFiles/
+
+# IDE user settings
+.idea/
+.vscode/
+*.user
+*.bak
