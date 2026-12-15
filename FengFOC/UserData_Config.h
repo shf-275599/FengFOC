@@ -32,7 +32,7 @@
 #define Switch_SPWM_Inject_Mode 2U
 
 /**
- * @description: 宏定义0-3决定“电机速度环”的控制方式(默认使用PI控制)
+ * @description: 宏定义 0-3 决定“电机速度环”的控制方式(默认使用PI控制)
  * @reminder: 0->Control_PID    电流环“PI控制”，转速环“PI 控制”
  * @reminder: 1->Control_LADRC  电流环“PI控制”，转速环“Ladrc 线性自抗扰控制”
  * @reminder: 2->Control_SMC    电流环“PI控制”，转速环“SMC 传统滑模控制”
@@ -41,6 +41,15 @@
  * @return {*}
  */
 #define Switch_Velocity_Control_Mode 0U
+
+/**
+ * @description: 宏定义 0-2 决定“滤波算法使用上的选择”(默认使用二阶巴特沃斯滤波器)
+ * @reminder: 0->Filter_ButterWorth     二阶巴特沃斯滤波器
+ * @reminder: 1->Fitler_ChebyShev       切比雪夫二阶I型
+ * @reminder: 2->Fitler_Bessel          二阶贝塞尔滤波器
+ * @return {*}
+ */
+#define Switch_Filter_Mode 0U
 
 /**
  * @description: 宏定义 0-2 决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要 1)

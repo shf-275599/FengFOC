@@ -12,6 +12,8 @@
 
 #define CONFIG_VELOCITY_CONTROL_MODE Switch_Velocity_Control_Mode // 选择转速环控制模式
 
+#define CONFIG_FILTER_MODE Switch_Filter_Mode // 选择滤波器模式
+
 #define CONFIG_IDENTIFY_MODE Switch_Motor_Identify_Mode // 选择电机参数辨识模式
 
 #define CONFIG_CURRENT_FF Enable_Current_Feedforward // 使能电流前馈
