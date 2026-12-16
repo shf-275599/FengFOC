@@ -41,7 +41,7 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Read(FengFOC_SYSTEM_Typedef_t *feng);
 static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng);
-static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng);
+static float Encoder_Read(void);
 static void (*const Control_Function[])(void *, float, float) = {
     Transfer_PID_Task, // PID
     // Transfer_Ladrc_Task, // Ladrc-线性自抗扰控制
@@ -349,9 +349,9 @@ static void Current_Calculate(FengFOC_SYSTEM_Typedef_t *feng)
     feng->current.Real_Iq = feng->transfer.LPF_Q.filter.Output;
 }
 
-static void Encoder_Read(FengFOC_SYSTEM_Typedef_t *feng)
+static float Encoder_Read(void)
 {
-    feng->encoder.Real_MAngle = User_Encoder_radData_Get();
+    return User_Encoder_radData_Get();
 }
 
 static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
@@ -395,13 +395,13 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Encoder_Sensor_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    /* 读取编码器角度 */
-    Encoder_Read(feng);
+    /* 读取编码器原始角度，仅作 PLL 输入 */
+    float Real_MAngle_Raw = Encoder_Read();
 
     /* 锁相环运算机械角度 */
     Transfer_PLL_Task(&feng->transfer.PLL_encoder,
                       CONFIG_MOTOR_MODE, 1,
-                      (feng->encoder.Real_MAngle - feng->encoder.Real_Offset) *
+                      (Real_MAngle_Raw - feng->encoder.Real_Offset) *
                           feng->motor.Encoder_Dir);
 
     /* 低通滤波 */
@@ -517,19 +517,22 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
     Transfer_PID_Task(&feng->transfer.Current_D, feng->foc.Target_Id, feng->current.Real_Id);
     Transfer_PID_Task(&feng->transfer.Current_Q, feng->foc.Target_Iq, feng->current.Real_Iq);
     /* 电流环输出 */
-    feng->foc.Ud_in = feng->transfer.Current_D.output;
-    feng->foc.Uq_in = feng->transfer.Current_Q.output;
+    float Ud = feng->transfer.Current_D.output;
+    float Uq = feng->transfer.Current_Q.output;
 
 /* 结果输出到 Ud 和 Uq 给定(带前馈计算) */
 #if CONFIG_CURRENT_FF
-    feng->foc.Ud_in += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
+    Ud += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
                                             feng->motor.identify.Lq,
                                             feng->current.Real_Iq);
-    feng->foc.Uq_in += Feedforward_CurrentQ(feng->encoder.Real_ESpeed,
+    Uq += Feedforward_CurrentQ(feng->encoder.Real_ESpeed,
                                             feng->motor.identify.Ld,
                                             feng->current.Real_Id,
                                             feng->motor.identify.Flux);
 #endif
+
+    feng->foc.Ud_in = Ud;
+    feng->foc.Uq_in = Uq;
 }
 
 void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
@@ -564,30 +567,37 @@ void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
  */
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta)
 {
+    float Da = 0.0f, Db = 0.0f, Dc = 0.0f;
+
     /* 限幅：矢量模长超 1/√3（SVPWM 线性区内切圆）时等比例缩放，保角度截幅 */
     Value_Vector_Limit(&u_alpha, &u_beta, Value_INV_SQRT3);
 
 #if CONFIG_PWM_MODE == PWM_MODE_SPWM
     /* SPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SPWM(u_alpha, u_beta,
-                 &feng->foc.Da, &feng->foc.Db, &feng->foc.Dc);
+                 &Da, &Db, &Dc);
 #elif CONFIG_PWM_MODE == PWM_MODE_SVPWM
     /* SVPWM 调制：αβ 归一化电压 → 三相占空比（0~1） */
     FengFOC_SVPWM(u_alpha, u_beta,
-                  &feng->foc.Da, &feng->foc.Db, &feng->foc.Dc);
+                  &Da, &Db, &Dc);
 #endif
 
 #if CONFIG_ENABLE_DEADZONE
     /* 死区补偿（梯形波·角度域）：θi 与 Δd 在函数内计算 */
-    DeadZone_Task(&feng->foc.Da, &feng->foc.Db, &feng->foc.Dc,
+    DeadZone_Task(&Da, &Db, &Dc,
                   feng->current.Real_Id, feng->current.Real_Iq,
                   feng->encoder.Real_EAngle);
 #endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */
-    Value_Limit(&feng->foc.Da, 1.0f, 0.0f);
-    Value_Limit(&feng->foc.Db, 1.0f, 0.0f);
-    Value_Limit(&feng->foc.Dc, 1.0f, 0.0f);
+    Value_Limit(&Da, 1.0f, 0.0f);
+    Value_Limit(&Db, 1.0f, 0.0f);
+    Value_Limit(&Dc, 1.0f, 0.0f);
+
+    /* 更新占空比数值 */
+    feng->foc.Da = Da;
+    feng->foc.Db = Db;
+    feng->foc.Dc = Dc;
 
     /* 判断 PWM 方向和电机方向，并进行反归一化：占空比 → CCR 计数值（量纲：计数） */
     uint32_t duty_a = 0, duty_b = 0, duty_c = 0;
@@ -700,9 +710,9 @@ static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     if (feng->status == MOTOR_STATUS_START) // 处于开始初始化状态
     {
-        Transfer_Init(feng);              // 初始化传递函数
-        Current_Offset_Init(feng);        // 初始化电流偏移
-        Encoder_Offset_Init(feng);        // 初始化编码器偏移，零位标定
+        Transfer_Init(feng);       // 初始化传递函数
+        Current_Offset_Init(feng); // 初始化电流偏移
+        Encoder_Offset_Init(feng); // 初始化编码器偏移，零位标定
 
         /* MOTOR_STATUS_INITIALIZING，部分权限开启 */
         /* SVPWM/SPWM使能，电流计算使能，编码器运算使能 */
