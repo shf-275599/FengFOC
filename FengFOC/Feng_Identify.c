@@ -26,7 +26,7 @@ void Identify_Rs_Offline(IDENTIFY_Typedef_t *identify)
         identify->run.Current_h = identify->run.Input_Id;
 
         /* 计算电机相电阻 */
-        identify->Rs = identify->run.Set_Uh /(2.0f * (identify->run.Current_h - Current));
+        identify->Rs = identify->run.Set_Uh / (2.0f * (identify->run.Current_h - Current));
         identify->run.Output_Ud = 0.0f;
         identify->run.Step = 2;
 
