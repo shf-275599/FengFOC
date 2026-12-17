@@ -463,8 +463,7 @@ static void Control_VelCur_DOUBLE(FengFOC_SYSTEM_Typedef_t *feng)
 
     /* 计算速度环输出补偿(速度前馈量叠加) */
 #if CONFIG_VELOCITY_FF
-    feng->foc.Target_Iq += Feedforward_Velocity(feng->encoder.Real_MSpeed,
-                                                feng->value.VelFF_Beta);
+    feng->foc.Target_Iq += Feedforward_Velocity(feng->encoder.Real_MSpeed, feng->value.VelFF_Beta);
 #endif
 
     /* 电流环 PI 控制器计算 */

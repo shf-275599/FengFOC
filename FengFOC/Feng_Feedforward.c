@@ -31,9 +31,9 @@ float Feedforward_CurrentQ(float We, float Ld, float Id, float Flux)
  * @param {float} Ba 电机转速环带宽
  * @return {float}
  */
-float Feedforward_Velocity(float Speed, float Ba)
+float Feedforward_Velocity(float Speed, float Bandwidth)
 {
-    return -Speed * Ba;
+    return -Speed * Bandwidth;
 }
 
 /**
