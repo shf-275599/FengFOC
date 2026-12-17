@@ -21,13 +21,13 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Ud_in = 0.0f;
     user->foc.Uq_in = 0.0f;
 
-    /* */
+    /* 电机电气参数 */
     user->motor.identify.Rs = 5.74336f;     // 相线电阻
     user->motor.identify.Ld = 0.000095198f; // D轴电感
     user->motor.identify.Lq = 0.000095198f; // Q轴电感
     user->motor.identify.Flux = 0.00526f;   // 电机磁链
 
-    /* motor 电机与硬件量化参数 */
+    /* 电机与硬件量化参数 */
     user->motor.Poles = 7;       // 极对数，2208/4006 云台电机
     user->motor.VBUS = 12.0f;    // 母线电压，与供电一致
     user->motor.Motor_Dir = 1;   // 电机方向，1 正向 -1 反向
