@@ -7,8 +7,9 @@
  * @param {float} Iq Q轴电流
  * @return {float}
  */
-float Feedforward_CurrentD(float We,float Lq,float Iq){
-    return -(We*Lq*Iq);
+float Feedforward_CurrentD(float We, float Lq, float Iq)
+{
+    return -(We * Lq * Iq);
 }
 
 /**
@@ -19,8 +20,9 @@ float Feedforward_CurrentD(float We,float Lq,float Iq){
  * @param {float} Flux 磁链
  * @return {float}
  */
-float Feedforward_CurrentQ(float We,float Ld,float Id,float Flux){
-    return We*(Ld*Id + Flux);
+float Feedforward_CurrentQ(float We, float Ld, float Id, float Flux)
+{
+    return We * (Ld * Id + Flux);
 }
 
 /**
@@ -29,8 +31,9 @@ float Feedforward_CurrentQ(float We,float Ld,float Id,float Flux){
  * @param {float} Ba 电机转速环带宽
  * @return {float}
  */
-float Feedforward_Velocity(float Speed,float Ba){
-    return -Speed*Ba;
+float Feedforward_Velocity(float Speed, float Ba)
+{
+    return -Speed * Ba;
 }
 
 /**
@@ -40,7 +43,7 @@ float Feedforward_Velocity(float Speed,float Ba){
  * @param {float} Flux 磁链
  * @return {float}
  */
-float Feedforward_DOB(float Fd,float Pn,float Flux){
-    return Fd/(1.5f*Pn*Flux);
+float Feedforward_DOB(float Fd, float Pn, float Flux)
+{
+    return Fd / (1.5f * Pn * Flux);
 }
-
