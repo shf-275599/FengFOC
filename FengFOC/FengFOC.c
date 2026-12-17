@@ -524,35 +524,16 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
 /* 结果输出到 Ud 和 Uq 给定(带前馈计算) */
 #if CONFIG_CURRENT_FF
     Ud += Feedforward_CurrentD(feng->encoder.Real_ESpeed,
-                                            feng->motor.identify.Lq,
-                                            feng->current.Real_Iq);
+                               feng->motor.identify.Lq,
+                               feng->current.Real_Iq);
     Uq += Feedforward_CurrentQ(feng->encoder.Real_ESpeed,
-                                            feng->motor.identify.Ld,
-                                            feng->current.Real_Id,
-                                            feng->motor.identify.Flux);
+                               feng->motor.identify.Ld,
+                               feng->current.Real_Id,
+                               feng->motor.identify.Flux);
 #endif
 
     feng->foc.Ud_in = Ud;
     feng->foc.Uq_in = Uq;
-}
-
-void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
-{
-    Identify_Rs_Offline(&feng->motor.identify);
-}
-
-void Identify_Ls_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
-{
-    /* 电机 DQ 轴电感参数辨识 */
-    feng->motor.identify.run.Input_Id = feng->current.Real_Id;
-    feng->motor.identify.run.Input_Iq = feng->current.Real_Iq;
-    feng->motor.identify.run.Input_We = feng->encoder.Real_ESpeed;
-    Identify_Ls_Offline(&feng->motor.identify);
-    if ((feng->motor.identify.run.Step == 1) || (feng->motor.identify.run.Step == 2))
-    {
-        feng->foc.Ud_in = feng->motor.identify.run.Output_Ud;
-        feng->foc.Uq_in = feng->motor.identify.run.Output_Uq;
-    }
 }
 
 void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
@@ -730,9 +711,6 @@ static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
         /* 此时，用户无电机控制权 */
         feng->status = MOTOR_STATUS_CALIBRATING; // 校准中
 
-        Identify_Rs_Offline_Task(feng);   // 电机定子电阻辨识
-        Identify_Flux_Offline_Task(feng); // 电机磁链辨识
-
         /* MOTOR_STATUS_IDLE，所有权限开启 */
         /* SVPWM/SPWM使能，电流计算使能，编码器运算使能，控制器使能 */
         /* 此时，用户交接...拿到电机控制权 */
@@ -777,7 +755,15 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
     if ((feng->status >= MOTOR_STATUS_START) &&
         (feng->status <= MOTOR_STATUS_CALIBRATING))
     {
-        Identify_Ls_Offline_Task(feng);
+        feng->motor.identify.run.Input_Id = feng->current.Real_Id;
+        feng->motor.identify.run.Input_Iq = feng->current.Real_Iq;
+        feng->motor.identify.run.Input_We = feng->encoder.Real_ESpeed;
+        Identify_ReadLs_Loop(&feng->motor.identify);
+        if ((feng->motor.identify.run.Step == 1) || (feng->motor.identify.run.Step == 2))
+        {
+            feng->foc.Ud_in = feng->motor.identify.run.Output_Ud;
+            feng->foc.Uq_in = feng->motor.identify.run.Output_Uq;
+        }
     }
 
     /* 编码器运算使能，控制器使能 */
