@@ -536,6 +536,25 @@ static void Control_PosVelCur_THREE(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Uq_in = Uq;
 }
 
+void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    Identify_Rs_Offline(&feng->motor.identify);
+}
+
+void Identify_Ls_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
+{
+    feng->motor.identify.run.Input_Id = feng->current.Real_Id;
+    feng->motor.identify.run.Input_Iq = feng->current.Real_Iq;
+    feng->motor.identify.run.Input_We = feng->encoder.Real_ESpeed;
+    uint8_t Step = feng->motor.identify.run.Step;
+    Identify_Ls_Offline(&feng->motor.identify);
+    if ((Step == 1) || (Step == 2))
+    {
+        feng->foc.Ud_in = feng->motor.identify.run.Output_Ud;
+        feng->foc.Uq_in = feng->motor.identify.run.Output_Uq;
+    }
+}
+
 void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
 {
     Identify_Flux_Offline(&feng->motor.identify);
@@ -706,10 +725,16 @@ static void FengFOC_InitManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
         /* 此时，用户无电机控制权 */
         feng->status = MOTOR_STATUS_INITIALIZING; // 初始化中
 
+        /* 电机相电阻参数辨识 */
+        Identify_Rs_Offline_Task(feng);
+
         /* MOTOR_STATUS_CALIBRATING，所有权限开启 */
         /* SVPWM/SPWM使能，电流计算使能，编码器运算使能，电机零位钳制关闭 */
         /* 此时，用户无电机控制权 */
         feng->status = MOTOR_STATUS_CALIBRATING; // 校准中
+
+        /* 电机磁链参数辨识 */
+        Identify_Flux_Offline_Task(feng);
 
         /* MOTOR_STATUS_IDLE，所有权限开启 */
         /* SVPWM/SPWM使能，电流计算使能，编码器运算使能，控制器使能 */
@@ -743,8 +768,7 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
     }
 
     /* 电机零位钳制 */
-    if ((feng->status == MOTOR_STATUS_START) ||
-        (feng->status == MOTOR_STATUS_INITIALIZING))
+    if ((feng->status == MOTOR_STATUS_START) || (feng->status == MOTOR_STATUS_INITIALIZING))
     {
         /* 电机零位钳制 */
         feng->foc.sine = 0.0f;
@@ -752,18 +776,9 @@ static void FengFOC_CalculateManage_Task(FengFOC_SYSTEM_Typedef_t *feng)
     }
 
     /* 电机 DQ 轴电感参数辨识 */
-    if ((feng->status >= MOTOR_STATUS_START) &&
-        (feng->status <= MOTOR_STATUS_CALIBRATING))
+    if ((feng->status >= MOTOR_STATUS_START) && (feng->status <= MOTOR_STATUS_CALIBRATING))
     {
-        feng->motor.identify.run.Input_Id = feng->current.Real_Id;
-        feng->motor.identify.run.Input_Iq = feng->current.Real_Iq;
-        feng->motor.identify.run.Input_We = feng->encoder.Real_ESpeed;
-        Identify_ReadLs_Loop(&feng->motor.identify);
-        if ((feng->motor.identify.run.Step == 1) || (feng->motor.identify.run.Step == 2))
-        {
-            feng->foc.Ud_in = feng->motor.identify.run.Output_Ud;
-            feng->foc.Uq_in = feng->motor.identify.run.Output_Uq;
-        }
+        Identify_Ls_Offline_Task(feng);
     }
 
     /* 编码器运算使能，控制器使能 */

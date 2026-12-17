@@ -12,7 +12,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 5U
+#define Switch_Motor_Mode 5
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)
@@ -20,7 +20,7 @@
  * @reminder: 1->使用七段式的 SVPWM 空间矢量合成的电机控制技术
  * @return {*}
  */
-#define Switch_Motor_PWM_Mode 1U
+#define Switch_Motor_PWM_Mode 1
 
 /**
  * @description: 宏定义 0-1 决定“SPWM 的零序注入模式”
@@ -29,7 +29,7 @@
  * @reminder: 2->三次谐波注入
  * @return {*}
  */
-#define Switch_SPWM_Inject_Mode 2U
+#define Switch_SPWM_Inject_Mode 2
 
 /**
  * @description: 宏定义 0-3 决定“电机速度环”的控制方式(默认使用PI控制)
@@ -40,7 +40,7 @@
  * @reminder: （当前仅实现 0：PID，配置 1~3 运行时回落 0）
  * @return {*}
  */
-#define Switch_Velocity_Control_Mode 0U
+#define Switch_Velocity_Control_Mode 0
 
 /**
  * @description: 宏定义 0-2 决定“滤波算法使用上的选择”(默认使用二阶巴特沃斯滤波器)
@@ -49,7 +49,7 @@
  * @reminder: 2->Fitler_Bessel          二阶贝塞尔滤波器
  * @return {*}
  */
-#define Switch_Filter_Mode 0U
+#define Switch_Filter_Mode 0
 
 /**
  * @description: 宏定义 0-2 决定“电机参数辨识”额外数据的测量(默认关闭，首次上电需要 1)
@@ -62,7 +62,7 @@
  * @reminder: 选择 3 号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间
  * @return {*}
  */
-#define Switch_Motor_Identify_Mode 0U
+#define Switch_Motor_Identify_Mode 1
 
 /**
  * @description: 宏定义决定“电流前馈”是否开启
@@ -70,7 +70,7 @@
  * @reminder: 1->开启电流前馈
  * @return {*}
  */
-#define Enable_Current_Feedforward 1U
+#define Enable_Current_Feedforward 1
 
 /**
  * @description: 宏定义决定“转速前馈”是否开启
@@ -78,7 +78,7 @@
  * @reminder: 1->开启转速前馈
  * @return {*}
  */
-#define Enable_Velocity_Feedforward 0U
+#define Enable_Velocity_Feedforward 0
 
 /**
  * @description: 宏定义决定“串口发送 JustFloat 帧”是否开启
@@ -86,21 +86,21 @@
  * @reminder: 1->开启 JustFloat 帧
  * @return {*}
  */
-#define Enable_USART_TX_JustFloat 1U
+#define Enable_USART_TX_JustFloat 1
 
 /**
  * @description: 宏定义决定“打印通道数”
  * @reminder: N->打印通道数为 N 个
  * @return {*}
  */
-#define Define_TX_Channel_Count 54U
+#define Define_TX_Channel_Count 54
 
 /**
  * @description: 宏定义决定“串口接收缓冲区大小”
  * @reminder: N->接收缓冲区大小为 N 字节
  * @return {*}
  */
-#define Define_RX_Buffer_Size 128U
+#define Define_RX_Buffer_Size 128
 
 /**
  * @description: 宏定义决定“使能上位机调整参数”是否开启
@@ -108,7 +108,7 @@
  * @reminder: 1->开启上位机调整参数
  * @return {*}
  */
-#define Enable_Upper_Adjust_PARAM 1U
+#define Enable_Upper_Adjust_PARAM 1
 
 /**
  * @description: 宏定义决定“使能死区”是否开启
@@ -116,7 +116,7 @@
  * @reminder: 1->开启死区
  * @return {*}
  */
-#define Enable_DeadZone 1U
+#define Enable_DeadZone 1
 
 /**
  * @description: 宏定义决定“死区时间”
