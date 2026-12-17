@@ -2,7 +2,7 @@
 #include "UserData_Function.h"
 
 /**
- * @brief 离线读取电机相电阻 Rs = ΔU / ΔI，放到初始化中运行
+ * @brief 离线读取电机相电阻 Rs = ΔU / ΔI，两点法，放到初始化中运行
  * @note 需要 SPWM/SVPWM、电流计算、编码器使能
  * @note 需提前定位好电机角度到零位
  */
@@ -25,7 +25,7 @@ void Identify_Rs_Offline(IDENTIFY_Typedef_t *identify)
         /* 采集此时的 D 轴电流 */
         identify->run.Current_h = identify->run.Input_Id;
 
-        /* 计算电机相电阻 */
+        /* 计算电机相电阻 = (Uh - (Uh / 2)) / ΔI = Uh / (2 * ΔI) */
         identify->Rs = identify->run.Set_Uh / (2.0f * (identify->run.Current_h - Current));
         identify->run.Output_Ud = 0.0f;
         identify->run.Step = 2;
@@ -61,7 +61,7 @@ void Identify_Flux_Offline(IDENTIFY_Typedef_t *identify)
 }
 
 /**
- * @brief 离线读取电机相电感 L = R * t / ln(20)，放到离散周期中运行
+ * @brief 离线读取电机相电感 L = R * t / ln(20)，阶跃响应法，放到离散周期中运行
  * @note 需要 SVPWM/SPWM、电流计算、编码器使能
  */
 void Identify_Ls_Offline(IDENTIFY_Typedef_t *identify)
@@ -80,7 +80,7 @@ void Identify_Ls_Offline(IDENTIFY_Typedef_t *identify)
             identify->run.Output_Ud = identify->run.Set_Uh;
             identify->run.Time++;
 
-            /* 若达95%预定电流则计算 Ls */
+            /* 若达 95% 预定电流则计算 Ls */
             if (identify->run.Input_Id >= identify->run.Current_h * 0.95f)
             {
                 identify->Ld = identify->Rs *
