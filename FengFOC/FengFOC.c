@@ -72,6 +72,7 @@ static void (*const Control_Calculate[])(FengFOC_SYSTEM_Typedef_t *feng) = {
 void Identify_Rs_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
 void Identify_Ls_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
 void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng);
+void PwmDuty_Set(uint32_t Da, uint32_t Db, uint32_t Dc);
 static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_beta);
 static void Vbus_and_Temp_Data_Get(FengFOC_SYSTEM_Typedef_t *feng);
 static void Status_Switch(FengFOC_SYSTEM_Typedef_t *feng);
@@ -559,6 +560,11 @@ void Identify_Flux_Offline_Task(FengFOC_SYSTEM_Typedef_t *feng)
     Identify_Flux_Offline(&feng->motor.identify);
 }
 
+void PwmDuty_Set(uint32_t Da, uint32_t Db, uint32_t Dc)
+{
+    User_PwmDuty_Set(Da, Db, Dc);
+}
+
 /**
  * @brief 通过 PWM 占空比驱动电机
  * @param feng 系统结构体指针
@@ -621,7 +627,7 @@ static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_be
         duty_b = duty_temp;
     }
 
-    User_PwmDuty_Set(duty_a, duty_b, duty_c);
+    PwmDuty_Set(duty_a, duty_b, duty_c);
 }
 
 // =============================== 通用数据层(代码实现) =============================
