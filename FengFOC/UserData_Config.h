@@ -62,7 +62,7 @@
  * @reminder: 选择 3 号宏定义，需调好角度闭环回路才可开启...会占用电机运行时间
  * @return {*}
  */
-#define Switch_Motor_Identify_Mode 1
+#define Switch_Motor_Identify_Mode 0
 
 /**
  * @description: 宏定义决定“电流前馈”是否开启
