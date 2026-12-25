@@ -146,14 +146,11 @@ void FengFOC_SVPWM(float u_alpha, float u_beta,
     float Ton3 = Ts - Tcm3 * 2.0f;
 
     /* ========== 步骤六：按扇区分配三相 ==========
-     * 扇区     I     II     III    IV      V     VI
-     * Tcm1    Ta     Tb     Tb     Tc     Tc    Ta
-     * Tcm2    Tb     Ta     Tc     Tb     Ta    Tc
-     * Tcm3    Tc     Tc     Ta     Ta     Tb    Tb
-     * 或
-     * Ta     Tcm1   Tcm2   Tcm3   Tcm3   Tcm2   Tcm1
-     * Tb     Tcm2   Tcm1   Tcm1   Tcm2   Tcm3   Tcm3
-     * Tc     Tcm3   Tcm3   Tcm2   Tcm1   Tcm1   Tcm2
+     * N        1     2      3      4      5     6
+     * 扇区     II    VI      I     IV     III    V
+     * Tcm1    Tb     Ta     Ta     Tc     Tc    Tb
+     * Tcm2    Ta     Tc     Tb     Tb     Ta    Tc
+     * Tcm3    Tc     Tb     Tc     Ta     Tb    Ta
      */
     float duty_A, duty_B, duty_C;
     switch (sector)
