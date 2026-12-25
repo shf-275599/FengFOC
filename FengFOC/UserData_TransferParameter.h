@@ -36,7 +36,7 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->transfer.Velocity.IntMin = -1.5f;
 
     /* 位置环参数 */
-    user->transfer.Position.Kp = 25.0f;
+    user->transfer.Position.Kp = 40.0f;
     user->transfer.Position.Ki = 0.0f;
     user->transfer.Position.Kd = 0.1f;
     user->transfer.Position.Wc = 100.0f;
