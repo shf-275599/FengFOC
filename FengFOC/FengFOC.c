@@ -254,20 +254,21 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     /* 增量式编码器：无记忆功能，每次上电后，都是从零开始 */
 
     /* 零位标定 */
-    /* 目的：以转子 d 轴与定子 α 轴（A 相磁轴）重合的位置作为电气零点（θe=0）*/
+    /* 目的：以转子 D 轴与定子 α 轴（A 相磁轴）重合的位置作为电气零点（θe=0）*/
     /*      并记录重合时刻的编码器读数（即零偏 Real_Offset）*/
-    /*      运行时：机械角 = 电气角 - 零偏；电气角 = (编码器角 - 零偏) × 极对数 */
+    /*      运行时：机械角 = 编码器角 - 零偏；电气角 = (编码器角 - 零偏) × 极对数 */
 
-    /* Q 轴强拖：转子拉到 q 轴对齐位置，记录此时的编码器角 */
+    /* Q 轴强拖：转子拉到 Q 轴对齐位置，记录此时的编码器角 */
     feng->foc.Ud_in = 0.0f;
     feng->foc.Uq_in = 1.0f; // 2208 电机强拖电压，吸不动就加大，抖过头就减小
     User_Delay(500);
     float Uq_offset = User_Encoder_radData_Get();
 
-    /* D 轴强拖：转子拉到 d 轴零位（角度钳制下矢量指向 A 相） */
+    /* D 轴强拖：转子拉到 D 轴零位（角度钳制下矢量指向 A 相） */
     feng->foc.Ud_in = 1.0f;
     feng->foc.Uq_in = 0.0f;
     User_Delay(500);
+
     /* 读 10 次编码器取平均 = 零偏 */
     feng->encoder.Real_Offset = 0.0f;
     for (uint8_t i = 0; i < 10; i++)
@@ -277,7 +278,7 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     }
     feng->encoder.Real_Offset = feng->encoder.Real_Offset / 10.0f;
 
-    /* 两次强拖角度差判别电机方向（差归一到 [-π,π) 再比较） */
+    /* 两次强拖角度差判别电机方向（差归一到 [-π,π] 再比较） */
     feng->foc.Ud_in = 0.0f;
     float error = Uq_offset - feng->encoder.Real_Offset;
     Value_Correct(&error, error);
