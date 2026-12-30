@@ -134,7 +134,15 @@ static inline float User_Encoder_radData_Get(void)
 
 static inline void User_Delay(uint32_t ms)
 {
-    HAL_Delay(ms);
+    /* 分段延时并喂狗：长阻塞期间不触发 IWDG 复位 */
+    /* （高环风暴或系统锁死时执行不到本函数，超时自愈机制不受影响） */
+    while (ms > 0)
+    {
+        HAL_IWDG_Refresh(&hiwdg);
+        uint32_t step = (ms > 200) ? 200 : ms;
+        HAL_Delay(step);
+        ms -= step;
+    }
 }
 
 #endif

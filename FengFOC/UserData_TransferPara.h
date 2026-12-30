@@ -121,9 +121,9 @@ static inline void User_Transfer_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.identify.run.Set_Us = 3.8f;     // 磁链辨识注入电压幅值
     user->motor.identify.run.Set_Delay = 25.0f; // 辨识中途延时的单位时间
 #elif CONFIG_MOTOR == 0x01
-    user->motor.identify.run.Set_Uh = 0.3f;     // 电阻电感辨识注入电压幅值
+    user->motor.identify.run.Set_Uh = 1.0f;     // 电阻电感辨识注入电压幅值
     user->motor.identify.run.Set_Us = 2.0f;     // 磁链辨识注入电压幅值
-    user->motor.identify.run.Set_Delay = 25.0f; // 辨识中途延时的单位时间
+    user->motor.identify.run.Set_Delay = 25.0f; // 辨识中途延时的单位时间，必须切电流闭环模式测量
 #endif
 }
 

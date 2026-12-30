@@ -35,7 +35,7 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->motor.identify.Rs = 0.192275f;   // 相线电阻
     user->motor.identify.Ld = 3.20915e-6f; // D轴电感
     user->motor.identify.Lq = 3.20915e-6f; // Q轴电感
-    user->motor.identify.Flux = 0.318848f; // 电机磁链
+    user->motor.identify.Flux = 0.002536f; // 电机磁链
 #endif
 
     /* 电机与硬件量化参数 */
