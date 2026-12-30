@@ -4,6 +4,8 @@
 #include "Feng_Math.h"
 #include "UserData_Config.h"
 
+#define CONFIG_MOTOR Switch_Motor // 选择使用的电机
+
 #define CONFIG_MOTOR_MODE Switch_Motor_Mode // 选择电机运行模式
 
 #define CONFIG_PWM_MODE Switch_Motor_PWM_Mode // 选择 PWM 调制方式

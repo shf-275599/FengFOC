@@ -108,7 +108,7 @@ typedef struct
     float Target_Id;     // 期望的 D 轴电流，单位 A
     float Target_Iq;     // 期望的 Q 轴电流，单位 A
 
-    float Target_Vf_Uq; // 期望的固定 Q 轴 Uq 电压，单位 V
+    float Target_VF_Uq; // 期望的固定 Q 轴 Uq 电压，单位 V
     float Target_IF_Iq; // 期望的固定 Q 轴 Iq 电流，单位 A
 
     float Speed_in; // 速度环输入值

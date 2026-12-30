@@ -2,8 +2,8 @@
 
 #include "UserData_Config.h"
 #include "UserData_Function.h"
-#include "UserData_TransferParameter.h"
-#include "UserData_MotorParameter.h"
+#include "UserData_TransferPara.h"
+#include "UserData_MotorPara.h"
 
 static void Function_Motor_Start(void);
 static void Function_Motor_Stop(void);
@@ -250,25 +250,36 @@ static void Current_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 
 static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 {
-    /* 绝对式编码器：带有记忆功能，例如当前测得 30°，下次上电仍然是 30°（下电时机械不偏移的情况下） */
-    /* 增量式编码器：无记忆功能，每次上电后，都是从零开始 */
+/* 绝对式编码器：带有记忆功能，例如当前测得 30°，下次上电仍然是 30°（下电时机械不偏移的情况下） */
+/* 增量式编码器：无记忆功能，每次上电后，都是从零开始 */
 
-    /* 零位标定 */
-    /* 目的：以转子 D 轴与定子 α 轴（A 相磁轴）重合的位置作为电气零点（θe=0）*/
-    /*      并记录重合时刻的编码器读数（即零偏 Real_Offset）*/
-    /*      运行时：机械角 = 编码器角 - 零偏；电气角 = (编码器角 - 零偏) × 极对数， */
-    /* 电机上会出现“两跳一松”——轴先跳到一个位置并吸住 0.5 s，再往回跳 90° 电角度吸住 0.5 s， */
-    /* 然后失电松开 0.5 s。跳动幅度很小（7 极对下 90° 电角度 = 12.9° 机械角），不会转圈 */
+/* 零位标定 */
+/* 目的：以转子 D 轴与定子 α 轴（A 相磁轴）重合的位置作为电气零点（θe=0）*/
+/*      并记录重合时刻的编码器读数（即零偏 Real_Offset）*/
+/*      运行时：机械角 = 编码器角 - 零偏；电气角 = (编码器角 - 零偏) × 极对数， */
+/* 电机上会出现“两跳一松”——轴先跳到一个位置并吸住 0.5 s，再往回跳 90° 电角度吸住 0.5 s， */
+/* 然后失电松开 0.5 s。跳动幅度很小（7 极对下 90° 电角度 = 12.9° 机械角），不会转圈 */
 
-    /* Q 轴强拖：转子拉到 Q 轴对齐位置，记录此时的编码器角 */
+/* Q 轴强拖：转子拉到 Q 轴对齐位置，记录此时的编码器角 */
+#if CONFIG_MOTOR == 0x00 // 2208 电机强拖电压
     feng->foc.Ud_in = 0.0f;
-    feng->foc.Uq_in = 1.0f; // 2208 电机强拖电压，吸不动就加大，抖过头就减小
+    feng->foc.Uq_in = 1.0f;
+#elif CONFIG_MOTOR == 0x01 // 4006 电机强拖电压
+    feng->foc.Ud_in = 0.0f;
+    feng->foc.Uq_in = 0.2f;
+#endif
+
     User_Delay(500);
     float Uq_offset = User_Encoder_radData_Get();
 
-    /* D 轴强拖：转子拉到 D 轴零位（角度钳制下矢量指向 A 相） */
+/* D 轴强拖：转子拉到 D 轴零位（角度钳制下矢量指向 A 相） */
+#if CONFIG_MOTOR == 0x00 // 2208 电机强拖电压
     feng->foc.Ud_in = 1.0f;
     feng->foc.Uq_in = 0.0f;
+#elif CONFIG_MOTOR == 0x01 // 4006 电机强拖电压
+    feng->foc.Ud_in = 0.2f;
+    feng->foc.Uq_in = 0.0f;
+#endif
     User_Delay(500);
 
     /* 读 10 次编码器取平均 = 零偏 */
@@ -362,7 +373,7 @@ static void Encoder_Virtual_Angle(FengFOC_SYSTEM_Typedef_t *feng)
 {
 #if CONFIG_MOTOR_MODE == MOTOR_MODE_VF_OPENLOOP
     /* VF 开环控制：U/F=K -> U=Uo+K*F，自行设定目标电压 Uq 和目标机械速度来计算并驱动电机 */
-    feng->foc.Uq_in = feng->foc.Target_Vf_Uq *             // 目标电压 Uq
+    feng->foc.Uq_in = feng->foc.Target_VF_Uq *             // 目标电压 Uq
                       (1.0f * (1.0f / 3.0f) +              // 起始电压（补偿低速电阻压降）
                        ((1.0f / 188.0f) * (2.0f / 3.0f)) * // 压频比 K：满压基准机械角速度 188 rad/s
                            feng->encoder.Real_MSpeed);     // 真实机械角速度

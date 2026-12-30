@@ -1,6 +1,15 @@
 #ifndef __USERDATA_CONFIG_H__
 #define __USERDATA_CONFIG_H__
 
+
+/**
+ * @description: 宏定义 0-1 决定“使用的电机”(默认使用 2208 电机)
+ * @reminder: 0->2208电机   （适合小功率代码验证）
+ * @reminder: 1->4006电机   （适合跑无感算法，仅大电机可跑无感）
+ * @return {*}
+ */
+#define Switch_Motor 1
+
 /**
  * @description: 宏定义决定“电机运行模式”
  * @reminder: 0->MOTOR_MODE_VF_OPENLOOP  VF压频比开环        (开环强拖)
@@ -12,7 +21,7 @@
  * @reminder: 与 FengFOC.h 中 MOTOR_RUN_MODE_* 的 0x01/0x02 编码一致，填其他值不匹配任何分支（电机无输出）
  * @return {*}
  */
-#define Switch_Motor_Mode 5
+#define Switch_Motor_Mode 0
 
 /**
  * @description: 宏定义 0-1 决定“电机矢量控制底层算法”(默认 SPWM)

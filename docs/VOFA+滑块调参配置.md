@@ -34,7 +34,7 @@
 | `PosKi` | 位置环 Ki | 0 | 0 ~ 10 | 43 |
 | `PosKd` | 位置环 Kd | 0 | 0 ~ 5 | 44 |
 
-PID 默认值来源：`FengFOC/UserData_TransferParameter.h`（建议滑块范围按
+PID 默认值来源：`FengFOC/UserData_TransferPara.h`（建议滑块范围按
 默认值上下浮动给出，按实际调整需求自行修改）。
 
 绑定数据通道（右键滑块 → 绑定数据 → 选表中通道）：PID 滑块同时绑定
@@ -52,7 +52,7 @@ PID 默认值来源：`FengFOC/UserData_TransferParameter.h`（建议滑块范�
 | `Ud` | D 轴电压，V | 0 | -6 ~ 6 | 21 |
 | `Uq` | Q 轴电压，V | 0 | -6 ~ 6 | 22 |
 
-目标值默认值来源：`FengFOC/UserData_MotorParameter.h`。
+目标值默认值来源：`FengFOC/UserData_MotorPara.h`。
 
 **按控制模式生效的目标命令**（`UserData_Config.h` 的 `Switch_Motor_Mode`
 决定，闭环模式下内环目标被外环输出每拍覆写，手设无效）：
@@ -115,7 +115,7 @@ JustFloat 54 通道中与 PID 调参直接相关的（通道号从 0 起）：
 ## 5. 注意事项
 
 - **数值掉电不保存**：滑块调的参数只存在于 RAM，断电/复位后恢复
-  `UserData_TransferParameter.h` 中的默认值。调好后把最终数值写回该
+  `UserData_TransferPara.h` 中的默认值。调好后把最终数值写回该
   文件再编译烧录。
 - **每次设置会清积分**：设置任何 Kp/Ki/Kd 都会重调 `PID_Init`——
   Ki/Kd 参与运算的离散系数需重算才生效，同时该环积分/微分历史清零
