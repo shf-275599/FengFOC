@@ -4,7 +4,7 @@
 /**
  * @brief 离线读取电机相电阻 Rs = ΔU / ΔI，两点法，放到初始化中运行
  * @note 需要 SPWM/SVPWM、电流计算、编码器使能
- * @note 需提前定位好电机角度到零位
+ * @note 需提前定位好电机角度到零位，建议在 VF 模式或电流单闭环模式下进行测量
  */
 void Identify_Rs_Offline(IDENTIFY_Typedef_t *identify)
 {
@@ -37,7 +37,7 @@ void Identify_Rs_Offline(IDENTIFY_Typedef_t *identify)
 
 /**
  * @brief 离线读取电机磁链，空载测 E0 / We，E0 = Uq - Iq * Rs，放到初始化中运行
- * @note 需要 SPWM/SVPWM、电流计算、编码器使能
+ * @note 需要 SPWM/SVPWM、电流计算、编码器使能，建议在电流单闭环模式下进行测量
  */
 void Identify_Flux_Offline(IDENTIFY_Typedef_t *identify)
 {
