@@ -266,7 +266,7 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Uq_in = 1.0f;
 #elif CONFIG_MOTOR == 0x01 // 4006 电机强拖电压
     feng->foc.Ud_in = 0.0f;
-    feng->foc.Uq_in = 0.2f;
+    feng->foc.Uq_in = 0.4f;
 #endif
 
     User_Delay(500);
@@ -277,7 +277,7 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
     feng->foc.Ud_in = 1.0f;
     feng->foc.Uq_in = 0.0f;
 #elif CONFIG_MOTOR == 0x01 // 4006 电机强拖电压
-    feng->foc.Ud_in = 0.2f;
+    feng->foc.Ud_in = 0.4f;
     feng->foc.Uq_in = 0.0f;
 #endif
     User_Delay(500);
@@ -293,9 +293,10 @@ static void Encoder_Offset_Init(FengFOC_SYSTEM_Typedef_t *feng)
 
     /* 两次强拖角度差判别电机方向（差归一到 [-π,π] 再比较） */
     feng->foc.Ud_in = 0.0f;
-    float error = Uq_offset - feng->encoder.Real_Offset;
-    Value_Correct(&error, error);
-    if (error <= 0.0f)
+    feng->foc.Uq_in = 0.0f;
+    feng->encoder.Real_Err = Uq_offset - feng->encoder.Real_Offset;
+    Value_Correct(&feng->encoder.Real_Err, feng->encoder.Real_Err);
+    if (feng->encoder.Real_Err <= 0.0f)
     {
         feng->motor.Motor_Dir = -1;
         feng->encoder.Real_Offset -= Value_2PI / (feng->motor.Poles * 3.0f);
@@ -602,10 +603,13 @@ static void Pwm_Driver(FengFOC_SYSTEM_Typedef_t *feng, float u_alpha, float u_be
 #endif
 
 #if CONFIG_ENABLE_DEADZONE
-    /* 死区补偿（梯形波·角度域）：θi 与 Δd 在函数内计算 */
-    DeadZone_Task(&Da, &Db, &Dc,
-                  feng->current.Real_Id, feng->current.Real_Iq,
-                  feng->encoder.Real_EAngle);
+    if (feng->status >= MOTOR_STATUS_IDLE) // 完成初始化和校准后才开启死区补偿
+    {
+        /* 死区补偿（梯形波·角度域）：θi 与 Δd 在函数内计算 */
+        DeadZone_Task(&Da, &Db, &Dc,
+                      feng->current.Real_Id, feng->current.Real_Iq,
+                      feng->encoder.Real_EAngle);
+    }
 #endif
 
     /* 限幅：在归一化域做，边界是常数，上下限都防 */

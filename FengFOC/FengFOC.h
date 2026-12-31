@@ -82,6 +82,7 @@ typedef struct
     float Real_EAngle; // 实际电角度，单位 rad，= 机械角度 × 极对数
 
     float Real_Offset; // 编码器零点偏置角，单位 rad
+    float Real_Err;    // 实际角度误差，单位 rad
 } MOTOR_ENCODER_Typedef_t;
 
 typedef struct
