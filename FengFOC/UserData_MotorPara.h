@@ -26,12 +26,12 @@ static inline void User_Motor_Parameter_Init(FengFOC_SYSTEM_Typedef_t *user)
     user->foc.Uq_in = 0.0f;
 
 /* 电机电气参数 */
-#if CONFIG_MOTOR == 0x00                    // 2208 电机
-    user->motor.identify.Rs = 5.74336f;     // 相线电阻
-    user->motor.identify.Ld = 0.000095198f; // D轴电感
-    user->motor.identify.Lq = 0.000095198f; // Q轴电感
-    user->motor.identify.Flux = 0.00480f;   // 电机磁链
-#elif CONFIG_MOTOR == 0x01                  // 4006 电机
+#if CONFIG_MOTOR == 0x00                  // 2208 电机
+    user->motor.identify.Rs = 5.74336f;   // 相线电阻
+    user->motor.identify.Ld = 9.5198e-5f; // D轴电感
+    user->motor.identify.Lq = 9.5198e-5f; // Q轴电感
+    user->motor.identify.Flux = 0.00480f; // 电机磁链
+#elif CONFIG_MOTOR == 0x01                // 4006 电机
     user->motor.identify.Rs = 0.192275f;   // 相线电阻
     user->motor.identify.Ld = 3.20915e-6f; // D轴电感
     user->motor.identify.Lq = 3.20915e-6f; // Q轴电感
